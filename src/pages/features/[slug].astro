@@ -127,12 +127,19 @@ const featureMedia: Record<string, FeatureMedia> = {
     width: 1080,
     height: 1920,
   },
+  'sunset-glow-forecast': {
+    src: '/press/stargazinghub-observing-forecast.webp',
+    alt: 'Stargazing Hub observing overview showing sunset glow, sunrise glow and hourly weather',
+    caption: 'Check sunrise glow, sunset glow and cloud conditions on the observing overview.',
+    width: 1080,
+    height: 1920,
+  },
 };
 
 const relatedFeatureSlugs: Record<string, string[]> = {
   'sky-map': ['stargazing-forecast', 'light-pollution-map', 'sky-recognition', 'satellite-tracker'],
   'light-pollution-map': ['stargazing-forecast', 'sky-map', 'aurora-forecast', 'astrophotography-tools'],
-  'stargazing-forecast': ['light-pollution-map', 'sky-map', 'tonights-best', 'aurora-forecast'],
+  'stargazing-forecast': ['sunset-glow-forecast', 'light-pollution-map', 'sky-map', 'tonights-best'],
   'sky-recognition': ['sky-map', 'astrophotography-tools', 'stargazing-forecast'],
   'aurora-forecast': ['stargazing-forecast', 'light-pollution-map', 'sky-map'],
   '3d-moon': ['stargazing-forecast', 'sky-map', 'astrophotography-tools'],
@@ -142,6 +149,7 @@ const relatedFeatureSlugs: Record<string, string[]> = {
   'comet-tracker': ['sky-map', 'astrophotography-tools', 'stargazing-forecast', 'light-pollution-map'],
   'tonights-best': ['sky-map', 'astrophotography-tools', '3d-moon', 'stargazing-forecast'],
   'observing-tools': ['sky-map', 'astrophotography-tools', 'tonights-best', 'stargazing-forecast'],
+  'sunset-glow-forecast': ['stargazing-forecast', 'light-pollution-map', 'sky-map', '3d-moon'],
 };
 
 const limitationIndexes: Record<string, number[]> = {
@@ -157,6 +165,7 @@ const limitationIndexes: Record<string, number[]> = {
   'comet-tracker': [0, 1],
   'tonights-best': [0, 2],
   'observing-tools': [0, 4],
+  'sunset-glow-forecast': [0, 1],
 };
 
 const media = featureMedia[feature.slug] ?? defaultFeatureMedia;

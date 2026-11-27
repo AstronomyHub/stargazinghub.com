@@ -42,12 +42,13 @@ const mediaBySlug: Record<string, { src: string; width: number; height: number }
   'comet-tracker': { src: '/images/screenshots/en-googleplay/googleplay-3.webp', width: 1080, height: 1920 },
   'tonights-best': { src: '/images/screenshots/en-googleplay/googleplay-4.webp', width: 1080, height: 1920 },
   'observing-tools': { src: '/press/stargazinghub-observing-forecast.webp', width: 1080, height: 1920 },
+  'sunset-glow-forecast': { src: '/press/stargazinghub-observing-forecast.webp', width: 1080, height: 1920 },
 };
 
 const relatedSlugs: Record<string, string[]> = {
   'sky-map': ['stargazing-forecast', 'light-pollution-map', 'sky-recognition', 'satellite-tracker'],
   'light-pollution-map': ['stargazing-forecast', 'sky-map', 'aurora-forecast', 'astrophotography-tools'],
-  'stargazing-forecast': ['light-pollution-map', 'sky-map', 'tonights-best', 'aurora-forecast'],
+  'stargazing-forecast': ['sunset-glow-forecast', 'light-pollution-map', 'sky-map', 'tonights-best'],
   'sky-recognition': ['sky-map', 'astrophotography-tools', 'stargazing-forecast'],
   'aurora-forecast': ['stargazing-forecast', 'light-pollution-map', 'sky-map'],
   '3d-moon': ['stargazing-forecast', 'sky-map', 'astrophotography-tools'],
@@ -57,6 +58,7 @@ const relatedSlugs: Record<string, string[]> = {
   'comet-tracker': ['sky-map', 'astrophotography-tools', 'stargazing-forecast', 'light-pollution-map'],
   'tonights-best': ['sky-map', 'astrophotography-tools', '3d-moon', 'stargazing-forecast'],
   'observing-tools': ['sky-map', 'astrophotography-tools', 'tonights-best', 'stargazing-forecast'],
+  'sunset-glow-forecast': ['stargazing-forecast', 'light-pollution-map', 'sky-map', '3d-moon'],
 };
 
 const media = mediaBySlug[feature.slug] ?? mediaBySlug['sky-map'];

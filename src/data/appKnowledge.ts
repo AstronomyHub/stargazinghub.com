@@ -404,6 +404,31 @@ export const featurePages: FeaturePage[] = [
     relatedTools: ['Sky map', 'Astrophotography tools', 'Stargazing forecast', "Tonight's Best"],
     keywords: ['red screen stargazing', 'red light mode app', 'polar scope alignment', 'free stargazing app', 'time machine sky map'],
   },
+  {
+    slug: 'sunset-glow-forecast',
+    title: 'Sunset & Sunrise Glow Forecast (Alpenglow & Golden Sky)',
+    shortTitle: 'Sunset Glow Forecast',
+    metaDescription:
+      'Check daily sunrise glow and sunset glow forecasts alongside cloud-layer height, atmospheric transparency and golden-hour timing for photography.',
+    summary:
+      'Stargazing nights start with twilight. Check dedicated sunrise glow and sunset glow cards directly on the home overview, paired with multi-level cloud cover and transparency so you know when dramatic alpenglow or vivid fire clouds are likely.',
+    citableSummary:
+      'Stargazing Hub provides dedicated sunrise glow and sunset glow forecasts alongside cloud-layer height, transparency and golden-hour timing for landscape and twilight photographers.',
+    capabilities: [
+      'Displays dedicated sunrise glow and sunset glow probability cards on the app home screen',
+      'Evaluates multi-level cloud structure and atmospheric clarity around twilight windows',
+      'Combines twilight glow quality with golden hour, blue hour and solar visibility timing',
+      'Transitions seamlessly from sunset photography into hourly stargazing and Milky Way forecasts',
+    ],
+    useCases: [
+      'Decide whether tonight is worth driving to a viewpoint for dramatic sunset fire clouds or alpenglow',
+      'Plan coastal, mountain or city skyline sunrise and sunset sessions with one forecast check',
+      'Stay after blue hour when the night forecast transitions into clear dark skies',
+      'Pair twilight glow conditions with Sun direction from Compass Altimeter',
+    ],
+    relatedTools: ['Stargazing forecast', 'Light pollution map', 'Sky map', '3D Moon'],
+    keywords: ['sunset forecast app', 'sunrise glow forecast', 'alpenglow forecast', 'fire clouds forecast', 'golden hour sky forecast'],
+  },
 ];
 
 export const faqItems = [
@@ -441,6 +466,11 @@ export const faqItems = [
     question: 'Does Stargazing Hub have Red Light Mode for dark adaptation?',
     answer:
       'Yes. You can switch on Red Light Mode to reduce glare and protect dark adaptation when observing with binoculars or a telescope.',
+  },
+  {
+    question: 'Does Stargazing Hub forecast sunset and sunrise sky glow (alpenglow / fire clouds)?',
+    answer:
+      'Yes. The home overview includes dedicated sunrise glow and sunset glow forecast cards paired with cloud cover and transparency so photographers can plan dramatic twilight color before night observing begins.',
   },
   {
     question: 'Does it support aurora planning?',
