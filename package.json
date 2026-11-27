@@ -6,6 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "test": "node --experimental-strip-types --test src/utils/*.test.ts",
+    "check:site": "node scripts/check-site.mjs",
+    "verify": "npm test && npm run build && npm run check:site",
     "sync:promo-screenshots": "node scripts/sync-localized-promo-screenshots.mjs",
     "astro": "astro"
   },

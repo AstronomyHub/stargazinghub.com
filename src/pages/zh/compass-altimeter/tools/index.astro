@@ -1,0 +1,55 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import Footer from '../../../../components/Footer.astro';
+import CompassFieldTools from '../../../../components/CompassFieldTools.astro';
+import { translations } from '../../../../i18n/ui';
+import { siteUrl } from '../../../../data/appKnowledge';
+
+const lang = 'zh';
+const t = translations[lang];
+const pageUrl = `${siteUrl}/zh/compass-altimeter/tools/`;
+
+const alternateLinks = [
+  { hreflang: 'x-default', path: '/compass-altimeter/tools/' },
+  { hreflang: 'en', path: '/compass-altimeter/tools/' },
+  { hreflang: 'zh-Hans', path: '/zh/compass-altimeter/tools/' },
+  { hreflang: 'zh-Hant', path: '/zh-tw/compass-altimeter/tools/' },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '海拔气压换算与日月方位罗盘计算器',
+    url: pageUrl,
+    inLanguage: 'zh-Hans',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: '免费在线换算气压与海拔高度、估算高原沸点与含氧量，并查看太阳/月亮方位角与影子方向罗盘。',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '天文通', item: `${siteUrl}/zh/` },
+      { '@type': 'ListItem', position: 2, name: '海拔指南针', item: `${siteUrl}/zh/compass-altimeter/` },
+      { '@type': 'ListItem', position: 3, name: '在线户外工具', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title="海拔气压换算、日月方位与坐标工具 | 海拔指南针"
+  description="免费在线换算气压与海拔、估算高原水沸点与相对含氧量，并查看太阳/月亮方位角、影子朝向及度分秒（DMS）坐标转换。"
+  image="/compass/og-compass.jpg"
+  lang={lang}
+  appEntity="compass"
+  alternateLinks={alternateLinks}
+  structuredData={structuredData}
+>
+  <CompassFieldTools lang={lang} />
+  <Footer t={t} lang={lang} />
+</Layout>

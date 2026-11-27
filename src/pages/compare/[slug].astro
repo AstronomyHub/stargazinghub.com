@@ -1,0 +1,175 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ContentDownload from '../../components/ContentDownload.astro';
+import StoreLinks from '../../components/home/StoreLinks.astro';
+import Footer from '../../components/Footer.astro';
+import { compareGuides } from '../../data/compareGuides';
+import { featurePages, siteUrl } from '../../data/appKnowledge';
+import { translations } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return compareGuides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const t = translations.en;
+const pageUrl = new URL(`/compare/${guide.slug}/`, siteUrl).toString();
+const markdownUrl = `/compare/${guide.slug}.md`;
+const contentReviewedAt = '2026-11-27';
+
+const relatedFeatures = guide.relatedFeatureSlugs
+  .map((slug) => featurePages.find((item) => item.slug === slug))
+  .filter((item): item is (typeof featurePages)[number] => Boolean(item));
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: guide.title,
+    description: guide.metaDescription,
+    url: pageUrl,
+    dateModified: contentReviewedAt,
+    about: { '@id': `${siteUrl}/#mobile-application` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guide.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Compare & Guides', item: `${siteUrl}/compare/` },
+      { '@type': 'ListItem', position: 3, name: guide.shortTitle, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={`${guide.title} | Stargazing Hub`}
+  description={guide.metaDescription}
+  image="/press/stargazinghub-observing-forecast.webp"
+  lang="en"
+  markdownUrl={markdownUrl}
+  structuredData={structuredData}
+>
+  <main class="sg-subpage">
+    <section class="sg-subpage-hero">
+      <div class="sg-shell">
+        <nav aria-label="Breadcrumb" class="sg-breadcrumb">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+            <li><a href="/" class="transition-colors hover:text-white">Stargazing Hub</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/compare/" class="transition-colors hover:text-white">Compare &amp; Guides</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[var(--text-secondary)]" aria-current="page">{guide.shortTitle}</li>
+          </ol>
+        </nav>
+
+        <div class="sg-index-intro night-reveal">
+          <p class="sg-eyebrow">{guide.eyebrow}</p>
+          <h1 class="sg-subpage-title">{guide.title}</h1>
+          <p class="sg-subpage-lead">{guide.summary}</p>
+          <StoreLinks t={t} placement={`compare-${guide.slug}`} />
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <h2 class="mb-6 text-2xl sm:text-3xl">Side-by-side comparison</h2>
+        <div class="overflow-x-auto rounded-lg border border-white/10 bg-[#0c1923]">
+          <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-white/15 bg-white/[0.04] text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                <th scope="col" class="px-5 py-4">Criterion</th>
+                <th scope="col" class="px-5 py-4 text-[var(--sg-accent)]">Stargazing Hub</th>
+                <th scope="col" class="px-5 py-4">{guide.competitorLabel}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-[var(--text-secondary)]">
+              {guide.comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row" class="px-5 py-4 font-semibold text-white">{row.criterion}</th>
+                  <td class="px-5 py-4">{row.stargazingHub}</td>
+                  <td class="px-5 py-4 text-[var(--text-muted)]">{row.alternative}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-tight">
+      <div class="sg-shell grid gap-8 md:grid-cols-2">
+        <article class="sg-info-panel">
+          <h2 class="text-2xl">When Stargazing Hub fits best</h2>
+          <ul class="mt-5 space-y-3 text-[var(--text-secondary)]">
+            {guide.whenToChooseStargazingHub.map((item) => (
+              <li class="border-l border-[var(--sg-accent)] pl-4 leading-relaxed">{item}</li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="sg-info-panel">
+          <h2 class="text-2xl">When another tool fits better</h2>
+          <ul class="mt-5 space-y-3 text-[var(--text-secondary)]">
+            {guide.whenAnotherToolFits.map((item) => (
+              <li class="border-l border-white/25 pl-4 leading-relaxed">{item}</li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <h2 class="mb-6 text-2xl sm:text-3xl">Questions &amp; answers</h2>
+        <div>
+          {guide.faqs.map((faq, index) => (
+            <details class="faq-question" open={index === 0}>
+              <summary><h2>{faq.question}</h2><span aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>{faq.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-related">
+      <div class="sg-shell">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 class="text-2xl sm:text-3xl">Explore the matching features</h2>
+          <a href="/compare/" class="sg-inline-link">All comparisons →</a>
+        </div>
+        <div class="grid gap-x-10 md:grid-cols-2">
+          {relatedFeatures.map((feature) => (
+            <a href={`/features/${feature.slug}/`} class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline">
+              <span>
+                <span class="block text-xl font-semibold text-white">{feature.shortTitle}</span>
+                <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">{feature.metaDescription}</span>
+              </span>
+              <span class="mt-1 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-white" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <ContentDownload placement={`compare-${guide.slug}-download`} />
+  </main>
+  <Footer t={t} lang="en" />
+</Layout>

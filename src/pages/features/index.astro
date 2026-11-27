@@ -4,10 +4,11 @@ import ContentDownload from '../../components/ContentDownload.astro';
 import StoreLinks from '../../components/home/StoreLinks.astro';
 import Footer from '../../components/Footer.astro';
 import { downloadLinks, featurePages, siteUrl } from '../../data/appKnowledge';
+import { featureAlternateLinksFor } from '../../data/localizedFeatures';
 import { translations } from '../../i18n/ui';
 
 const t = translations.en;
-const contentReviewedAt = '2026-08-10';
+const contentReviewedAt = '2026-11-27';
 const pageUrl = new URL('/features/', siteUrl).toString();
 const formattedUpdatedAt = new Intl.DateTimeFormat('en', {
   year: 'numeric',
@@ -89,9 +90,10 @@ const structuredData = [
 
 <Layout
   title="Stargazing Hub Features | Plan, Observe and Photograph the Night Sky"
-  description="Stargazing Hub features for sky mapping, astronomy weather, light pollution, sky photo recognition, aurora, the Moon, meteor showers and astrophotography."
+  description="Stargazing Hub features for sky mapping, astronomy weather, light pollution, sky photo recognition, aurora, ISS/Starlink, comets, the Moon and astrophotography."
   image="/press/stargazinghub-observing-forecast.webp"
   lang="en"
+  alternateLinks={featureAlternateLinksFor()}
   structuredData={structuredData}
 >
   <main class="sg-subpage feature-index">

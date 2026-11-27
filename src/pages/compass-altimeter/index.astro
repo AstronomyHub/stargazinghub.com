@@ -3,28 +3,14 @@ import Layout from '../../layouts/Layout.astro';
 import Footer from '../../components/Footer.astro';
 import CompassLanding from '../../components/CompassLanding.astro';
 import { translations } from '../../i18n/ui';
-import { getCompass, compassLinks, compassAlternateLinks, compassLocales } from '../../data/compassContent';
-import { siteUrl } from '../../data/appKnowledge';
+import { getCompass, compassAlternateLinks, compassLocales, compassPath } from '../../data/compassContent';
+import { buildCompassPageStructuredData } from '../../data/compassExtras';
 
 const lang = 'en';
 const t = translations[lang];
 const c = getCompass(lang);
-
-// 全部 12 语言已生成
 const builtLocales = compassLocales;
-
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Compass Altimeter: Sun & Moon',
-  operatingSystem: 'iOS, Android',
-  applicationCategory: 'NavigationApplication',
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  description: c.meta.description,
-  url: `${siteUrl}/compass-altimeter/`,
-  downloadUrl: [compassLinks.appStore, compassLinks.googlePlay],
-  author: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
-};
+const structuredData = buildCompassPageStructuredData(lang, compassPath(lang));
 ---
 
 <Layout
@@ -32,6 +18,8 @@ const structuredData = {
   description={c.meta.description}
   image="/compass/og-compass.jpg"
   lang={lang}
+  appEntity="compass"
+  markdownUrl="/compass-altimeter.md"
   alternateLinks={compassAlternateLinks(builtLocales)}
   structuredData={structuredData}
 >

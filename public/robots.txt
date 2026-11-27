@@ -50,4 +50,3 @@ User-agent: Bytespider
 Disallow: /
 
 Sitemap: https://stargazinghub.com/sitemap-index.xml
-Sitemap: https://stargazinghub.com/ai-sitemap.xml

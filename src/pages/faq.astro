@@ -3,10 +3,11 @@ import Layout from '../layouts/Layout.astro';
 import ContentDownload from '../components/ContentDownload.astro';
 import Footer from '../components/Footer.astro';
 import { downloadLinks, faqItems, siteUrl } from '../data/appKnowledge';
+import { faqAlternateLinks } from '../data/localizedFeatures';
 import { translations } from '../i18n/ui';
 
 const t = translations.en;
-const contentReviewedAt = '2026-08-10';
+const contentReviewedAt = '2026-11-27';
 const pageUrl = new URL('/faq/', siteUrl).toString();
 const formattedUpdatedAt = new Intl.DateTimeFormat('en', {
   year: 'numeric',
@@ -19,8 +20,12 @@ const answerLinks = [
   { href: '/features/', label: 'Compare all app features' },
   { href: '/features/light-pollution-map/', label: 'Read about the light pollution map' },
   { href: '/features/sky-recognition/', label: 'See how sky recognition works' },
+  { href: '/features/satellite-tracker/', label: 'Explore ISS, Starlink & comet tracking' },
   { href: '/features/astrophotography-tools/', label: 'Read about astrophotography tools' },
+  { href: '/features/tonights-best/', label: "Browse Tonight's Best Messier & NGC targets" },
+  { href: '/features/observing-tools/', label: 'See Red Light Mode & field utilities' },
   { href: '/features/aurora-forecast/', label: 'Read about the aurora forecast' },
+  { href: '/compass-altimeter/', label: 'Explore Compass Altimeter' },
   { href: '/features/', label: 'Browse the full feature guide' },
 ];
 
@@ -70,9 +75,10 @@ const structuredData = [
 
 <Layout
   title="Stargazing Hub FAQ | Features, Pricing and Planning"
-  description="Answers about Stargazing Hub pricing, light pollution maps, sky photo recognition, aurora planning, astrophotography tools and supported languages."
+  description="Answers about Stargazing Hub pricing, light pollution maps, sky photo recognition, ISS & Starlink tracking, aurora planning, astrophotography tools and supported languages."
   lang="en"
   markdownUrl="/faq.md"
+  alternateLinks={faqAlternateLinks()}
   structuredData={structuredData}
 >
   <main class="sg-subpage faq-page">

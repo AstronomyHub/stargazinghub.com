@@ -8,6 +8,7 @@ import AstronomyEvents from '../AstronomyEvents.astro';
 import Testimonials from '../Testimonials.astro';
 import { websiteLocales, adoption } from '../../data/appKnowledge';
 import { getCompass, compassPath } from '../../data/compassContent';
+import { featurePath, faqPath, navCompareLabel } from '../../data/localizedFeatures';
 import { getHomeCopy } from '../../i18n/home';
 import { getMarketingUi, getAccessibilityUi } from '../../i18n/marketing';
 import screenshotsConfig from '../../googleplay-screenshots.config.json';
@@ -21,11 +22,7 @@ const a11y = getAccessibilityUi(lang);
 const language = websiteLocales.find((locale) => locale.code === lang)!;
 const compass = getCompass(lang);
 const compassLabel = compass.title.split(/[:：·]/)[0].trim();
-const featureHref = (slug: string) => {
-  if (lang === 'zh' && slug === 'stargazing-forecast') return '/zh/features/stargazing-forecast/';
-  if (lang === 'it' && slug === 'light-pollution-map') return '/it/features/light-pollution-map/';
-  return `/features/${slug}/`;
-};
+const featureHref = (slug: string) => featurePath(lang, slug);
 const steps = [
   { key: 'satellite', slug: 'light-pollution-map', image: '/press/stargazinghub-light-pollution-map.webp' },
   { key: 'weather', slug: 'stargazing-forecast', image: '/press/stargazinghub-observing-forecast.webp' },
@@ -108,7 +105,7 @@ const socials = [
       </article>
     ))}
     <div class="night-more night-container" id="more-features">
-      <a class="night-text-link" href="/features/">{ui.allFeatures}<span aria-hidden="true">↗</span></a>
+      <a class="night-text-link" href={featurePath(lang)}>{ui.allFeatures}<span aria-hidden="true">↗</span></a>
       <div class="night-product-gallery">
         {illustratedFeatures.map((feature) => (
           <a href={featureHref(feature.slug)} data-feature={feature.slug} data-placement="more-features">
@@ -164,7 +161,7 @@ const socials = [
     <div class="night-footer-top">
       <div><a class="night-brand" href={language.path}><Image src={icon} alt="" width={34} height={34} />{t.brand.name}</a><p>{t.footer.description}</p><nav class="night-socials" aria-label={a11y.socialLinks}>{socials.map((social) => <a href={social.href} target="_blank" rel="noopener noreferrer">{social.name}<span aria-hidden="true">↗</span></a>)}</nav></div>
       <nav class="night-footer-links" aria-label={a11y.footerNavigation}>
-        <a href="/features/">{t.navbar.features}</a><a href="/faq/">FAQ</a><a href={compassPath(lang)}>{compassLabel}</a>
+        <a href={featurePath(lang)}>{t.navbar.features}</a><a href={faqPath(lang)}>FAQ</a><a href="/compare/">{navCompareLabel(lang)}</a><a href={compassPath(lang)}>{compassLabel}</a><a href="https://lightpollutionmap.app/" target="_blank" rel="noopener noreferrer">LightPollutionMap.app</a>
         {lang === 'en' && <a href="/press/">Press</a>}<a href="mailto:support@stargazinghub.com">{ui.support}</a><a href="/privacy/">{t.footer.privacy}</a><a href="/terms/">{t.footer.terms}</a>
       </nav>
       <button type="button" class="night-language-trigger" data-language-open aria-haspopup="dialog" aria-controls="language-picker">{language.name}<span aria-hidden="true">⌄</span></button>

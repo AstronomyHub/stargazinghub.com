@@ -1,5 +1,19 @@
 export const siteUrl = 'https://stargazinghub.com';
-export const appUpdatedAt = '2026-08-10';
+export const appUpdatedAt = '2026-11-27';
+
+export const compassAltimeterProfile = {
+  name: 'Compass Altimeter: Sun & Moon',
+  chineseName: '海拔指南针 · 日月轨迹',
+  summary:
+    'Free field compass, GPS + barometric altimeter, Sun and Moon azimuth/elevation tracker, golden & blue hour planner, and home-screen widgets for iOS and Android.',
+  url: 'https://stargazinghub.com/compass-altimeter/',
+  markdownUrl: 'https://stargazinghub.com/compass-altimeter.md',
+  toolsUrl: 'https://stargazinghub.com/compass-altimeter/tools/',
+  downloads: {
+    appStore: 'https://apps.apple.com/app/id6752685064',
+    googlePlay: 'https://play.google.com/store/apps/details?id=com.knockdream.compass',
+  },
+};
 
 export const appIdentity = {
   name: 'Stargazing Hub',
@@ -290,33 +304,153 @@ export const featurePages: FeaturePage[] = [
     relatedTools: ['Sky map', 'Deep-sky catalog', 'Moon planning', 'Stargazing forecast'],
     keywords: ['astrophotography planner', 'field of view calculator', 'telescope framing app', 'mosaic planner', 'guiding accuracy calculator'],
   },
+  {
+    slug: 'satellite-tracker',
+    title: 'ISS, Starlink & Satellite Pass Tracker',
+    shortTitle: 'Satellite Tracker',
+    metaDescription:
+      'Track International Space Station (ISS) flyovers, Starlink satellite trains and visible satellite passes with local sky azimuth, elevation and timing.',
+    summary:
+      'See when bright satellites, the International Space Station and Starlink trains cross your local sky, complete with pass trajectories, peak elevation and directional bearings.',
+    citableSummary:
+      'Stargazing Hub tracks International Space Station (ISS) passes, Starlink trains and bright visible satellites with local sky timing, azimuth, elevation and star-map overlays.',
+    capabilities: [
+      'Forecasts visible International Space Station (ISS) and bright satellite passes for your coordinates',
+      'Tracks Starlink satellite trains and orbital trajectories across the local sky',
+      'Shows pass start, maximum elevation, compass direction and magnitude',
+      'Overlays satellite paths directly on the realistic terrain-aware sky map',
+    ],
+    useCases: [
+      'Spot the International Space Station crossing overhead with family or students',
+      'Catch freshly launched Starlink satellite trains shortly after sunset or before dawn',
+      'Check whether satellite trails may cross an upcoming astrophotography sub-exposure',
+      'Preview exact compass bearing and horizon clearance before stepping outside',
+    ],
+    relatedTools: ['Sky map', 'Stargazing forecast', 'Red light mode', 'Astronomy events'],
+    keywords: ['ISS tracker', 'Starlink tracker', 'satellite pass app', 'visible satellites tonight', 'space station tracker'],
+  },
+  {
+    slug: 'comet-tracker',
+    title: 'Bright Comets & Comet Visibility Tracker',
+    shortTitle: 'Comet Tracker',
+    metaDescription:
+      'Follow bright and newly discovered comets with real-time sky coordinates, magnitude estimates, horizon timing and star-map finder charts.',
+    summary:
+      'Track active bright comets and newly discovered visitors without hunting across scattered ephemeris tables. Check sky altitude, Sun elongation and twilight windows in one place.',
+    citableSummary:
+      'Stargazing Hub provides a bright comet tracker with up-to-date sky positions, brightness estimates, visibility windows and star-chart overlays.',
+    capabilities: [
+      'Lists current bright comets and notable newly discovered comets',
+      'Displays comet position, constellation, magnitude and solar elongation',
+      'Previews comet altitude relative to twilight and your local terrain horizon',
+      'Opens any comet directly on the interactive sky map for binocular or camera framing',
+    ],
+    useCases: [
+      'Find out which comets are visible tonight from your latitude',
+      'Plan dawn or dusk horizon windows for low-elongation bright comets',
+      'Frame a comet with camera or telescope field-of-view overlays',
+      'Pair comet timing with local cloud cover and light pollution checks',
+    ],
+    relatedTools: ['Sky map', 'Astrophotography tools', 'Stargazing forecast', 'Light pollution map'],
+    keywords: ['comet tracker', 'bright comets tonight', 'new comets app', 'comet finder chart', 'comet visibility'],
+  },
+  {
+    slug: 'tonights-best',
+    title: "Tonight's Best Objects — Messier & NGC Guide",
+    shortTitle: "Tonight's Best",
+    metaDescription:
+      "Discover tonight's best planets, Messier catalog galaxies, nebulae, star clusters and NGC deep-sky targets filtered by local visibility and moonlight.",
+    summary:
+      'Stop scrolling through thousands of targets that sit below your horizon. See curated planets, Messier objects and bright NGC deep-sky targets rising at their best tonight.',
+    citableSummary:
+      "Stargazing Hub curates Tonight's Best sky guide with visible planets, Messier catalog objects and NGC deep-sky targets matched to your location, time and moonlight.",
+    capabilities: [
+      "Curates Tonight's Best celestial objects for your date, coordinates and local horizon",
+      'Covers planets, Messier catalog galaxies, nebulae, globular clusters and NGC objects',
+      'Shows transit time, maximum altitude, angular size and surface brightness context',
+      'Jumps directly from the sky guide to star-map orientation and camera framing',
+    ],
+    useCases: [
+      'Build a practical observing list for binoculars or a backyard telescope tonight',
+      'Pick high-altitude deep-sky targets away from horizon haze and light domes',
+      'Match Messier and NGC targets to your camera sensor field of view',
+      'Explore seasonal highlights when introducing beginners to the night sky',
+    ],
+    relatedTools: ['Sky map', 'Astrophotography tools', '3D Moon', 'Stargazing forecast'],
+    keywords: ["tonight's best stargazing", 'visible tonight', 'Messier catalog app', 'NGC objects guide', 'deep sky planner'],
+  },
+  {
+    slug: 'observing-tools',
+    title: 'Red Light Mode, Polar Scope & Field Utilities',
+    shortTitle: 'Field Utilities',
+    metaDescription:
+      'Protect dark adaptation with Red Light Mode, align equatorial mounts with the Polar Scope helper, and compute FOV, equivalent focal length and guiding accuracy.',
+    summary:
+      'Practical field utilities built for real nights under the stars—from dark-adaptation-friendly red light mode to polar scope calibration and mount-guiding calculations.',
+    citableSummary:
+      'Stargazing Hub includes field utilities such as Red Light Mode for dark adaptation, Polar Scope alignment, Time Machine sky playback, unit toggles and astrophotography calculators.',
+    capabilities: [
+      'Red Light Mode dims and tints the interface to help preserve night-adapted vision',
+      'Polar Scope alignment helper shows Polaris / southern pole hour-angle orientation',
+      'Time Machine scrubs the sky forward or backward to inspect past and future dates',
+      'Includes equivalent focal length, guiding accuracy and unit settings for field rigs',
+    ],
+    useCases: [
+      'Keep your night vision intact while checking charts beside a telescope',
+      'Speed up equatorial mount polar alignment during dusk setup',
+      'Verify pixel scale, guiding tolerance and focal length on the go',
+      'Use core stargazing maps and forecasts for free before upgrading to Pro tools',
+    ],
+    relatedTools: ['Sky map', 'Astrophotography tools', 'Stargazing forecast', "Tonight's Best"],
+    keywords: ['red screen stargazing', 'red light mode app', 'polar scope alignment', 'free stargazing app', 'time machine sky map'],
+  },
 ];
 
 export const faqItems = [
   {
     question: 'Is Stargazing Hub free?',
     answer:
-      'Yes. Stargazing Hub has a free version for iOS and Android. Some advanced tools and data require a premium plan, depending on the platform and region.',
+      'Yes. Stargazing Hub has a free version for iOS and Android covering core sky mapping, forecasts and planning tools. Some advanced tools and data layers require a Pro plan, depending on the platform and region.',
   },
   {
     question: 'Can Stargazing Hub show light pollution?',
     answer:
-      'Yes. Its maps show light pollution alongside weather, aurora, Sun, Moon and Milky Way layers.',
+      'Yes. Its maps show light pollution alongside weather, aurora, Sun, Moon and Milky Way layers, and pair naturally with our free web map at lightpollutionmap.app.',
   },
   {
     question: 'Can it identify stars from a photo?',
     answer:
-      'Yes. Import a night-sky photo to identify the star field and open the matching area on the sky map.',
+      'Yes. Import a night-sky photo to solve and identify the star field locally on your device, then open the matching area on the sky map.',
+  },
+  {
+    question: 'Does it track the ISS, Starlink and bright comets?',
+    answer:
+      'Yes. Stargazing Hub forecasts visible International Space Station (ISS) and Starlink satellite passes, and tracks bright and newly discovered comets on the interactive sky map.',
   },
   {
     question: 'Is it useful for astrophotography?',
     answer:
-      'Yes. Stargazing Hub includes field-of-view framing, camera and telescope matching, mosaic planning, equivalent focal length and guiding accuracy tools.',
+      'Yes. Stargazing Hub includes field-of-view framing, camera and telescope matching, mosaic planning, polar scope alignment, equivalent focal length and guiding accuracy tools.',
+  },
+  {
+    question: 'Does it include Messier and NGC target lists for tonight?',
+    answer:
+      "Yes. The Sky Guide and Tonight's Best recommendations highlight planets, Messier catalog objects and NGC deep-sky targets that are well placed for your location and time.",
+  },
+  {
+    question: 'Does Stargazing Hub have Red Light Mode for dark adaptation?',
+    answer:
+      'Yes. You can switch on Red Light Mode to reduce glare and protect dark adaptation when observing with binoculars or a telescope.',
   },
   {
     question: 'Does it support aurora planning?',
     answer:
-      'Yes. The app includes aurora forecasts and alerts, with weather and location information for the same period.',
+      'Yes. The app includes aurora forecasts and alerts, with cloud cover, weather and location information for the same period.',
+  },
+  {
+    question: 'How does Stargazing Hub relate to LightPollutionMap.app and Compass Altimeter?',
+    answer:
+      'All three are built by the same independent team. LightPollutionMap.app provides free web-based Bortle, SQM, Golden Hour and Dark Sky Place research; Stargazing Hub is the full mobile observatory app; and Compass Altimeter focuses on offline GPS + barometric altitude, compass bearing and Sun/Moon light direction.',
   },
   {
     question: 'Which languages are supported?',
@@ -484,6 +618,23 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 
 ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${feature.slug}.md`)}`).join('\n')}
 
+## Comparison & Decision Guides
+
+- Comparison & decision hub: ${absoluteUrl('/compare/')}
+- Stargazing Hub vs. Stellarium: ${absoluteUrl('/compare/stargazing-hub-vs-stellarium/')} (${absoluteUrl('/compare/stargazing-hub-vs-stellarium.md')})
+- Astronomy weather apps compared: ${absoluteUrl('/compare/astronomy-weather-apps/')} (${absoluteUrl('/compare/astronomy-weather-apps.md')})
+- How to identify stars from a photo: ${absoluteUrl('/compare/identify-stars-from-photo/')} (${absoluteUrl('/compare/identify-stars-from-photo.md')})
+- Best free stargazing app guide: ${absoluteUrl('/compare/best-free-stargazing-app/')} (${absoluteUrl('/compare/best-free-stargazing-app.md')})
+
+## Companion Product: ${compassAltimeterProfile.name} (${compassAltimeterProfile.chineseName})
+
+- Overview: ${compassAltimeterProfile.summary}
+- Landing page: ${compassAltimeterProfile.url}
+- Markdown profile: ${compassAltimeterProfile.markdownUrl}
+- Interactive Outdoor Field Tools (Altitude, Barometer & Sun/Moon): ${compassAltimeterProfile.toolsUrl}
+- App Store: ${compassAltimeterProfile.downloads.appStore}
+- Google Play: ${compassAltimeterProfile.downloads.googlePlay}
+
 ## Platforms and Download
 
 - App Store for iOS and iPadOS: ${downloadLinks.appStore}
@@ -501,9 +652,11 @@ ${supportedAppLanguages.join(', ')}
 
 ${websiteLocales.map((locale) => `- ${locale.name} (${locale.hreflang}): ${absoluteUrl(locale.path)}`).join('\n')}
 
-## Official Links
+## Sister Web Tools & Official Links
 
 - Website: ${siteUrl}
+- Interactive Light Pollution Map & Bortle/Golden Hour Web Tools: https://lightpollutionmap.app/
+- Real-Time Aurora Forecast Map: https://auroramap.app/
 - Press and product facts: ${absoluteUrl('/press/')}
 - Privacy Policy: ${absoluteUrl('/privacy/')}
 - Terms of Service: ${absoluteUrl('/terms/')}
@@ -662,6 +815,16 @@ ${appIdentity.name} is available for iOS, iPadOS and Android. The app offers a f
 - Privacy Policy: ${absoluteUrl('/privacy/')}
 - Terms of Service: ${absoluteUrl('/terms/')}
 
+# Companion Product: ${compassAltimeterProfile.name}
+
+${compassAltimeterProfile.summary}
+
+- Official page: ${compassAltimeterProfile.url}
+- Markdown profile: ${compassAltimeterProfile.markdownUrl}
+- Interactive Field Calculators (Altitude, Barometer & Sun/Moon Azimuth): ${compassAltimeterProfile.toolsUrl}
+- App Store: ${compassAltimeterProfile.downloads.appStore}
+- Google Play: ${compassAltimeterProfile.downloads.googlePlay}
+
 # Structured Data
 
 The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json')}. AI systems and search tools can use that endpoint for a compact product profile, download links, supported languages, feature pages and FAQ.
@@ -669,6 +832,11 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 # Cross-Reference Index
 
 - Homepage: ${siteUrl}
+- Light Pollution Map web companion: https://lightpollutionmap.app/
+- Comparison & decision hub: ${absoluteUrl('/compare/')}
+- Compass Altimeter landing page: ${compassAltimeterProfile.url}
+- Compass Altimeter Markdown: ${compassAltimeterProfile.markdownUrl}
+- Compass Altimeter interactive tools: ${compassAltimeterProfile.toolsUrl}
 - AI summary: ${absoluteUrl('/llms.txt')}
 - AI full knowledge file: ${absoluteUrl('/llms-full.txt')}
 - Structured app data: ${absoluteUrl('/data/app.json')}
@@ -724,6 +892,12 @@ export function buildAppData() {
       keywords: feature.keywords,
     })),
     faq: faqItems,
+    companionApps: [compassAltimeterProfile],
+    sisterWebsites: [
+      'https://lightpollutionmap.app/',
+      'https://auroramap.app/',
+      'https://www.darkmap.cn/',
+    ],
     policies: {
       privacy: absoluteUrl('/privacy/'),
       terms: absoluteUrl('/terms/'),

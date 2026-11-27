@@ -9,6 +9,7 @@ import {
   featurePages,
   siteUrl,
 } from '../../data/appKnowledge';
+import { featureAlternateLinksFor } from '../../data/localizedFeatures';
 import { translations } from '../../i18n/ui';
 
 export function getStaticPaths() {
@@ -20,7 +21,7 @@ export function getStaticPaths() {
 
 const { feature } = Astro.props;
 const t = translations.en;
-const contentReviewedAt = '2026-08-10';
+const contentReviewedAt = '2026-11-27';
 const featureUrl = new URL(`/features/${feature.slug}/`, siteUrl).toString();
 const markdownUrl = `/features/${feature.slug}.md`;
 const formattedUpdatedAt = new Intl.DateTimeFormat('en', {
@@ -29,19 +30,7 @@ const formattedUpdatedAt = new Intl.DateTimeFormat('en', {
   day: 'numeric',
   timeZone: 'UTC',
 }).format(new Date(`${contentReviewedAt}T00:00:00Z`));
-const featureAlternateLinks = feature.slug === 'stargazing-forecast'
-  ? [
-      { hreflang: 'x-default', path: '/features/stargazing-forecast/' },
-      { hreflang: 'en', path: '/features/stargazing-forecast/' },
-      { hreflang: 'zh-Hans', path: '/zh/features/stargazing-forecast/' },
-    ]
-  : feature.slug === 'light-pollution-map'
-    ? [
-        { hreflang: 'x-default', path: '/features/light-pollution-map/' },
-        { hreflang: 'en', path: '/features/light-pollution-map/' },
-        { hreflang: 'it', path: '/it/features/light-pollution-map/' },
-      ]
-    : undefined;
+const featureAlternateLinks = featureAlternateLinksFor(feature.slug);
 
 type FeatureMedia = {
   src: string;
@@ -110,17 +99,49 @@ const featureMedia: Record<string, FeatureMedia> = {
     width: 1080,
     height: 1920,
   },
+  'satellite-tracker': {
+    src: '/press/stargazinghub-star-chart.webp',
+    alt: 'Stargazing Hub sky map showing satellite and ISS trajectories above the horizon',
+    caption: 'Track visible ISS flyovers and Starlink trains directly on the realistic sky map.',
+    width: 1080,
+    height: 1920,
+  },
+  'comet-tracker': {
+    src: '/images/screenshots/en-googleplay/googleplay-3.webp',
+    alt: 'Stargazing Hub sky chart highlighting bright comets and deep-sky positions',
+    caption: 'Locate bright and newly discovered comets relative to twilight and local terrain.',
+    width: 1080,
+    height: 1920,
+  },
+  'tonights-best': {
+    src: '/images/screenshots/en-googleplay/googleplay-4.webp',
+    alt: "Stargazing Hub Tonight's Best deep-sky and Messier target recommendations",
+    caption: 'Browse planets, Messier objects and NGC targets matched to tonight’s sky.',
+    width: 1080,
+    height: 1920,
+  },
+  'observing-tools': {
+    src: '/press/stargazinghub-observing-forecast.webp',
+    alt: 'Stargazing Hub field utilities including red light mode and polar scope alignment',
+    caption: 'Switch to red light mode or use polar alignment and timing tools in the field.',
+    width: 1080,
+    height: 1920,
+  },
 };
 
 const relatedFeatureSlugs: Record<string, string[]> = {
-  'sky-map': ['stargazing-forecast', 'light-pollution-map', 'sky-recognition', 'astrophotography-tools'],
+  'sky-map': ['stargazing-forecast', 'light-pollution-map', 'sky-recognition', 'satellite-tracker'],
   'light-pollution-map': ['stargazing-forecast', 'sky-map', 'aurora-forecast', 'astrophotography-tools'],
-  'stargazing-forecast': ['light-pollution-map', 'sky-map', '3d-moon', 'aurora-forecast'],
+  'stargazing-forecast': ['light-pollution-map', 'sky-map', 'tonights-best', 'aurora-forecast'],
   'sky-recognition': ['sky-map', 'astrophotography-tools', 'stargazing-forecast'],
   'aurora-forecast': ['stargazing-forecast', 'light-pollution-map', 'sky-map'],
   '3d-moon': ['stargazing-forecast', 'sky-map', 'astrophotography-tools'],
-  'meteor-shower-calendar': ['stargazing-forecast', 'light-pollution-map', '3d-moon'],
-  'astrophotography-tools': ['sky-map', 'light-pollution-map', 'stargazing-forecast', '3d-moon'],
+  'meteor-shower-calendar': ['stargazing-forecast', 'light-pollution-map', '3d-moon', 'satellite-tracker'],
+  'astrophotography-tools': ['sky-map', 'light-pollution-map', 'observing-tools', 'tonights-best'],
+  'satellite-tracker': ['sky-map', 'stargazing-forecast', 'observing-tools', 'meteor-shower-calendar'],
+  'comet-tracker': ['sky-map', 'astrophotography-tools', 'stargazing-forecast', 'light-pollution-map'],
+  'tonights-best': ['sky-map', 'astrophotography-tools', '3d-moon', 'stargazing-forecast'],
+  'observing-tools': ['sky-map', 'astrophotography-tools', 'tonights-best', 'stargazing-forecast'],
 };
 
 const limitationIndexes: Record<string, number[]> = {
@@ -132,6 +153,10 @@ const limitationIndexes: Record<string, number[]> = {
   '3d-moon': [0],
   'meteor-shower-calendar': [0, 1],
   'astrophotography-tools': [0],
+  'satellite-tracker': [0, 1],
+  'comet-tracker': [0, 1],
+  'tonights-best': [0, 2],
+  'observing-tools': [0, 4],
 };
 
 const media = featureMedia[feature.slug] ?? defaultFeatureMedia;

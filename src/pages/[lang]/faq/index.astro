@@ -1,0 +1,174 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ContentDownload from '../../../components/ContentDownload.astro';
+import Footer from '../../../components/Footer.astro';
+import { siteUrl, websiteLocales } from '../../../data/appKnowledge';
+import {
+  faqAlternateLinks,
+  faqPath,
+  featurePath,
+  getLocalizedFeatureBundle,
+  localizedFeatureLocales,
+} from '../../../data/localizedFeatures';
+import { translations } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return localizedFeatureLocales.map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = translations[lang as keyof typeof translations] || translations.en;
+const bundle = getLocalizedFeatureBundle(lang);
+const localeInfo = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
+const contentReviewedAt = '2026-11-27';
+const pageUrl = new URL(faqPath(lang), siteUrl).toString();
+
+const relatedSlugs = ['stargazing-forecast', 'sky-map', 'light-pollution-map', 'astrophotography-tools'];
+const relatedFeatures = relatedSlugs.map((slug) => ({
+  href: featurePath(lang, slug),
+  title: bundle.features[slug].shortTitle,
+  detail: bundle.features[slug].metaDescription,
+}));
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    name: bundle.faqTitle,
+    url: pageUrl,
+    inLanguage: localeInfo.hreflang,
+    dateModified: contentReviewedAt,
+    mainEntity: bundle.faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: bundle.brandName, item: new URL(localeInfo.path, siteUrl).toString() },
+      { '@type': 'ListItem', position: 2, name: bundle.faqLabel, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={bundle.faqMetaTitle}
+  description={bundle.faqMetaDescription}
+  lang={lang}
+  alternateLinks={faqAlternateLinks()}
+  structuredData={structuredData}
+>
+  <main class="sg-subpage faq-page">
+    <section class="sg-subpage-hero">
+      <div class="sg-shell">
+        <nav aria-label="Breadcrumb" class="sg-breadcrumb">
+          <ol class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+            <li><a href={localeInfo.path} class="transition-colors hover:text-white">{bundle.brandName}</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[var(--text-secondary)]" aria-current="page">{bundle.faqLabel}</li>
+          </ol>
+        </nav>
+
+        <div class="sg-index-intro night-reveal">
+          <h1 class="sg-subpage-title">{bundle.faqTitle}</h1>
+          <p class="sg-subpage-lead">{bundle.faqLead}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <aside class="lg:col-span-3">
+          <div class="lg:sticky lg:top-24">
+            <h2 class="text-2xl">{bundle.quickNav}</h2>
+            <nav aria-label="FAQ questions" class="mt-5">
+              <ol class="space-y-3 text-sm text-[var(--text-muted)]">
+                {bundle.faqs.map((item, index) => (
+                  <li><a href={`#question-${index + 1}`} class="leading-relaxed transition-colors hover:text-white">{item.question}</a></li>
+                ))}
+              </ol>
+            </nav>
+          </div>
+        </aside>
+
+        <div class="lg:col-span-8 lg:col-start-5">
+          {bundle.faqs.map((item, index) => (
+            <details id={`question-${index + 1}`} class="faq-question" open={index === 0}>
+              <summary><h2>{item.question}</h2><span aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>{item.answer}</p>
+                {item.hrefSlug && item.linkLabel && (
+                  <a href={featurePath(lang, item.hrefSlug)} class="sg-inline-link mt-5 inline-block">{item.linkLabel} →</a>
+                )}
+              </div>
+            </details>
+          ))}
+          <p class="sg-reviewed">{bundle.reviewedPrefix}<time datetime={contentReviewedAt}>{contentReviewedAt}</time></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell border-y border-white/10 py-14">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 class="text-3xl sm:text-4xl">{bundle.featureGuidesTitle}</h2>
+          </div>
+          <a href={featurePath(lang)} class="sg-inline-link">{bundle.viewAllFeatures}</a>
+        </div>
+
+        <div class="grid gap-x-10 md:grid-cols-2">
+          {relatedFeatures.map((feature) => (
+            <a href={feature.href} class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline">
+              <span>
+                <span class="block text-xl font-semibold text-white">{feature.title}</span>
+                <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">{feature.detail}</span>
+              </span>
+              <span class="mt-1 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-white" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <ContentDownload lang={lang} placement={`${lang}-faq`} />
+  </main>
+  <Footer t={t} lang={lang} />
+</Layout>
+
+<script>
+  const revealQuestion = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  };
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#question-"]').forEach((link) => link.addEventListener('click', () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }));
+  window.addEventListener('hashchange', revealQuestion);
+  revealQuestion();
+</script>
+
+<style>
+  @media (max-width: 768px) {
+    .faq-page :global(section),
+    .faq-page :global(div),
+    .faq-page :global(p),
+    .faq-page :global(h1),
+    .faq-page :global(h2),
+    .faq-page :global(h3) {
+      word-break: normal;
+      hyphens: none;
+    }
+  }
+</style>

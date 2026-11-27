@@ -1,0 +1,55 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Footer from '../../../components/Footer.astro';
+import CompassFieldTools from '../../../components/CompassFieldTools.astro';
+import { translations } from '../../../i18n/ui';
+import { siteUrl } from '../../../data/appKnowledge';
+
+const lang = 'en';
+const t = translations[lang];
+const pageUrl = `${siteUrl}/compass-altimeter/tools/`;
+
+const alternateLinks = [
+  { hreflang: 'x-default', path: '/compass-altimeter/tools/' },
+  { hreflang: 'en', path: '/compass-altimeter/tools/' },
+  { hreflang: 'zh-Hans', path: '/zh/compass-altimeter/tools/' },
+  { hreflang: 'zh-Hant', path: '/zh-tw/compass-altimeter/tools/' },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Altitude, Barometer & Sun/Moon Azimuth Field Calculators',
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'Free browser-based barometric pressure to altitude converter, water boiling point & oxygen estimator, Sun/Moon azimuth & shadow compass dial, and DMS coordinate converter.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Compass Altimeter', item: `${siteUrl}/compass-altimeter/` },
+      { '@type': 'ListItem', position: 3, name: 'Field Tools', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Altitude, Barometer & Sun/Moon Azimuth Calculators | Compass Altimeter"
+  description="Convert barometric pressure to altitude, estimate water boiling point and relative oxygen, and check Sun/Moon azimuth and shadow direction on an interactive compass dial."
+  image="/compass/og-compass.jpg"
+  lang={lang}
+  appEntity="compass"
+  alternateLinks={alternateLinks}
+  structuredData={structuredData}
+>
+  <CompassFieldTools lang={lang} />
+  <Footer t={t} lang={lang} />
+</Layout>

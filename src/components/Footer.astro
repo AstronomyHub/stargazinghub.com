@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import icon from '../assets/icon.webp';
 import { getCompass, compassPath } from '../data/compassContent';
+import { featurePath, faqPath, navCompareLabel } from '../data/localizedFeatures';
 import { getAccessibilityUi, getMarketingUi } from '../i18n/marketing';
 import { websiteLocales } from '../data/appKnowledge';
 interface Props { t: any; lang: string; }
@@ -21,7 +22,7 @@ const socials = [
     <div class="night-footer-top">
       <div><a class="night-brand" href={locale.path}><Image src={icon} alt="" width={34} height={34} />{t.brand.name}</a><p>{t.footer.description}</p><nav class="night-socials" aria-label={a11y.socialLinks}>{socials.map((social) => <a href={social.href} target="_blank" rel="noopener noreferrer">{social.name}<span aria-hidden="true">↗</span></a>)}</nav></div>
       <nav class="night-footer-links" aria-label={a11y.footerNavigation}>
-        <a href="/features/">{t.navbar.features}</a><a href="/faq/">FAQ</a><a href={compassPath(lang)}>{compassLabel}</a>
+        <a href={featurePath(lang)}>{t.navbar.features}</a><a href={faqPath(lang)}>FAQ</a><a href="/compare/">{navCompareLabel(lang)}</a><a href={compassPath(lang)}>{compassLabel}</a><a href="https://lightpollutionmap.app/" target="_blank" rel="noopener noreferrer">LightPollutionMap.app</a>
         {lang === 'en' && <a href="/press/">Press</a>}<a href="mailto:support@stargazinghub.com">{ui.support}</a><a href="/privacy/">{t.footer.privacy}</a><a href="/terms/">{t.footer.terms}</a>
       </nav>
       <button type="button" class="night-language-trigger" data-language-open aria-haspopup="dialog" aria-controls="language-picker">{locale.name}<span aria-hidden="true">⌄</span></button>

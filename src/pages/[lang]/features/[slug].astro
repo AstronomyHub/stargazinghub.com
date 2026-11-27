@@ -1,0 +1,246 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ContentDownload from '../../../components/ContentDownload.astro';
+import StoreLinks from '../../../components/home/StoreLinks.astro';
+import Footer from '../../../components/Footer.astro';
+import { downloadLinks, featurePages, siteUrl, websiteLocales } from '../../../data/appKnowledge';
+import {
+  featureAlternateLinksFor,
+  featurePath,
+  getLocalizedFeatureBundle,
+  localizedFeatureLocales,
+} from '../../../data/localizedFeatures';
+import { translations } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return localizedFeatureLocales.flatMap((lang) =>
+    featurePages.map((feature) => ({
+      params: { lang, slug: feature.slug },
+      props: { lang, feature },
+    }))
+  );
+}
+
+const { lang, feature } = Astro.props;
+const t = translations[lang as keyof typeof translations] || translations.en;
+const bundle = getLocalizedFeatureBundle(lang);
+const copy = bundle.features[feature.slug];
+const localeInfo = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
+const contentReviewedAt = '2026-11-27';
+const pageUrl = new URL(featurePath(lang, feature.slug), siteUrl).toString();
+
+const mediaBySlug: Record<string, { src: string; width: number; height: number }> = {
+  'sky-map': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
+  'light-pollution-map': { src: '/press/stargazinghub-light-pollution-map.webp', width: 1080, height: 1920 },
+  'stargazing-forecast': { src: '/press/stargazinghub-observing-forecast.webp', width: 1080, height: 1920 },
+  'sky-recognition': { src: '/press/stargazinghub-sky-recognition.webp', width: 1080, height: 1920 },
+  'aurora-forecast': { src: '/images/screenshots/en-googleplay/googleplay-5.webp', width: 1080, height: 1920 },
+  '3d-moon': { src: '/images/screenshots/en-googleplay/googleplay-6.webp', width: 1080, height: 1920 },
+  'meteor-shower-calendar': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
+  'astrophotography-tools': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
+  'satellite-tracker': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
+  'comet-tracker': { src: '/images/screenshots/en-googleplay/googleplay-3.webp', width: 1080, height: 1920 },
+  'tonights-best': { src: '/images/screenshots/en-googleplay/googleplay-4.webp', width: 1080, height: 1920 },
+  'observing-tools': { src: '/press/stargazinghub-observing-forecast.webp', width: 1080, height: 1920 },
+};
+
+const relatedSlugs: Record<string, string[]> = {
+  'sky-map': ['stargazing-forecast', 'light-pollution-map', 'sky-recognition', 'satellite-tracker'],
+  'light-pollution-map': ['stargazing-forecast', 'sky-map', 'aurora-forecast', 'astrophotography-tools'],
+  'stargazing-forecast': ['light-pollution-map', 'sky-map', 'tonights-best', 'aurora-forecast'],
+  'sky-recognition': ['sky-map', 'astrophotography-tools', 'stargazing-forecast'],
+  'aurora-forecast': ['stargazing-forecast', 'light-pollution-map', 'sky-map'],
+  '3d-moon': ['stargazing-forecast', 'sky-map', 'astrophotography-tools'],
+  'meteor-shower-calendar': ['stargazing-forecast', 'light-pollution-map', '3d-moon', 'satellite-tracker'],
+  'astrophotography-tools': ['sky-map', 'light-pollution-map', 'observing-tools', 'tonights-best'],
+  'satellite-tracker': ['sky-map', 'stargazing-forecast', 'observing-tools', 'meteor-shower-calendar'],
+  'comet-tracker': ['sky-map', 'astrophotography-tools', 'stargazing-forecast', 'light-pollution-map'],
+  'tonights-best': ['sky-map', 'astrophotography-tools', '3d-moon', 'stargazing-forecast'],
+  'observing-tools': ['sky-map', 'astrophotography-tools', 'tonights-best', 'stargazing-forecast'],
+};
+
+const media = mediaBySlug[feature.slug] ?? mediaBySlug['sky-map'];
+const relatedFeatures = (relatedSlugs[feature.slug] ?? ['sky-map', 'stargazing-forecast', 'light-pollution-map'])
+  .map((slug) => ({ slug, copy: bundle.features[slug] }))
+  .filter((item) => Boolean(item.copy));
+const featureImageUrl = new URL(media.src, siteUrl).toString();
+const appStoreUrl = t.links?.appStore || downloadLinks.appStore;
+const googlePlayUrl = t.links?.googlePlay || downloadLinks.googlePlay;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: copy.title,
+    description: copy.metaDescription,
+    url: pageUrl,
+    inLanguage: localeInfo.hreflang,
+    dateModified: contentReviewedAt,
+    primaryImageOfPage: {
+      '@type': 'ImageObject',
+      contentUrl: featureImageUrl,
+      caption: copy.caption,
+    },
+    mainEntity: {
+      '@type': 'SoftwareApplication',
+      '@id': new URL('/#mobile-application', siteUrl).toString(),
+      name: bundle.brandName,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'iOS, Android',
+      description: copy.summary,
+      featureList: copy.capabilities,
+      installUrl: [appStoreUrl, googlePlayUrl],
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: bundle.brandName, item: new URL(localeInfo.path, siteUrl).toString() },
+      { '@type': 'ListItem', position: 2, name: bundle.featuresLabel, item: new URL(featurePath(lang), siteUrl).toString() },
+      { '@type': 'ListItem', position: 3, name: copy.shortTitle, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={`${copy.title} | ${bundle.brandName}`}
+  description={copy.metaDescription}
+  image={media.src}
+  lang={lang}
+  alternateLinks={featureAlternateLinksFor(feature.slug)}
+  structuredData={structuredData}
+>
+  <main class="sg-subpage localized-feature">
+    <section class="sg-subpage-hero">
+      <div class="sg-shell">
+        <nav aria-label="Breadcrumb" class="sg-breadcrumb">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+            <li><a href={localeInfo.path} class="transition-colors hover:text-white">{bundle.brandName}</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href={featurePath(lang)} class="transition-colors hover:text-white">{bundle.featuresLabel}</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[var(--text-secondary)]" aria-current="page">{copy.shortTitle}</li>
+          </ol>
+        </nav>
+
+        <div class="sg-detail-hero-grid night-reveal">
+          <div>
+            <p class="sg-eyebrow">{copy.shortTitle}</p>
+            <h1 class="sg-subpage-title">{copy.title}</h1>
+            <p class="sg-subpage-lead">{copy.summary}</p>
+            <StoreLinks t={t} placement={`${lang}-feature-${feature.slug}`} />
+            <p class="sg-reviewed">
+              {bundle.reviewedPrefix}<time datetime={contentReviewedAt}>{contentReviewedAt}</time>
+            </p>
+          </div>
+
+          <figure class="sg-detail-figure">
+            <div class="sg-detail-screen">
+              <img
+                src={media.src}
+                alt={copy.title}
+                width={media.width}
+                height={media.height}
+                class="h-auto w-full"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </div>
+            <figcaption>{copy.caption}</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell grid gap-12 border-y border-white/10 py-14 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-7">
+          <h2 class="mb-7 text-3xl sm:text-4xl">{bundle.whatYouCanDo}</h2>
+          <ul class="grid gap-5 text-[var(--text-secondary)] sm:grid-cols-2">
+            {copy.capabilities.map((item: string) => (
+              <li class="border-t border-white/10 pt-4 leading-relaxed">
+                <span class="mr-2 text-[var(--hydrogen-pink)]" aria-hidden="true">•</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <aside class="lg:col-span-4 lg:col-start-9">
+          <h2 class="mb-7 text-2xl sm:text-3xl">{bundle.whenUseful}</h2>
+          <ul class="space-y-5 text-[var(--text-secondary)]">
+            {copy.useCases.map((item: string) => (
+              <li class="border-l border-[var(--oxygen-blue)]/50 pl-4 leading-relaxed">{item}</li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-tight">
+      <div class="sg-shell sg-info-panel">
+        <div class="grid gap-6 lg:grid-cols-[0.65fr_1.35fr] lg:gap-12">
+          <div>
+            <h2 class="text-2xl sm:text-3xl">{bundle.limitsTitle}</h2>
+            <p class="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">{bundle.limitsSubtitle}</p>
+          </div>
+          <ul class="space-y-4 text-[var(--text-secondary)]">
+            {bundle.limits.map((item: string) => (
+              <li class="flex gap-3 leading-relaxed">
+                <span class="sg-list-mark" aria-hidden="true"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-related">
+      <div class="sg-shell">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 class="text-3xl sm:text-4xl">{bundle.relatedTitle}</h2>
+            <p class="mt-3 text-[var(--text-secondary)]">{bundle.relatedLead}</p>
+          </div>
+          <a href={featurePath(lang)} class="sg-inline-link">{bundle.viewAllFeatures}</a>
+        </div>
+
+        <div class="grid gap-x-10 md:grid-cols-2">
+          {relatedFeatures.map((related) => (
+            <a
+              href={featurePath(lang, related.slug)}
+              class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline"
+            >
+              <span>
+                <span class="block text-xl font-semibold text-white transition-colors group-hover:text-[var(--sg-accent)]">{related.copy.shortTitle}</span>
+                <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">{related.copy.metaDescription}</span>
+              </span>
+              <span class="mt-1 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-white" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+        <a href={localeInfo.path} class="sg-inline-link mt-8 inline-block">{bundle.backHome}</a>
+      </div>
+    </section>
+    <ContentDownload lang={lang} placement={`${lang}-feature-download`} />
+  </main>
+  <Footer t={t} lang={lang} />
+</Layout>
+
+<style>
+  @media (max-width: 768px) {
+    .localized-feature :global(section),
+    .localized-feature :global(div),
+    .localized-feature :global(p),
+    .localized-feature :global(h1),
+    .localized-feature :global(h2),
+    .localized-feature :global(h3) {
+      word-break: normal;
+      hyphens: none;
+    }
+  }
+</style>

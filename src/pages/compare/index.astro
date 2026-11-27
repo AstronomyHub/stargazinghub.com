@@ -1,0 +1,89 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ContentDownload from '../../components/ContentDownload.astro';
+import Footer from '../../components/Footer.astro';
+import { compareGuides } from '../../data/compareGuides';
+import { siteUrl } from '../../data/appKnowledge';
+import { translations } from '../../i18n/ui';
+
+const t = translations.en;
+const pageUrl = new URL('/compare/', siteUrl).toString();
+const contentReviewedAt = '2026-11-27';
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Stargazing Hub Comparisons & Decision Guides',
+    description:
+      'Objective comparisons and practical buying guides for choosing a stargazing app, astronomy weather forecast or photo star-identification tool.',
+    url: pageUrl,
+    dateModified: contentReviewedAt,
+    hasPart: compareGuides.map((guide) => ({
+      '@type': 'WebPage',
+      name: guide.title,
+      url: new URL(`/compare/${guide.slug}/`, siteUrl).toString(),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Compare & Guides', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Stargazing App Comparisons & Planning Guides | Stargazing Hub"
+  description="Compare Stargazing Hub with planetarium and astronomy weather apps, and learn how on-device photo star identification works."
+  image="/press/stargazinghub-observing-forecast.webp"
+  lang="en"
+  structuredData={structuredData}
+>
+  <main class="sg-subpage">
+    <section class="sg-subpage-hero">
+      <div class="sg-shell">
+        <nav aria-label="Breadcrumb" class="sg-breadcrumb">
+          <ol class="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+            <li><a href="/" class="transition-colors hover:text-white">Stargazing Hub</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[var(--text-secondary)]" aria-current="page">Compare &amp; Guides</li>
+          </ol>
+        </nav>
+
+        <div class="sg-index-intro night-reveal">
+          <p class="sg-eyebrow">Decision Guides</p>
+          <h1 class="sg-subpage-title">Compare stargazing apps by what you actually do outside.</h1>
+          <p class="sg-subpage-lead">
+            Honest breakdowns comparing planetariums, astronomy weather apps, photo plate solving and free stargazing tools.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell grid gap-6 md:grid-cols-2">
+        {compareGuides.map((guide) => (
+          <article class="sg-feature-tile p-7">
+            <a href={`/compare/${guide.slug}/`} class="group flex h-full flex-col justify-between gap-5 no-underline">
+              <div>
+                <p class="sg-eyebrow">{guide.eyebrow}</p>
+                <h2 class="mt-2 text-2xl font-semibold text-white transition-colors group-hover:text-[var(--sg-accent)]">
+                  {guide.title}
+                </h2>
+                <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{guide.metaDescription}</p>
+              </div>
+              <span class="text-sm font-medium text-[var(--sg-accent)]">Read guide →</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <ContentDownload placement="compare-index" />
+  </main>
+  <Footer t={t} lang="en" />
+</Layout>

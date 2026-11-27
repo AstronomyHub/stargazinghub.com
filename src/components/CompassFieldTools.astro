@@ -1,0 +1,720 @@
+---
+import StoreLinks from './home/StoreLinks.astro';
+import { compassLinks, getCompass } from '../data/compassContent';
+import { translations } from '../i18n/ui';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const c = getCompass(lang);
+const t = { ...(translations[lang as keyof typeof translations] || translations.en), links: compassLinks };
+
+const copyByLang = {
+  en: {
+    eyebrow: 'Interactive Outdoor Field Tools',
+    title: 'Altitude, Barometer & Sun/Moon Calculators',
+    subtitle:
+      'Compute elevation from barometric pressure, inspect Sun and Moon azimuth plus shadow direction on a live compass dial, or convert GPS coordinates to DMS.',
+    baroTitle: '1. Barometer ↔ Altitude & Mountain Conditions',
+    baroSub: 'Based on the International Standard Atmosphere (ISA) with QNH sea-level calibration.',
+    pressureLabel: 'Barometric pressure (hPa)',
+    qnhLabel: 'Sea-level reference QNH (hPa)',
+    altitudeLabel: 'Estimated altitude (m)',
+    feetUnit: 'ft',
+    boilLabel: 'Water boiling point',
+    oxygenLabel: 'Relative oxygen vs. sea level',
+    sunMoonTitle: '2. Sun & Moon Azimuth, Elevation & Shadow Compass',
+    sunMoonSub: 'Plan golden-hour light direction, alpenglow ridges, silhouettes and moonrise alignments.',
+    presetLabel: 'Preset spot',
+    latLabel: 'Latitude',
+    lngLabel: 'Longitude',
+    timeLabel: 'Local / UTC date & time',
+    useGpsBtn: 'Use my location',
+    sunLabel: 'Sun position',
+    moonLabel: 'Moon position',
+    shadowLabel: 'Shadow cast toward',
+    shadowRatioLabel: 'Shadow length (1 m object)',
+    illumLabel: 'Illumination',
+    coordTitle: '3. Live GPS Altitude & Coordinate Converter',
+    coordSub: 'Privacy-first: runs in your browser only when requested. Pair with the mobile app for offline GPS + barometer fusion.',
+    dmsOutput: 'DMS format',
+    copyBtn: 'Copy DMS',
+    copiedBtn: 'Copied',
+    gpsBtn: 'Read device GPS altitude',
+    gpsIdle: 'Click to read browser GPS coordinates and elevation (if hardware supports it).',
+    goldenLink: 'Open Golden Hour & Light Direction monthly planner ↗',
+    backLanding: '← Back to Compass Altimeter overview',
+  },
+  zh: {
+    eyebrow: '在线户外计算工具箱',
+    title: '海拔气压换算、日月方位与坐标工具',
+    subtitle: '在浏览器里直接换算气压与海拔高度、估算高原沸点与含氧量、查看太阳/月亮方位角与影子方向，以及十进制度与度分秒互转。',
+    baroTitle: '1. 气压 ↔ 海拔与高原环境估算',
+    baroSub: '基于国际标准大气模型（ISA），支持调整当地海平面修正气压（QNH）。',
+    pressureLabel: '实测气压 (hPa)',
+    qnhLabel: '海平面基准气压 QNH (hPa)',
+    altitudeLabel: '换算海拔高度 (m)',
+    feetUnit: '英尺',
+    boilLabel: '水沸点估算',
+    oxygenLabel: '相对海平面含氧量',
+    sunMoonTitle: '2. 太阳与月亮方位角、高度角与影子罗盘',
+    sunMoonSub: '适合风光摄影规划日照金山、逆光剪影、月升机位与阴影方向。',
+    presetLabel: '快速选择地点',
+    latLabel: '纬度 (Latitude)',
+    lngLabel: '经度 (Longitude)',
+    timeLabel: '观测日期与时间',
+    useGpsBtn: '使用当前位置',
+    sunLabel: '太阳位置',
+    moonLabel: '月亮位置',
+    shadowLabel: '物体影子朝向',
+    shadowRatioLabel: '1 米物体影长',
+    illumLabel: '月面照度',
+    coordTitle: '3. 实时 GPS 海拔与度分秒（DMS）转换',
+    coordSub: '隐私优先：仅在你点击按钮时在本地读取位置。无网进山请配合海拔指南针 App 使用 GPS + 气压计融合。',
+    dmsOutput: '度分秒（DMS）格式',
+    copyBtn: '复制 DMS',
+    copiedBtn: '已复制',
+    gpsBtn: '读取设备 GPS 海拔',
+    gpsIdle: '点击按钮读取浏览器定位经纬度与海拔（视设备硬件支持）。',
+    goldenLink: '前往黄金时刻与光照方向月度工具 ↗',
+    backLanding: '← 返回海拔指南针产品介绍',
+  },
+  'zh-tw': {
+    eyebrow: '線上戶外計算工具箱',
+    title: '海拔氣壓換算、日月方位與座標工具',
+    subtitle: '在瀏覽器中直接換算氣壓與海拔高度、估算高山沸點與含氧量、檢視太陽/月亮方位角與影子方向，並支援十進位與度分秒互轉。',
+    baroTitle: '1. 氣壓 ↔ 海拔與高山環境估算',
+    baroSub: '採用國際標準大氣模型（ISA），可依當地海平面氣壓（QNH）微調。',
+    pressureLabel: '實測氣壓 (hPa)',
+    qnhLabel: '海平面參考氣壓 QNH (hPa)',
+    altitudeLabel: '估算海拔高度 (m)',
+    feetUnit: '英尺',
+    boilLabel: '水沸點估算',
+    oxygenLabel: '相對海平面含氧量',
+    sunMoonTitle: '2. 太陽與月亮方位角、仰角與影子羅盤',
+    sunMoonSub: '適合風景攝影規劃黃金時刻光線、山稜順逆光與月升方位。',
+    presetLabel: '預設地點',
+    latLabel: '緯度 (Latitude)',
+    lngLabel: '經度 (Longitude)',
+    timeLabel: '日期與時間',
+    useGpsBtn: '使用目前位置',
+    sunLabel: '太陽位置',
+    moonLabel: '月亮位置',
+    shadowLabel: '影子投影方向',
+    shadowRatioLabel: '1 公尺物體影長',
+    illumLabel: '月面照明比例',
+    coordTitle: '3. 即時 GPS 海拔與度分秒（DMS）轉換',
+    coordSub: '隱私優先：僅於點擊按鈕時在瀏覽器本地讀取位置。野外離線請搭配海拔指南針 App 使用 GPS + 氣壓計融合。',
+    dmsOutput: '度分秒（DMS）格式',
+    copyBtn: '複製 DMS',
+    copiedBtn: '已複製',
+    gpsBtn: '讀取裝置 GPS 海拔',
+    gpsIdle: '點擊按鈕讀取瀏覽器 GPS 經緯度與海拔（視裝置支援情況）。',
+    goldenLink: '開啟黃金時刻與光線方向工具 ↗',
+    backLanding: '← 返回海拔指南針介紹頁',
+  },
+};
+
+const ui = copyByLang[lang as keyof typeof copyByLang] || copyByLang.en;
+const backHref = lang === 'zh' ? '/zh/compass-altimeter/' : lang === 'zh-tw' ? '/zh-tw/compass-altimeter/' : '/compass-altimeter/';
+
+const presets = [
+  { name: 'Mount Fuji (3,776 m)', lat: 35.3606, lng: 138.7274 },
+  { name: 'Yushan Main Peak (3,952 m)', lat: 23.4700, lng: 120.9573 },
+  { name: 'Gongga / Minya Konka', lat: 29.5975, lng: 101.8789 },
+  { name: 'Zermatt / Matterhorn', lat: 45.9763, lng: 7.6586 },
+  { name: 'Mauna Kea Summit (4,207 m)', lat: 19.8207, lng: -155.4681 },
+  { name: 'Yosemite Tunnel View', lat: 37.7156, lng: -119.6774 },
+];
+---
+
+<main class="compass-tools-page">
+  <section class="tools-hero">
+    <div class="tools-shell">
+      <a class="tools-back" href={backHref}>{ui.backLanding}</a>
+      <p class="tools-eyebrow">{ui.eyebrow}</p>
+      <h1>{ui.title}</h1>
+      <p class="tools-lead">{ui.subtitle}</p>
+    </div>
+  </section>
+
+  <section class="tools-workspace">
+    <div class="tools-shell tools-stack">
+      <!-- Tool 1: Barometer <-> Altitude -->
+      <article class="tool-card" aria-labelledby="tool-baro-title">
+        <header class="tool-card-head">
+          <h2 id="tool-baro-title">{ui.baroTitle}</h2>
+          <p>{ui.baroSub}</p>
+        </header>
+
+        <div class="tool-grid-3">
+          <label class="tool-field">
+            <span>{ui.pressureLabel}</span>
+            <input id="ca-pressure" type="number" min="250" max="1080" step="0.5" value="701.1" />
+          </label>
+          <label class="tool-field">
+            <span>{ui.qnhLabel}</span>
+            <input id="ca-qnh" type="number" min="920" max="1060" step="0.5" value="1013.25" />
+          </label>
+          <label class="tool-field">
+            <span>{ui.altitudeLabel}</span>
+            <input id="ca-altitude" type="number" min="-400" max="9000" step="10" value="3000" />
+          </label>
+        </div>
+
+        <dl class="tool-metrics">
+          <div>
+            <dt>Elevation ({ui.feetUnit})</dt>
+            <dd id="ca-out-feet">9,843 ft</dd>
+          </div>
+          <div>
+            <dt>inHg / mmHg</dt>
+            <dd id="ca-out-units">20.70 inHg · 525.9 mmHg</dd>
+          </div>
+          <div>
+            <dt>{ui.boilLabel}</dt>
+            <dd id="ca-out-boil">89.5 °C</dd>
+          </div>
+          <div>
+            <dt>{ui.oxygenLabel}</dt>
+            <dd id="ca-out-oxygen">69.2%</dd>
+          </div>
+        </dl>
+      </article>
+
+      <!-- Tool 2: Sun & Moon Compass -->
+      <article class="tool-card" aria-labelledby="tool-sunmoon-title">
+        <header class="tool-card-head">
+          <h2 id="tool-sunmoon-title">{ui.sunMoonTitle}</h2>
+          <p>{ui.sunMoonSub}</p>
+        </header>
+
+        <div class="tool-sunmoon-layout">
+          <div>
+            <div class="tool-grid-2">
+              <label class="tool-field tool-span-2">
+                <span>{ui.presetLabel}</span>
+                <select id="ca-preset">
+                  {presets.map((p) => (
+                    <option value={`${p.lat},${p.lng}`}>{p.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label class="tool-field">
+                <span>{ui.latLabel}</span>
+                <input id="ca-lat" type="number" min="-90" max="90" step="0.0001" value="35.3606" />
+              </label>
+              <label class="tool-field">
+                <span>{ui.lngLabel}</span>
+                <input id="ca-lng" type="number" min="-180" max="180" step="0.0001" value="138.7274" />
+              </label>
+              <label class="tool-field tool-span-2">
+                <span>{ui.timeLabel}</span>
+                <input id="ca-datetime" type="datetime-local" />
+              </label>
+            </div>
+
+            <div class="tool-actions-row">
+              <button type="button" id="ca-use-location" class="tool-btn">{ui.useGpsBtn}</button>
+              <a href="https://lightpollutionmap.app/golden-hour/" target="_blank" rel="noopener noreferrer" class="tool-text-link">
+                {ui.goldenLink}
+              </a>
+            </div>
+
+            <dl class="tool-metrics">
+              <div>
+                <dt>{ui.sunLabel}</dt>
+                <dd id="ca-sun-out">--</dd>
+              </div>
+              <div>
+                <dt>{ui.shadowLabel}</dt>
+                <dd id="ca-shadow-out">--</dd>
+              </div>
+              <div>
+                <dt>{ui.moonLabel}</dt>
+                <dd id="ca-moon-out">--</dd>
+              </div>
+              <div>
+                <dt>{ui.illumLabel}</dt>
+                <dd id="ca-illum-out">--</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="compass-dial-wrap" aria-label="Sun, Moon and Shadow Compass Dial">
+            <svg viewBox="0 0 240 240" class="compass-dial" role="img" aria-label="Compass bearing visualization">
+              <circle cx="120" cy="120" r="102" fill="#091318" stroke="rgba(223,231,225,0.22)" stroke-width="1.5" />
+              <circle cx="120" cy="120" r="64" fill="none" stroke="rgba(223,231,225,0.12)" stroke-dasharray="3 4" />
+              <text x="120" y="30" text-anchor="middle" fill="#d9bd76" font-size="12" font-weight="700">N 0°</text>
+              <text x="210" y="124" text-anchor="middle" fill="#b8c2bc" font-size="11">E</text>
+              <text x="120" y="216" text-anchor="middle" fill="#b8c2bc" font-size="11">S</text>
+              <text x="30" y="124" text-anchor="middle" fill="#b8c2bc" font-size="11">W</text>
+              <line id="ca-dial-shadow" x1="120" y1="120" x2="120" y2="195" stroke="#64748b" stroke-width="2.5" stroke-dasharray="5 4" />
+              <line id="ca-dial-sun" x1="120" y1="120" x2="120" y2="38" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+              <circle id="ca-dial-sun-dot" cx="120" cy="38" r="7" fill="#fbbf24" />
+              <line id="ca-dial-moon" x1="120" y1="120" x2="175" y2="65" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" />
+              <circle id="ca-dial-moon-dot" cx="175" cy="65" r="5.5" fill="#bfdbfe" />
+              <circle cx="120" cy="120" r="4" fill="#eef2ee" />
+            </svg>
+            <p class="dial-legend">
+              <span class="leg-sun">● Sun</span>
+              <span class="leg-moon">● Moon</span>
+              <span class="leg-shadow">-- Shadow</span>
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tool 3: DMS & Device GPS -->
+      <article class="tool-card" aria-labelledby="tool-dms-title">
+        <header class="tool-card-head">
+          <h2 id="tool-dms-title">{ui.coordTitle}</h2>
+          <p>{ui.coordSub}</p>
+        </header>
+
+        <div class="tool-dms-row">
+          <div>
+            <span class="tool-dms-label">{ui.dmsOutput}</span>
+            <output id="ca-dms-output" class="tool-dms-value">35° 21′ 38.2″ N, 138° 43′ 38.6″ E</output>
+          </div>
+          <div class="tool-actions-row">
+            <button type="button" id="ca-copy-dms" class="tool-btn">{ui.copyBtn}</button>
+            <button type="button" id="ca-read-gps" class="tool-btn tool-btn-secondary">{ui.gpsBtn}</button>
+          </div>
+        </div>
+        <p id="ca-gps-status" class="tool-gps-status" role="status" aria-live="polite">{ui.gpsIdle}</p>
+      </article>
+
+      <!-- App CTA -->
+      <aside class="tool-app-banner">
+        <div>
+          <img src="/compass/icon.png" alt="Compass Altimeter" width="56" height="56" loading="lazy" />
+          <div>
+            <p class="tools-eyebrow">{c.fromTeam}</p>
+            <h2>{c.title}</h2>
+            <p>{c.subtitle}</p>
+          </div>
+        </div>
+        <StoreLinks t={t} placement="compass-tools" />
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script define:vars={{ copyBtnText: ui.copyBtn, copiedBtnText: ui.copiedBtn, shadowRatioLabel: ui.shadowRatioLabel }}>
+  window.__COMPASS_TOOLS_UI__ = { copyBtnText, copiedBtnText, shadowRatioLabel };
+</script>
+
+<script>
+  import {
+    altitudeFromPressureMeters,
+    convertPressure,
+    estimateBoilingPointC,
+    formatCoordinatesDms,
+    getLunarPosition,
+    getSolarPosition,
+    pressureFromAltitudeHpa,
+    relativeOxygenPercent,
+  } from '../utils/outdoor-astronomy';
+
+  const pressureEl = document.getElementById('ca-pressure') as HTMLInputElement | null;
+  const qnhEl = document.getElementById('ca-qnh') as HTMLInputElement | null;
+  const altitudeEl = document.getElementById('ca-altitude') as HTMLInputElement | null;
+  const outFeet = document.getElementById('ca-out-feet');
+  const outUnits = document.getElementById('ca-out-units');
+  const outBoil = document.getElementById('ca-out-boil');
+  const outOxygen = document.getElementById('ca-out-oxygen');
+
+  function updateBaroReadouts(pressureHpa: number, altitudeMeters: number) {
+    if (outFeet) outFeet.textContent = `${Math.round(altitudeMeters * 3.28084).toLocaleString()} ft`;
+    if (outUnits) {
+      const inHg = convertPressure(pressureHpa, 'hPa', 'inHg').toFixed(2);
+      const mmHg = convertPressure(pressureHpa, 'hPa', 'mmHg').toFixed(1);
+      outUnits.textContent = `${inHg} inHg · ${mmHg} mmHg`;
+    }
+    if (outBoil) outBoil.textContent = `${estimateBoilingPointC(pressureHpa).toFixed(1)} °C`;
+    if (outOxygen) outOxygen.textContent = `${relativeOxygenPercent(altitudeMeters).toFixed(1)}%`;
+  }
+
+  function syncFromPressure() {
+    const p = Number(pressureEl?.value);
+    const qnh = Number(qnhEl?.value || 1013.25);
+    if (!Number.isFinite(p) || !Number.isFinite(qnh)) return;
+    const alt = altitudeFromPressureMeters(p, qnh);
+    if (altitudeEl) altitudeEl.value = String(Math.round(alt));
+    updateBaroReadouts(p, alt);
+  }
+
+  function syncFromAltitude() {
+    const alt = Number(altitudeEl?.value);
+    const qnh = Number(qnhEl?.value || 1013.25);
+    if (!Number.isFinite(alt) || !Number.isFinite(qnh)) return;
+    const p = pressureFromAltitudeHpa(alt, qnh);
+    if (pressureEl) pressureEl.value = p.toFixed(1);
+    updateBaroReadouts(p, alt);
+  }
+
+  pressureEl?.addEventListener('input', syncFromPressure);
+  qnhEl?.addEventListener('input', syncFromPressure);
+  altitudeEl?.addEventListener('input', syncFromAltitude);
+  syncFromAltitude();
+
+  // Sun & Moon + DMS
+  const presetEl = document.getElementById('ca-preset') as HTMLSelectElement | null;
+  const latEl = document.getElementById('ca-lat') as HTMLInputElement | null;
+  const lngEl = document.getElementById('ca-lng') as HTMLInputElement | null;
+  const dtEl = document.getElementById('ca-datetime') as HTMLInputElement | null;
+  const sunOut = document.getElementById('ca-sun-out');
+  const shadowOut = document.getElementById('ca-shadow-out');
+  const moonOut = document.getElementById('ca-moon-out');
+  const illumOut = document.getElementById('ca-illum-out');
+  const dmsOut = document.getElementById('ca-dms-output');
+  const gpsStatus = document.getElementById('ca-gps-status');
+
+  const dialSun = document.getElementById('ca-dial-sun');
+  const dialSunDot = document.getElementById('ca-dial-sun-dot');
+  const dialMoon = document.getElementById('ca-dial-moon');
+  const dialMoonDot = document.getElementById('ca-dial-moon-dot');
+  const dialShadow = document.getElementById('ca-dial-shadow');
+
+  if (dtEl && !dtEl.value) {
+    const now = new Date();
+    const localIso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    dtEl.value = localIso;
+  }
+
+  function polarToXY(azDeg: number, radius: number) {
+    const rad = ((azDeg - 90) * Math.PI) / 180;
+    return { x: 120 + radius * Math.cos(rad), y: 120 + radius * Math.sin(rad) };
+  }
+
+  function setLine(line: Element | null, dot: Element | null, azDeg: number, radius: number) {
+    const pt = polarToXY(azDeg, radius);
+    line?.setAttribute('x2', pt.x.toFixed(1));
+    line?.setAttribute('y2', pt.y.toFixed(1));
+    dot?.setAttribute('cx', pt.x.toFixed(1));
+    dot?.setAttribute('cy', pt.y.toFixed(1));
+  }
+
+  function updateSky() {
+    const lat = Number(latEl?.value);
+    const lng = Number(lngEl?.value);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    const date = dtEl?.value ? new Date(dtEl.value) : new Date();
+    const validDate = Number.isNaN(date.getTime()) ? new Date() : date;
+
+    const sun = getSolarPosition(validDate, lat, lng);
+    const moon = getLunarPosition(validDate, lat, lng);
+
+    if (sunOut) sunOut.textContent = `${sun.azimuthDeg.toFixed(1)}° (${sun.compassLabel}) · Alt ${sun.elevationDeg.toFixed(1)}°`;
+    if (shadowOut) {
+      const ratioStr = sun.shadowRatio !== null ? ` · ${sun.shadowRatio.toFixed(2)} m` : ' · Night';
+      shadowOut.textContent = `${sun.shadowAzimuthDeg.toFixed(1)}°${ratioStr}`;
+    }
+    if (moonOut) moonOut.textContent = `${moon.azimuthDeg.toFixed(1)}° (${moon.compassLabel}) · Alt ${moon.elevationDeg.toFixed(1)}°`;
+    if (illumOut) illumOut.textContent = `${moon.illuminationPercent.toFixed(0)}% · ${moon.phaseName}`;
+    if (dmsOut) dmsOut.textContent = formatCoordinatesDms(lat, lng);
+
+    setLine(dialSun, dialSunDot, sun.azimuthDeg, 82);
+    setLine(dialMoon, dialMoonDot, moon.azimuthDeg, 72);
+    setLine(dialShadow, null, sun.shadowAzimuthDeg, 76);
+  }
+
+  presetEl?.addEventListener('change', () => {
+    const [latStr, lngStr] = presetEl.value.split(',');
+    if (latEl && lngEl) {
+      latEl.value = latStr;
+      lngEl.value = lngStr;
+      updateSky();
+    }
+  });
+  [latEl, lngEl, dtEl].forEach((el) => el?.addEventListener('input', updateSky));
+  updateSky();
+
+  function requestBrowserLocation() {
+    if (!navigator.geolocation) {
+      if (gpsStatus) gpsStatus.textContent = 'Geolocation is not supported in this browser.';
+      return;
+    }
+    if (gpsStatus) gpsStatus.textContent = 'Reading device GPS...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (latEl) latEl.value = pos.coords.latitude.toFixed(5);
+        if (lngEl) lngEl.value = pos.coords.longitude.toFixed(5);
+        updateSky();
+        if (typeof pos.coords.altitude === 'number' && Number.isFinite(pos.coords.altitude)) {
+          if (altitudeEl) altitudeEl.value = String(Math.round(pos.coords.altitude));
+          syncFromAltitude();
+          if (gpsStatus) {
+            gpsStatus.textContent = `GPS altitude: ${Math.round(pos.coords.altitude)} m (accuracy ±${Math.round(pos.coords.altitudeAccuracy ?? pos.coords.accuracy)} m).`;
+          }
+        } else if (gpsStatus) {
+          gpsStatus.textContent = `Coordinates updated (±${Math.round(pos.coords.accuracy)} m). Hardware altitude not exposed by this browser—use the barometer calculator above or the mobile app.`;
+        }
+      },
+      (err) => {
+        if (gpsStatus) gpsStatus.textContent = `Location unavailable: ${err.message}`;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
+  document.getElementById('ca-use-location')?.addEventListener('click', requestBrowserLocation);
+  document.getElementById('ca-read-gps')?.addEventListener('click', requestBrowserLocation);
+
+  const copyBtn = document.getElementById('ca-copy-dms');
+  copyBtn?.addEventListener('click', async () => {
+    const uiCfg = (window as any).__COMPASS_TOOLS_UI__ || { copyBtnText: 'Copy DMS', copiedBtnText: 'Copied' };
+    if (!dmsOut?.textContent) return;
+    try {
+      await navigator.clipboard.writeText(dmsOut.textContent);
+      copyBtn.textContent = uiCfg.copiedBtnText;
+      setTimeout(() => { copyBtn.textContent = uiCfg.copyBtnText; }, 1600);
+    } catch {
+      // Clipboard blocked
+    }
+  });
+</script>
+
+<style>
+  .compass-tools-page {
+    background: #071014;
+    color: #eef2ee;
+    padding-bottom: 4.5rem;
+  }
+  .tools-shell {
+    width: min(100% - 2.5rem, 68rem);
+    margin-inline: auto;
+  }
+  .tools-hero {
+    padding: 3.5rem 0 2.5rem;
+    border-bottom: 1px solid rgba(223, 231, 225, 0.16);
+    background: linear-gradient(120deg, rgba(8, 19, 28, 0.96), rgba(13, 27, 34, 0.92));
+  }
+  .tools-back {
+    display: inline-block;
+    margin-bottom: 1.4rem;
+    color: #b8c2bc;
+    font-size: 0.88rem;
+  }
+  .tools-back:hover { color: #eef2ee; }
+  .tools-eyebrow {
+    margin: 0 0 0.65rem;
+    color: #d9bd76;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tools-hero h1 {
+    margin: 0;
+    max-width: 24ch;
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .tools-lead {
+    margin: 1.1rem 0 0;
+    max-width: 64ch;
+    color: #b8c2bc;
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+  .tools-workspace {
+    padding-top: 2.5rem;
+  }
+  .tools-stack {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .tool-card {
+    border: 1px solid rgba(223, 231, 225, 0.18);
+    border-radius: 0.9rem;
+    background: #0d171a;
+    padding: clamp(1.35rem, 3vw, 2rem);
+  }
+  .tool-card-head h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 2.3vw, 1.7rem);
+    letter-spacing: -0.02em;
+  }
+  .tool-card-head p {
+    margin: 0.45rem 0 1.4rem;
+    color: #87938d;
+    font-size: 0.92rem;
+  }
+  .tool-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .tool-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+  .tool-span-2 {
+    grid-column: 1 / -1;
+  }
+  .tool-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .tool-field span {
+    color: #b8c2bc;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .tool-field input,
+  .tool-field select {
+    min-height: 2.75rem;
+    border: 1px solid rgba(223, 231, 225, 0.22);
+    border-radius: 0.55rem;
+    background: #071014;
+    color: #eef2ee;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .tool-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin: 1.4rem 0 0;
+  }
+  .tool-metrics > div {
+    border: 1px solid rgba(223, 231, 225, 0.14);
+    border-radius: 0.65rem;
+    background: rgba(7, 16, 20, 0.7);
+    padding: 0.85rem 1rem;
+  }
+  .tool-metrics dt {
+    color: #87938d;
+    font-size: 0.75rem;
+  }
+  .tool-metrics dd {
+    margin: 0.25rem 0 0;
+    color: #eef2ee;
+    font-size: 1rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .tool-sunmoon-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(14rem, 0.75fr);
+    gap: 2rem;
+    align-items: center;
+  }
+  .compass-dial-wrap {
+    text-align: center;
+  }
+  .compass-dial {
+    width: min(100%, 15.5rem);
+    height: auto;
+    margin-inline: auto;
+    display: block;
+  }
+  .dial-legend {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.78rem;
+    color: #b8c2bc;
+  }
+  .leg-sun { color: #fbbf24; }
+  .leg-moon { color: #93c5fd; }
+  .leg-shadow { color: #94a3b8; }
+  .tool-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+  .tool-btn {
+    min-height: 2.5rem;
+    border: 1px solid #d9bd76;
+    border-radius: 0.55rem;
+    background: #d9bd76;
+    color: #101714;
+    padding: 0.5rem 1rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .tool-btn-secondary {
+    background: transparent;
+    color: #d9bd76;
+  }
+  .tool-text-link {
+    color: #d9bd76;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .tool-dms-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .tool-dms-label {
+    display: block;
+    color: #87938d;
+    font-size: 0.78rem;
+  }
+  .tool-dms-value {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 1.12rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .tool-gps-status {
+    margin: 0.9rem 0 0;
+    color: #87938d;
+    font-size: 0.85rem;
+  }
+  .tool-app-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border: 1px solid rgba(217, 189, 118, 0.35);
+    border-radius: 0.9rem;
+    background: #111d20;
+    padding: clamp(1.35rem, 3vw, 2rem);
+  }
+  .tool-app-banner > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    max-width: 36rem;
+  }
+  .tool-app-banner img {
+    border-radius: 0.8rem;
+    flex-shrink: 0;
+  }
+  .tool-app-banner h2 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+  .tool-app-banner p:last-child {
+    margin: 0.35rem 0 0;
+    color: #b8c2bc;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 768px) {
+    .tool-grid-3,
+    .tool-grid-2,
+    .tool-metrics,
+    .tool-sunmoon-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

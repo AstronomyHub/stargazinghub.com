@@ -16,6 +16,7 @@ interface Props {
   structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
   robots?: string;
   includeSiteStructuredData?: boolean;
+  appEntity?: 'stargazing' | 'compass';
 }
 
 const {
@@ -28,6 +29,7 @@ const {
   structuredData,
   robots = 'index,follow',
   includeSiteStructuredData = true,
+  appEntity = 'stargazing',
 } = Astro.props;
 
 import { translations } from '../i18n/ui';
@@ -88,7 +90,9 @@ const primaryImageDimensions = image.includes('field-workflow-poster')
 const organizationId = `${siteRootURL.href}#organization`;
 const founderId = `${siteRootURL.href}#founder`;
 const websiteId = `${siteRootURL.href}#website`;
-const applicationId = `${siteRootURL.href}#mobile-application`;
+const stargazingAppId = `${siteRootURL.href}#mobile-application`;
+const compassAppId = `${siteRootURL.href}compass-altimeter/#mobile-application`;
+const activeAppId = appEntity === 'compass' ? compassAppId : stargazingAppId;
 const webpageId = `${canonicalURL.href}#webpage`;
 const primaryImageId = `${canonicalURL.href}#primary-image`;
 const homepageStoreRating = isHomepage ? await getAppStoreRating(lang) : null;
@@ -104,6 +108,53 @@ const aggregateRating = homepageStoreRating?.source === 'app-store'
       "worstRating": 1,
     }
   : null;
+
+const primaryAppEntity = appEntity === 'compass'
+  ? {
+      "@type": "MobileApplication",
+      "@id": compassAppId,
+      "name": "Compass Altimeter: Sun & Moon",
+      "alternateName": "海拔指南针 · 日月轨迹",
+      "url": new URL('/compass-altimeter/', Astro.site).href,
+      "description": "Field compass, GPS + barometric altimeter, Sun and Moon elevation/azimuth tracker, and golden hour planner for hiking and landscape photography.",
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "NavigationApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "creator": { "@id": founderId },
+      "publisher": { "@id": organizationId },
+      "downloadUrl": [
+        "https://apps.apple.com/app/id6752685064",
+        "https://play.google.com/store/apps/details?id=com.knockdream.compass"
+      ],
+      "sameAs": [
+        "https://apps.apple.com/app/id6752685064",
+        "https://play.google.com/store/apps/details?id=com.knockdream.compass"
+      ]
+    }
+  : {
+      "@type": "MobileApplication",
+      "@id": stargazingAppId,
+      "name": appIdentity.name,
+      "alternateName": appIdentity.chineseName,
+      "url": siteRootURL.href,
+      "description": appIdentity.summary,
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "EducationalApplication",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "creator": { "@id": founderId },
+      "publisher": { "@id": organizationId },
+      "downloadUrl": [downloadLinks.appStore, downloadLinks.googlePlay],
+      "sameAs": [downloadLinks.appStore, downloadLinks.googlePlay],
+      ...(aggregateRating ? { "aggregateRating": aggregateRating } : {})
+    };
 
 const siteStructuredData = {
   "@context": "https://schema.org",
@@ -121,6 +172,9 @@ const siteStructuredData = {
       },
       "founder": { "@id": founderId },
       "sameAs": [
+        "https://lightpollutionmap.app/",
+        "https://auroramap.app/",
+        "https://www.darkmap.cn/",
         "https://x.com/lpm_app",
         "https://bsky.app/profile/lightpollutionmap.app",
         "https://www.facebook.com/StargazingHub"
@@ -141,28 +195,9 @@ const siteStructuredData = {
       "name": appIdentity.name,
       "alternateName": appIdentity.chineseName,
       "publisher": { "@id": organizationId },
-      "about": { "@id": applicationId }
+      "about": { "@id": stargazingAppId }
     },
-    {
-      "@type": "MobileApplication",
-      "@id": applicationId,
-      "name": appIdentity.name,
-      "alternateName": appIdentity.chineseName,
-      "url": siteRootURL.href,
-      "description": appIdentity.summary,
-      "operatingSystem": "iOS, Android",
-      "applicationCategory": "EducationalApplication",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "creator": { "@id": founderId },
-      "publisher": { "@id": organizationId },
-      "downloadUrl": [downloadLinks.appStore, downloadLinks.googlePlay],
-      "sameAs": [downloadLinks.appStore, downloadLinks.googlePlay],
-      ...(aggregateRating ? { "aggregateRating": aggregateRating } : {})
-    },
+    primaryAppEntity,
     {
       "@type": "ImageObject",
       "@id": primaryImageId,
@@ -176,7 +211,7 @@ const siteStructuredData = {
       "description": description,
       "inLanguage": documentLanguage,
       "isPartOf": { "@id": websiteId },
-      "about": { "@id": applicationId },
+      "about": { "@id": activeAppId },
       "publisher": { "@id": organizationId },
       "primaryImageOfPage": { "@id": primaryImageId }
     }
