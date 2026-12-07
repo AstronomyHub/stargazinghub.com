@@ -42,9 +42,10 @@ export const astroEvents: AstroEventItem[] = [
   {
     slug: 'geminids-meteor-shower-2026',
     type: 'meteor-shower',
-    peakUtc: '2026-12-14T02:00:00Z',
-    dateRangeLabel: '2026-12-13 – 2026-12-14',
-    zhr: '120–150/hr',
+    // IMO 2026 Meteor Shower Calendar, Geminids (004 GEM).
+    peakUtc: '2026-12-14T14:00:00Z',
+    dateRangeLabel: '2026-12-13 – 2026-12-15',
+    zhr: '150/hr',
     radiantRaHours: 7.47,
     radiantDecDeg: 33.0,
     moonImpact: 'favorable',
@@ -53,9 +54,9 @@ export const astroEvents: AstroEventItem[] = [
       en: {
         title: 'Geminids Meteor Shower 2026: Peak Time, Radiant & Dark-Sky Guide',
         shortName: 'Geminids Meteor Shower 2026',
-        metaDescription: 'Plan the Dec 13–14, 2026 Geminids meteor shower peak (120–150 meteors/hr) with local radiant altitude, waxing crescent moon timing, and dark-sky tips.',
-        summary: 'The year’s strongest meteor shower peaks on the night of December 13–14, 2026 with up to 120–150 bright, medium-speed meteors per hour under minimal moonlight.',
-        bestWindow: 'Dec 13 22:00 through Dec 14 pre-dawn local time',
+        metaDescription: 'The 2026 Geminids peak near 14:00 UTC on December 14. Calculate the radiant altitude for your location and plan a dark-sky viewing session.',
+        summary: 'The Geminids reach a broad maximum around 14:00 UTC on December 14, 2026. The predicted zenithal hourly rate is 150 under ideal dark-sky conditions.',
+        bestWindow: 'After moonset on Dec 13–14 or Dec 14–15, depending on where you observe',
         moonNote: 'Waxing crescent moon sets early in the evening, leaving dark skies for peak hours.',
         visibilityRegion: 'Global (best in Northern Hemisphere; visible after midnight in Southern Hemisphere)',
         viewingTips: [
@@ -64,17 +65,17 @@ export const astroEvents: AstroEventItem[] = [
           'Bring winter insulation, a reclining chair, and check hourly cloud cover in Stargazing Hub.',
         ],
         faq: [
-          { q: 'What is the best time to watch the 2026 Geminids?', a: 'Between 22:00 local time on Dec 13 and dawn on Dec 14, peaking around 01:00–04:00 when the radiant climbs highest.' },
+          { q: 'What is the best time to watch the 2026 Geminids?', a: 'The peak is expected around 14:00 UTC on December 14. In North America, try the pre-dawn hours of December 14. In East Asia, watch on the evening of December 14 into the early hours of December 15.' },
           { q: 'Will moonlight wash out the 2026 Geminids?', a: 'No. The waxing crescent moon sets in the early evening, making 2026 one of the best dark-sky Geminid years.' },
         ],
       },
       zh: {
         title: '2026 双子座流星雨极大期攻略：最佳时间、辐射点高度与观星指南',
         shortName: '2026 双子座流星雨',
-        metaDescription: '2026 年 12 月 13–14 日双子座流星雨迎来全年最高 ZHR（120–150颗/小时），残月早落无月光干扰，查看本地辐射点高度与拍摄参数。',
-        summary: '2026 年压轴级天象双子座流星雨于 12 月 13–14 日夜迎来极大，天顶每小时出现率可达 120–150 颗，亮流星多且上半夜蛾眉月落山后全夜无月光干扰。',
-        bestWindow: '12 月 13 日 22:00 至 14 日凌晨天亮前',
-        moonNote: '蛾眉月傍晚早早西沉，后半夜极大期完全处于无月黑夜，观测条件极佳。',
+        metaDescription: '2026 年双子座流星雨预计在北京时间 12 月 14 日 22 时前后达到极大。查询本地辐射点高度，了解月光影响与拍摄建议。',
+        summary: '国际流星组织预计，2026 年双子座流星雨于北京时间 12 月 14 日 22 时前后达到极大，理想条件下的天顶每小时出现率约为 150。',
+        bestWindow: '北京时间 12 月 14 日晚，月落后至 15 日凌晨',
+        moonNote: '盈蛾眉月在前半夜落下，出发前可先确认当地月落时间。',
         visibilityRegion: '全球大部分地区（北半球仰角极佳，南半球午夜后亦可观测）',
         viewingTips: [
           '远离城市光污染（建议 Bortle ≤ 4）并在黑暗中适应 25 分钟再开始计数。',
@@ -82,16 +83,16 @@ export const astroEvents: AstroEventItem[] = [
           '冬季夜间务必做好羽绒与暖宝宝保暖，出门前在天文通 App 确认高空云量与实时观星指数。',
         ],
         faq: [
-          { q: '2026 年双子座流星雨什么时候看最合适？', a: '12 月 13 日晚上 10 点后辐射点升到较高位置即可开始蹲守，次日凌晨 1 点至 4 点达到峰值。' },
+          { q: '2026 年双子座流星雨什么时候看最合适？', a: '中国境内可在 12 月 14 日晚月落后开始观测，持续到 15 日凌晨。极大预计出现在北京时间 14 日 22 时前后，辐射点在当地午夜后通常还会升高。' },
           { q: '需要带望远镜看双子座流星雨吗？', a: '不需要望远镜，流星跨度很大，肉眼仰望加上广角镜头（14–24mm）连拍效果最好。' },
         ],
       },
       'zh-tw': {
         title: '2026 雙子座流星雨極大期攻略：最佳時間、輻射點高度與觀星指南',
         shortName: '2026 雙子座流星雨',
-        metaDescription: '2026 年 12 月 13–14 日雙子座流星雨極大（ZHR 120–150 顆），眉月早落幾乎無月害，即時計算當地輻射點高度與拍攝建議。',
-        summary: '年度三大流星雨之首「雙子座流星雨」將於 2026 年 12 月 13–14 日迎來極大期，每小時可達 120–150 顆，且眉月提早西沉，深夜觀星條件絕佳。',
-        bestWindow: '12 月 13 日 22:00 至 14 日黎明前',
+        metaDescription: '2026 年雙子座流星雨預計於臺灣時間 12 月 14 日 22 時前後達到極大。查詢當地輻射點高度，了解月光影響與拍攝建議。',
+        summary: '國際流星組織預計，2026 年雙子座流星雨將於臺灣時間 12 月 14 日 22 時前後達到極大，理想條件下的天頂每小時出現率約為 150。',
+        bestWindow: '臺灣時間 12 月 14 日晚上月落後至 15 日凌晨',
         moonNote: '眉月於入夜不久即西沉，極大時段幾乎零月光干擾。',
         visibilityRegion: '全球（北半球仰角最高，南半球午夜後可見）',
         viewingTips: [
@@ -106,9 +107,9 @@ export const astroEvents: AstroEventItem[] = [
       ja: {
         title: '2026年 ふたご座流星群の極大時刻・放射点高度・観察ガイド',
         shortName: '2026年 ふたご座流星群',
-        metaDescription: '2026年12月13〜14日夜に極大を迎えるふたご座流星群（1時間あたり120〜150個）。三日月が早く沈み月明かりの影響がない絶好の条件です。',
-        summary: '年間最大の流星数を誇るふたご座流星群が2026年12月13日〜14日未明に極大となります。明るい流星が多く、三日月が宵の内に沈むため一晩中好条件です。',
-        bestWindow: '12月13日 22時頃〜14日明け方',
+        metaDescription: '2026年のふたご座流星群は日本時間12月14日23時ごろに極大を迎える予報です。放射点の高度と観察のポイントを確認できます。',
+        summary: '2026年のふたご座流星群は日本時間12月14日23時ごろに極大を迎える見込みです。理想的な条件での天頂出現数（ZHR）は約150です。',
+        bestWindow: '日本時間12月14日夜の月没後から15日未明',
         moonNote: '細い月が夕方に沈むため、極大時間帯は月明かりゼロの好条件。',
         visibilityRegion: '日本全国および北半球全域',
         viewingTips: [
@@ -117,15 +118,15 @@ export const astroEvents: AstroEventItem[] = [
           '真冬の防寒対策を万全にし、Stargazing Hub で時間ごとの雲量を確認して出発しましょう。',
         ],
         faq: [
-          { q: '2026年のふたご座流星群は何時頃が一番見えますか？', a: '12月13日22時頃から増え始め、14日午前1時〜4時頃に放射点が高く昇り最も多く見られます。' },
+          { q: '2026年のふたご座流星群は何時頃が一番見えますか？', a: '極大は日本時間12月14日23時ごろの予報です。月が沈んだ14日夜から15日未明にかけて、空の開けた場所で観察しましょう。' },
         ],
       },
       de: {
         title: 'Geminiden-Meteorschauer 2026: Maximum, Uhrzeit & Beobachtungstipps',
-        shortName: 'Geminiden 2026 (13.–14. Dez.)',
-        metaDescription: 'Alle Daten zum Geminiden-Maximum am 13.–14. Dezember 2026 (120–150 Meteore/h) ohne Mondlicht plus lokaler Radiantenhöhen-Rechner.',
-        summary: 'Der stärkste Sternschnuppenstrom des Jahres erreicht in der Nacht vom 13. auf den 14. Dezember 2026 seinen Höhepunkt mit bis zu 120–150 hellen Meteoren pro Stunde bei dunklem Himmel.',
-        bestWindow: '13. Dez. ab 22:00 Uhr bis 14. Dez. vor Morgengrauen',
+        shortName: 'Geminiden 2026 (14. Dez.)',
+        metaDescription: 'Das Maximum der Geminiden wird am 14. Dezember 2026 gegen 14 Uhr UTC erwartet. Berechne die örtliche Radiantenhöhe und plane deine Beobachtung.',
+        summary: 'Die Geminiden erreichen ihr breites Maximum am 14. Dezember 2026 gegen 14 Uhr UTC. Unter idealen Bedingungen liegt die zenitale stündliche Rate bei etwa 150.',
+        bestWindow: 'In Mitteleuropa vor der Morgendämmerung und am späten Abend des 14. Dezember',
         moonNote: 'Die schmale zunehmende Mondsichel geht früh unter und lässt die Hauptnacht stockdunkel.',
         visibilityRegion: 'Weltweit (ideal auf der Nordhalbkugel, ab 21:30 Uhr mittelhoch im Osten)',
         viewingTips: [
@@ -133,15 +134,15 @@ export const astroEvents: AstroEventItem[] = [
           'Blicke etwa 45° seitlich neben die Zwillinge (Castor & Pollux), um lange Leuchtspuren einzufangen.',
         ],
         faq: [
-          { q: 'Wann fallen bei den Geminiden 2026 die meisten Sternschnuppen?', a: 'Zwischen 01:00 und 04:00 Uhr Ortszeit am 14. Dezember steht der Radiant am höchsten und die schmale Sichel ist längst untergegangen.' },
+          { q: 'Wann fallen bei den Geminiden 2026 die meisten Sternschnuppen?', a: 'Das Maximum wird am 14. Dezember gegen 15 Uhr MEZ erwartet. In Mitteleuropa kannst du am 14. Dezember vor der Morgendämmerung und am späten Abend beobachten.' },
         ],
       },
       fr: {
-        title: 'Géminides 2026 : Pic du 13–14 Décembre, Heure & Guide d’Observation',
-        shortName: 'Géminides 2026 (13–14 déc.)',
-        metaDescription: 'Planifiez la pluie d’étoiles filantes des Géminides les 13–14 décembre 2026 (120–150 météores/h) sans Lune avec hauteur du radiant en direct.',
-        summary: 'Plus généreuse pluie de météores de l’année : jusqu’à 120–150 étoiles filantes par heure dans la nuit du 13 au 14 décembre 2026 sous un ciel noir sans lune.',
-        bestWindow: '13 déc. 22h00 jusqu’à l’aube du 14 déc.',
+        title: 'Géminides 2026 : Heure du Maximum et Guide d’Observation',
+        shortName: 'Géminides 2026 (14 déc.)',
+        metaDescription: 'Les Géminides culminent vers 14 h UTC le 14 décembre 2026. Calculez la hauteur locale du radiant et préparez votre observation.',
+        summary: 'Le maximum des Géminides est attendu vers 14 h UTC le 14 décembre 2026, avec un taux horaire zénithal d’environ 150 dans des conditions idéales.',
+        bestWindow: 'En Europe occidentale, avant l’aube et en fin de soirée le 14 décembre',
         moonNote: 'Le fin croissant lunaire se couche tôt, offrant des conditions noires exceptionnelles.',
         visibilityRegion: 'Hémisphère Nord idéalement (observable aussi au Sud après minuit)',
         viewingTips: [
@@ -149,15 +150,15 @@ export const astroEvents: AstroEventItem[] = [
           'Regardez à 45° des Gémeaux pour admirer les plus longues traînées lumineuses.',
         ],
         faq: [
-          { q: 'À quelle heure observer le pic des Géminides 2026 ?', a: 'Entre minuit et 4h du matin heure locale dans la nuit du 13 au 14 décembre.' },
+          { q: 'À quelle heure observer le pic des Géminides 2026 ?', a: 'Le maximum est attendu vers 15 h en France métropolitaine le 14 décembre. Profitez des heures sombres avant l’aube ou en fin de soirée le même jour.' },
         ],
       },
       es: {
         title: 'Lluvia de Estrellas Gemínidas 2026: Hora Pico, Radiante y Guía',
-        shortName: 'Gemínidas 2026 (13–14 dic.)',
-        metaDescription: 'Guía para ver las Gemínidas del 13–14 de diciembre de 2026 (120–150 meteoros/h) sin luz de Luna y cálculo exacto de elevación local.',
-        summary: 'La mejor lluvia de estrellas del año alcanza su máximo la noche del 13 al 14 de diciembre de 2026 con cielos oscuros tras ponerse la Luna creciente.',
-        bestWindow: '13 dic. 22:00 hasta el amanecer del 14 dic.',
+        shortName: 'Gemínidas 2026 (14 dic.)',
+        metaDescription: 'Las Gemínidas alcanzan su máximo el 14 de diciembre de 2026, hacia las 14:00 UTC. Consulta la altura del radiante y las recomendaciones de observación.',
+        summary: 'Las Gemínidas alcanzan su máximo hacia las 14:00 UTC del 14 de diciembre de 2026. La tasa horaria cenital prevista es de unos 150 meteoros en condiciones ideales.',
+        bestWindow: 'Tras la puesta de la Luna, en la noche del 13 al 14 o del 14 al 15, según tu ubicación',
         moonNote: 'La Luna creciente fina se oculta temprano dejando la madrugada totalmente oscura.',
         visibilityRegion: 'Todo el mundo (óptimo en Hemisferio Norte y visible desde medianoche en el Sur)',
         viewingTips: [
@@ -165,15 +166,15 @@ export const astroEvents: AstroEventItem[] = [
           'Mira a 45° de Géminis para captar los trazos más largos.',
         ],
         faq: [
-          { q: '¿Cuál es la mejor hora para ver las Gemínidas 2026?', a: 'De 01:00 a 04:00 hora local en la madrugada del 14 de diciembre.' },
+          { q: '¿Cuál es la mejor hora para ver las Gemínidas 2026?', a: 'El máximo se espera hacia las 14:00 UTC del 14 de diciembre. En América, prueba antes del amanecer del 14. En España, prueba antes del amanecer o a última hora de ese día.' },
         ],
       },
       ko: {
         title: '2026 쌍둥이자리 유성우 극대 시간, 방사점 고도 & 관측 가이드',
-        shortName: '2026 쌍둥이자리 유성우 (12/13)',
-        metaDescription: '2026년 12월 13~14일 밤 시간당 120~150개가 떨어지는 쌍둥이자리 유성우! 초승달이 일찍 져 달빛 방해 없는 최적 조건입니다.',
-        summary: '연중 가장 화려한 쌍둥이자리 유성우가 12월 13일 밤부터 14일 새벽 사이 극대기를 맞습니다. 초승달이 초저녁에 져 새벽 내내 어두운 하늘에서 관측할 수 있습니다.',
-        bestWindow: '12월 13일 22:00 ~ 14일 새벽 동트기 전',
+        shortName: '2026 쌍둥이자리 유성우 (12/14)',
+        metaDescription: '2026년 쌍둥이자리 유성우는 한국 시간 12월 14일 23시 무렵 극대에 이를 전망입니다. 방사점 고도와 관측 요령을 확인하세요.',
+        summary: '2026년 쌍둥이자리 유성우의 극대는 한국 시간 12월 14일 23시 무렵입니다. 이상적인 조건에서의 천정 시간당 유성 수는 약 150개로 예상됩니다.',
+        bestWindow: '한국 시간 12월 14일 밤 달이 진 뒤부터 15일 새벽까지',
         moonNote: '가는 초승달이 저녁 일찍 서쪽으로 져 극대기 동안 달빛 간섭이 없습니다.',
         visibilityRegion: '한국 전역 및 북반구 최적',
         viewingTips: [
@@ -181,7 +182,7 @@ export const astroEvents: AstroEventItem[] = [
           '쌍둥이자리 방사점에서 45°가량 떨어진 넓은 하늘을 올려다보는 것이 좋습니다.',
         ],
         faq: [
-          { q: '2026 쌍둥이자리 유성우 피크 시간은 언제인가요?', a: '12월 14일 오전 1시~4시 사이에 방사점이 가장 높이 올라 최대 개수를 볼 수 있습니다.' },
+          { q: '2026 쌍둥이자리 유성우 피크 시간은 언제인가요?', a: '극대는 한국 시간 12월 14일 23시 무렵입니다. 14일 밤 달이 진 뒤부터 15일 새벽까지 관측하기 좋습니다.' },
         ],
       },
     },

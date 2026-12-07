@@ -29,7 +29,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
   const fov = { href: toolPath(lang, '/tools/fov-calculator/'), label: 'Astrophotography FOV & NPF Calculator', badge: nav.tools };
   const compass = { href: compassToolsPath(lang), label: 'Altitude, Barometer & Sun/Moon Azimuth', badge: 'Compass' };
   const events = { href: toolPath(lang, '/events/'), label: '2026–2027 Meteor Showers & Eclipses', badge: nav.events };
-  const geminids = { href: toolPath(lang, '/events/geminids-meteor-shower-2026/'), label: 'Geminids Meteor Shower (Dec 13–14, 2026)', badge: nav.events };
+  const geminids = { href: toolPath(lang, '/events/geminids-meteor-shower-2026/'), label: 'Geminids Meteor Shower (December 2026)', badge: nav.events };
   const dests = { href: growthPath(lang, '/destinations/'), label: '40 Global Dark-Sky & Alpenglow Locations', badge: nav.destinations };
   const sky = { href: growthPath(lang, '/sky/'), label: '16 Deep-Sky & Constellation Guides', badge: nav.sky };
   const photoCompare = { href: '/compare/identify-stars-from-photo/', label: 'How to Identify Stars From a Photo Guide', badge: 'Guide' };

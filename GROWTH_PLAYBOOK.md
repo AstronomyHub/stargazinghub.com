@@ -125,11 +125,9 @@ Live App Store Connect audit (`2026-12-07`) showed:
 | **`en-CA`** | `Stargazing Hub: Star Map` *(24)* | `Aurora, Light Pollution, Sky` *(28)* | `northern,lights,bortle,dark,astronomy,forecast,seeing,sunset,sunrise,moon,iss,starlink,comet` *(93)* |
 | **`it`** | `Stargazing Hub: Mappa Stelle` *(28)* | `Meteo Astronomica e Aurore` *(26)* | `inquinamento,luminoso,bortle,stelle,tramonto,alba,via,lattea,luna,cometa,iss,starlink,meteore` *(94)* |
 
-### Immediate In-App Event (`1478601599`) — Geminids 2026 (Dec 13–14)
-- **Event Name (`≤30`)**: `Geminids Meteor Peak 2026` *(25)*
-- **Short Description (`≤50`)**: `120+ meteors/hr under dark moonless skies Dec 13–14` *(50)*
-- **zh-Hans Event Name**: `2026 双子座流星雨极大期`
-- **zh-Hans Short Desc**: `ZHR达120–150颗，蛾眉月早落全夜无月害，查本地辐射点与云量`
+### Published In-App Event (`1478601599`) — Geminids 2026
+
+App Store Connect already lists `Geminids Meteor Shower 2026` as published. It runs from December 10 through December 17 UTC and covers the December 14 peak. Use this event in the release handoff. [App Store event](https://apps.apple.com/app/id1478601599?eventid=6839949015)
 
 ### Compass Altimeter (`6752685064`) Immediate Release Checklist
 1. Ship **all 7 localized App Store updates from Section 1.B** (`en-US`, `es-MX`, `zh-Hans` keeping `天文通`, `zh-Hant`, `ja`, `de-DE`, `fr-FR`).
@@ -142,20 +140,20 @@ Live App Store Connect audit (`2026-12-07`) showed:
 
 ### 5.1 Semantic Anchor Map (`lpm.io` → `stargazinghub.com`)
 When updating `lightpollutionmap.app`, always use **clean canonical URLs with zero `?utm_` query strings** on SEO cross-links:
-- **Meteor Shower Visibility pages** (`lpm.io`) → `https://stargazinghub.com/events/geminids-meteor-shower-2026/` (or locale match `/zh/`, `/ja/`, `/de/`, `/fr/`, `/es/`, `/ko/`) — anchor: *Check local radiant altitude & moonset window*
+- **Meteor Shower Visibility pages** (`lpm.io`) → `https://stargazinghub.com/events/geminids-meteor-shower-2026/` (or locale match `/zh-tw/`, `/ja/`, `/de/`, `/fr/`, `/es/`, `/ko/`) — anchor: *Check Geminids radiant altitude and viewing window*
 - **Astrophotography Exposure Calculator** (`lpm.io`) → `https://stargazinghub.com/tools/fov-calculator/` — anchor: *Simulate camera FOV & compare 500-Rule vs NPF shutter*
 - **Dark-Sky Places & Clear Sky Map** (`lpm.io`) → `https://stargazinghub.com/tools/milky-way-calendar/` + `https://stargazinghub.com/destinations/` — anchor: *Check 2026–2027 moonless Milky Way nights & 12-month dark hours*
 - **Golden Hour pages** (`lpm.io`) → `https://stargazinghub.com/compass-altimeter/tools/` (clean URL, no `?utm_`) — anchor: *Check barometric elevation & Sun/Moon azimuth dial*
 
-### 5.2 Geminids 2026 Launch Blitz (Dec 8–13, Ahead of Peak)
-To drive real clicks, dwell time, and branded searches (Navboost):
-- **Reddit (`r/stargazing`, `r/astronomy`, `r/astrophotography`) / Cloudy Nights**:
-  - Title: `Built a free no-login calculator to check exact Geminids Dec 13–14 radiant elevation for your city (+ moonless Milky Way & FOV tools)`
-  - Body: Link directly to `https://stargazinghub.com/events/geminids-meteor-shower-2026/` (never push app download first; put one short closing note mentioning the Stargazing Hub app if they want hourly cloud-cover alerts).
-- **小红书 / 知乎 / V2EX**:
-  - 标题建议：`12月13号双子座流星雨今年完全无月害！做了个免登录网页：选城市秒算几点辐射点最高 + 广角快门参数`
-  - 链接直给 `https://stargazinghub.com/zh/events/geminids-meteor-shower-2026/`（繁体社区给 `/zh-tw/events/geminids-meteor-shower-2026/`）。
+### 5.2 Geminids 2026 Community Posts (December 13–14)
+
+The predicted peak is around 14:00 UTC on December 14. In North America, highlight the early hours of December 14. In China, highlight December 14 after moonset into the early hours of December 15. [International Meteor Organization’s 2026 calendar](https://www.imo.net/files/meteor-shower/cal2026.pdf#page=20)
+
+- **Reddit / Cloudy Nights** — `Geminids 2026 — a free calculator for your city’s radiant altitude at peak`. Share the observing guide and disclose that the Stargazing Hub team built the calculator. [English observing guide](https://stargazinghub.com/events/geminids-meteor-shower-2026/)
+- **小红书／知乎**用《12 月 14 日晚，双子座流星雨怎么看？》作标题，介绍北京时间、实地观测和广角拍摄建议。[简体中文观测指南](https://stargazinghub.com/zh/events/geminids-meteor-shower-2026/)｜[繁体中文观测指南](https://stargazinghub.com/zh-tw/events/geminids-meteor-shower-2026/)
 
 ### 5.3 Weekly Freshness & IndexNow Setup
-- **IndexNow**: Key file is live at `/8f4c2a9d1e7b4036a5c8f12e9d6b3401.txt`. After Cloudflare Pages finishes deploying, run `npm run indexnow` once to push all sitemap URLs directly to Bing & ChatGPT Search.
-- **Weekly Cron**: Add `CF_DEPLOY_HOOK_URL` (Cloudflare Pages → Settings → Builds & deployments → Deploy hooks) as a GitHub repository secret so `.github/workflows/weekly-freshness.yml` refreshes static dates/sitemaps every Monday and pings IndexNow automatically.
+
+1. For the first submission, verify that the production key file at `/8f4c2a9d1e7b4036a5c8f12e9d6b3401.txt` matches the copy in `public/` and that all URLs from `npm run indexnow -- --dry-run` are in the live sitemap. Run `npm run indexnow` once to notify participating search engines. [IndexNow protocol](https://www.indexnow.org/documentation)
+2. In Cloudflare Pages, open `stargazinghub-com` → Settings → Build → Deploy Hooks. Use `github-weekly-freshness` on `main`, and save its URL as `CF_DEPLOY_HOOK_URL` in the GitHub repository's Actions secrets. [Cloudflare Deploy Hooks](https://developers.cloudflare.com/pages/configuration/deploy-hooks/)
+3. `weekly-freshness.yml` runs every Monday at 06:00 UTC (14:00 Beijing time). It verifies the site, triggers the production build, waits for the updated public sitemap, then submits to IndexNow. For a deployment-only test, run `gh workflow run weekly-freshness.yml --ref main -f submit_indexnow=false`.

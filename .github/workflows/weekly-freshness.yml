@@ -4,6 +4,17 @@ on:
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
+    inputs:
+      submit_indexnow:
+        description: Submit the sitemap to IndexNow after rebuilding
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-freshness-production
 
 jobs:
   rebuild-and-ping:
@@ -22,13 +33,36 @@ jobs:
       - name: Test, build, and verify site
         run: npm test && npm run build && npm run check:site
 
-      - name: Trigger Cloudflare Pages deploy hook (optional)
-        if: ${{ secrets.CF_DEPLOY_HOOK_URL != '' }}
-        run: curl -fsS -X POST "${{ secrets.CF_DEPLOY_HOOK_URL }}"
+      - name: Trigger Cloudflare Pages production rebuild
+        env:
+          CF_DEPLOY_HOOK_URL: ${{ secrets.CF_DEPLOY_HOOK_URL }}
+        run: |
+          if [[ -z "$CF_DEPLOY_HOOK_URL" ]]; then
+            echo '::error::Set the CF_DEPLOY_HOOK_URL repository secret.'
+            exit 1
+          fi
+
+          curl -fsS --max-time 20 --output "$RUNNER_TEMP/sitemap-before.xml" \
+            "https://stargazinghub.com/sitemap-0.xml?workflow=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-before"
+          curl -fsS --max-time 30 --request POST --output /dev/null "$CF_DEPLOY_HOOK_URL"
 
       - name: Wait for Cloudflare Pages rollout before pinging IndexNow
-        if: ${{ secrets.CF_DEPLOY_HOOK_URL != '' }}
-        run: sleep 90
+        timeout-minutes: 12
+        run: |
+          for attempt in {1..48}; do
+            sleep 10
+            if curl -fs --max-time 4 --output "$RUNNER_TEMP/sitemap-after.xml" \
+              "https://stargazinghub.com/sitemap-0.xml?workflow=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt" \
+              && grep -q '<urlset' "$RUNNER_TEMP/sitemap-after.xml" \
+              && ! cmp -s "$RUNNER_TEMP/sitemap-before.xml" "$RUNNER_TEMP/sitemap-after.xml"; then
+              echo 'The production sitemap has been refreshed.'
+              exit 0
+            fi
+          done
+
+          echo '::error::The production sitemap did not refresh after the deploy hook ran.'
+          exit 1
 
       - name: Submit sitemap URLs to IndexNow
-        run: node scripts/submit-indexnow.mjs
+        if: github.event_name == 'schedule' || inputs.submit_indexnow
+        run: npm run indexnow
