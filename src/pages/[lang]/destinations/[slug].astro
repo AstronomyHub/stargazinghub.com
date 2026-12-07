@@ -1,0 +1,62 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DestinationDetailPage from '../../../components/growth/DestinationDetailPage.astro';
+import { destinations, type DestinationItem } from '../../../data/destinationsData';
+import { siteUrl } from '../../../data/appKnowledge';
+import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../data/growthHub';
+
+export function getStaticPaths() {
+  const langs: GrowthLocale[] = ['zh', 'zh-tw', 'ja'];
+  return langs.flatMap((lang) =>
+    destinations.map((dest) => ({
+      params: { lang, slug: dest.slug },
+      props: { lang, dest },
+    }))
+  );
+}
+
+const { lang, dest } = Astro.props as { lang: GrowthLocale; dest: DestinationItem };
+const c = dest.locales[lang];
+const pageUrl = new URL(growthPath(lang, `/destinations/${dest.slug}/`), siteUrl).toString();
+
+const titleByLang: Record<GrowthLocale, string> = {
+  en: `${c.name} Stargazing`,
+  zh: `${c.name} 观星银河日历、日照金山方位与海拔指南 | 天文通`,
+  'zh-tw': `${c.name} 觀星銀河日曆、日出方位與海拔資訊 | 天文通`,
+  ja: `${c.name} 星空・天の川カレンダー＆日の出方位・標高データ | Stargazing Hub`,
+};
+const descByLang: Record<GrowthLocale, string> = {
+  en: '',
+  zh: `查看 ${c.name}（${dest.bortle} · 海拔 ${dest.elevationM}m）今日日出日落方位角、火烧云黄金时刻与全年 12 个月黑夜与银心高度变化表。`,
+  'zh-tw': `查詢 ${c.name}（${dest.bortle} · 海拔 ${dest.elevationM}m）今日日出日落方位角、黃金時刻與全年 12 個月觀星與銀河變化表。`,
+  ja: `${c.name}（${dest.bortle}・標高${dest.elevationM}m）の本日の日の出・日没方位角、年間12ヶ月の天文暗夜と天の川高度データ。`,
+};
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    name: c.name,
+    inLanguage: GROWTH_HREFLANG[lang],
+    description: `${c.highlight}. ${c.stargazingNotes}`,
+    geo: { '@type': 'GeoCoordinates', latitude: dest.lat, longitude: dest.lng, elevation: `${dest.elevationM} m` },
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: `${siteUrl}/${lang}/` },
+      { '@type': 'ListItem', position: 2, name: c.name, item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title={titleByLang[lang]}
+  description={descByLang[lang]}
+  lang={lang}
+  alternateLinks={growthHreflangAlternates(`/destinations/${dest.slug}/`)}
+  structuredData={structuredData}
+>
+  <DestinationDetailPage lang={lang} dest={dest} />
+</Layout>

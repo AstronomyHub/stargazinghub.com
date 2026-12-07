@@ -1,0 +1,98 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { astroEvents } from '../../data/eventsData';
+import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+
+const copy = {
+  en: {
+    eyebrow: '2026–2027 Celestial Events Calendar',
+    title: 'Meteor Showers, Total Solar Eclipses & Lunar Events (2026–2027)',
+    lead: 'Check exact peak UTC/local dates, moonlight friendliness, and radiant elevation for all major 2026–2027 meteor showers and solar/lunar eclipses—starting with the Dec 13–14 Geminids and Aug 2, 2027 Total Solar Eclipse.',
+    typeLabels: { 'meteor-shower': 'Meteor Shower', 'solar-eclipse': 'Solar Eclipse', 'lunar-eclipse': 'Lunar Eclipse' },
+    moonLabels: { favorable: 'Dark Moon · Great', moderate: 'Partial Moon', bright: 'Bright Moon interference' },
+    openLbl: 'Open peak calculator →',
+  },
+  zh: {
+    eyebrow: '2026–2027 全球重要天象日历',
+    title: '2026–2027 流星雨、日食与月食时间表与观测指南',
+    lead: '收录 2026–2027 年全部主流流星雨极大期（含 12/13 双子座、1/3 象限仪座、8/12 英仙座）及 2027 年 8 月 2 日最长 6 分 23 秒世纪日全食，点击即可计算本地辐射点高度与倒计时。',
+    typeLabels: { 'meteor-shower': '流星雨', 'solar-eclipse': '日食', 'lunar-eclipse': '月食' },
+    moonLabels: { favorable: '无月害 · 绝佳', moderate: '后半夜可避月', bright: '受亮月光影响' },
+    openLbl: '查看倒计时与本地仰角 →',
+  },
+  'zh-tw': {
+    eyebrow: '2026–2027 天文奇觀行事曆',
+    title: '2026–2027 流星雨與日月食總覽預報',
+    lead: '掌握 2026 雙子座流星雨、2027 象限儀座/英仙座流星雨以及 2027 年 8 月世紀日全食的準確峰值、月害評級與所在地仰角運算。',
+    typeLabels: { 'meteor-shower': '流星雨', 'solar-eclipse': '日食', 'lunar-eclipse': '月食' },
+    moonLabels: { favorable: '低月害 · 絕佳', moderate: '半夜無月光', bright: '亮月干擾較大' },
+    openLbl: '進入本地觀測計算 →',
+  },
+  ja: {
+    eyebrow: '2026〜2027年 天文イベント・カレンダー',
+    title: '主要流星群・皆既日食・月食カレンダー（2026〜2027）',
+    lead: 'ふたご座・しぶんぎ座・ペルセウス座流星群や2027年8月の6分23秒皆既日食まで、極大時刻・月齢条件・現地での高度計算ページをまとめて確認できます。',
+    typeLabels: { 'meteor-shower': '流星群', 'solar-eclipse': '日食', 'lunar-eclipse': '月食' },
+    moonLabels: { favorable: '好条件（暗夜）', moderate: '時間帯により可', bright: '月明かり強' },
+    openLbl: '現地高度・カウントダウンへ →',
+  },
+}[loc];
+---
+
+<main class="gh-main">
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{copy.eyebrow}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1">{copy.title}</h1>
+      <p class="gh-lead">{copy.lead}</p>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-grid-2">
+        {astroEvents.map((ev) => {
+          const item = ev.locales[loc];
+          const moonCls = ev.moonImpact === 'favorable' ? 'gh-badge-prime' : ev.moonImpact === 'moderate' ? 'gh-badge-muted' : 'gh-badge-warn';
+          return (
+            <a class="gh-link-card" href={growthPath(loc, `/events/${ev.slug}/`)}>
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.55rem;">
+                  <span class="gh-badge gh-badge-muted">{copy.typeLabels[ev.type]}</span>
+                  <span class={`gh-badge ${moonCls}`}>{copy.moonLabels[ev.moonImpact]}</span>
+                  {ev.zhr && <span class="gh-badge gh-badge-prime">ZHR {ev.zhr}</span>}
+                  {ev.totalityDuration && <span class="gh-badge gh-badge-prime">{ev.totalityDuration}</span>}
+                </div>
+                <p style="margin:0;color:var(--night-accent);font-size:0.84rem;font-weight:650;">{ev.dateRangeLabel}</p>
+                <h3>{item.shortName}</h3>
+                <p>{item.summary}</p>
+              </div>
+              <span class="gh-card-cta">{copy.openLbl}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement="events-hub" />
+</main>
+<Footer t={t} lang={lang} />

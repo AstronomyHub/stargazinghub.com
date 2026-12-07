@@ -1,0 +1,137 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { skyTargets } from '../../data/skyTargetsData';
+import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+
+const deepSky = skyTargets.filter((item) => item.type !== 'constellation');
+const constellations = skyTargets.filter((item) => item.type === 'constellation');
+
+const copy = {
+  en: {
+    eyebrow: 'Night Sky & Deep-Sky Catalog',
+    title: 'Is It Visible Tonight? 16 Iconic Stars, Galaxies & Nebulae',
+    lead: 'Check exact rise, transit, and set times for your coordinates, compare camera focal lengths in the interactive FOV simulator, or identify stars in your photos.',
+    deepSkyHead: 'Deep-Sky Objects & Galactic Core',
+    constHead: 'Iconic Constellations',
+    magLbl: 'Mag',
+    focalLbl: 'Ideal Focal',
+    openLbl: 'Check Tonight’s Visibility →',
+  },
+  zh: {
+    eyebrow: '深空目标与星座观测指南',
+    title: '16 大经典星云、星系与星座：今晚几点能看到？',
+    lead: '点击任一天体即可按你所在城市或经纬度实时计算今晚升起、中天与落下时刻，一键代入视场 FOV 计算器预览取景大小，或前往使用「拍照认星」。',
+    deepSkyHead: '高人气深空天体与银河核心',
+    constHead: '全天五大核心亮星座',
+    magLbl: '星等',
+    focalLbl: '推荐焦距',
+    openLbl: '查看今晚升起时间 →',
+  },
+  'zh-tw': {
+    eyebrow: '星空圖鑑與深空目標查詢',
+    title: '16 個必看星系、星雲與星座：今晚幾點看得到？',
+    lead: '依您的所在地即時測算目標今晚升起與中天時間，並支援一鍵帶入 FOV 鏡頭構圖模擬或拍照辨識星圖。',
+    deepSkyHead: '深空星雲、星系與銀心',
+    constHead: '經典星座',
+    magLbl: '亮度',
+    focalLbl: '建議焦段',
+    openLbl: '測算今晚可見時段 →',
+  },
+  ja: {
+    eyebrow: '天体・星座観察ガイド 16選',
+    title: '今夜見られる主要16天体（銀河・星雲・星座）ガイド',
+    lead: '各天体の詳細ページで今夜の出没時刻・最大高度をお住まいの地域別に計算できます。撮影用FOVシミュレーターや写真星図認識とも連動しています。',
+    deepSkyHead: '人気の星雲・星団・銀河',
+    constHead: '代表的な星座',
+    magLbl: '等級',
+    focalLbl: '推奨焦点',
+    openLbl: '今夜の見頃を計算 →',
+  },
+}[loc];
+---
+
+<main class="gh-main">
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{copy.eyebrow}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1">{copy.title}</h1>
+      <p class="gh-lead">{copy.lead}</p>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{copy.deepSkyHead}</h2>
+      </div>
+      <div class="gh-grid-3">
+        {deepSky.map((item) => {
+          const l = item.locales[loc];
+          return (
+            <a class="gh-link-card" href={growthPath(loc, `/sky/${item.slug}/`)}>
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
+                  <span class="gh-badge gh-badge-prime">{item.catalogId}</span>
+                  <span class="gh-badge gh-badge-muted">{copy.magLbl} {item.magnitude}</span>
+                  <span class="gh-badge gh-badge-muted">{item.recommendedFocalMm}mm</span>
+                </div>
+                <h3>{l.name}</h3>
+                <p style="font-size:0.8rem;color:var(--night-accent);margin-bottom:0.4rem;">{l.constellationLabel} · {l.bestMonths}</p>
+                <p>{l.summary}</p>
+              </div>
+              <span class="gh-card-cta">{copy.openLbl}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{copy.constHead}</h2>
+      </div>
+      <div class="gh-grid-3">
+        {constellations.map((item) => {
+          const l = item.locales[loc];
+          return (
+            <a class="gh-link-card" href={growthPath(loc, `/sky/${item.slug}/`)}>
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
+                  <span class="gh-badge gh-badge-prime">{item.angularSizeLabel}</span>
+                  <span class="gh-badge gh-badge-muted">{copy.focalLbl} {item.recommendedFocalMm}mm</span>
+                </div>
+                <h3>{l.name}</h3>
+                <p style="font-size:0.8rem;color:var(--night-accent);margin-bottom:0.4rem;">{l.bestMonths}</p>
+                <p>{l.summary}</p>
+              </div>
+              <span class="gh-card-cta">{copy.openLbl}</span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement="sky-hub" />
+</main>
+<Footer t={t} lang={lang} />

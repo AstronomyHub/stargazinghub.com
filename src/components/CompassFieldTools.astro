@@ -115,10 +115,86 @@ const copyByLang = {
     goldenLink: '開啟黃金時刻與光線方向工具 ↗',
     backLanding: '← 返回海拔指南針介紹頁',
   },
+  ja: {
+    eyebrow: '無料アウトドア Web ツール',
+    title: '高度・気圧変換＆太陽・月の方位コンパス計算',
+    subtitle: '気圧から標高・沸点・酸素割合を算出し、太陽・月の方位角と影の向きをコンパス上で確認。10進経緯度と度分秒（DMS）の変換にも対応しています。',
+    baroTitle: '1. 気圧 ↔ 標高＆高所環境シミュレーション',
+    baroSub: '国際標準大気（ISA）モデルに基づく算出（海面更正気圧 QNH 調整対応）。',
+    pressureLabel: '現地気圧 (hPa)',
+    qnhLabel: '海面基準気圧 QNH (hPa)',
+    altitudeLabel: '推定標高 (m)',
+    feetUnit: 'ft',
+    boilLabel: '水の沸点（推定）',
+    oxygenLabel: '海面比酸素割合',
+    sunMoonTitle: '2. 太陽・月の方位角・高度・影の向きコンパス',
+    sunMoonSub: '風景撮影のゴールデンアワー、モルゲンロート、月の出位置の事前計画に。',
+    presetLabel: 'スポットを選択',
+    latLabel: '緯度 (Latitude)',
+    lngLabel: '経度 (Longitude)',
+    timeLabel: '日時（現地 / UTC）',
+    useGpsBtn: '現在地を使用',
+    sunLabel: '太陽の位置',
+    moonLabel: '月の位置',
+    shadowLabel: '影の伸びる向き',
+    shadowRatioLabel: '影の長さ（高さ1m比）',
+    illumLabel: '月面輝面比',
+    coordTitle: '3. GPS 高度取得＆度分秒（DMS）変換',
+    coordSub: 'プライバシー保護：ボタン操作時のみブラウザ内で位置を参照。山岳オフライン時は Compass Altimeter アプリをご活用ください。',
+    dmsOutput: '度分秒（DMS）形式',
+    copyBtn: 'DMS をコピー',
+    copiedBtn: 'コピー済み',
+    gpsBtn: '端末の GPS 高度を取得',
+    gpsIdle: 'ボタンを押すとブラウザの GPS 座標と標高を読み取ります（対応端末のみ）。',
+    goldenLink: 'ゴールデンアワー月間プランナーを開く ↗',
+    backLanding: '← 高度計コンパスの概要へ戻る',
+  },
+  de: {
+    eyebrow: 'Interaktive Outdoor-Rechner',
+    title: 'Höhen-, Barometer- & Sonnen-/Mond-Azimut-Tools',
+    subtitle: 'Berechne aus dem Luftdruck Höhe, Siedepunkt und Sauerstoffgehalt, prüfe Sonnen- & Mondazimut samt Schattenrichtung im Kompass oder konvertiere Koordinaten in DMS.',
+    baroTitle: '1. Barometer ↔ Höhe & Bergbedingungen',
+    baroSub: 'Basierend auf der Internationalen Standardatmosphäre (ISA) mit QNH-Anpassung.',
+    pressureLabel: 'Luftdruck (hPa)',
+    qnhLabel: 'Referenzdruck QNH (hPa)',
+    altitudeLabel: 'Geschätzte Höhe (m)',
+    feetUnit: 'ft',
+    boilLabel: 'Siedepunkt Wasser',
+    oxygenLabel: 'Relativer Sauerstoffgehalt',
+    sunMoonTitle: '2. Sonnen- & Mond-Azimut, Höhe & Schattenkompass',
+    sunMoonSub: 'Ideal zur Planung von Goldener Stunde, Alpenglow an Gipfeln, Schattenwurf und Mondaufgängen.',
+    presetLabel: 'Ort auswählen',
+    latLabel: 'Breitengrad',
+    lngLabel: 'Längengrad',
+    timeLabel: 'Datum & Uhrzeit',
+    useGpsBtn: 'Meinen Standort nutzen',
+    sunLabel: 'Sonnenstand',
+    moonLabel: 'Mondstand',
+    shadowLabel: 'Schattenrichtung',
+    shadowRatioLabel: 'Schattenlänge (1 m Objekt)',
+    illumLabel: 'Mondbeleuchtung',
+    coordTitle: '3. GPS-Höhe & DMS-Koordinatenumrechner',
+    coordSub: 'Datenschutzfreundlich: läuft nur auf Klick im Browser. Für Offline-Nutzung im Gebirge empfiehlt sich die App Compass Altimeter.',
+    dmsOutput: 'DMS-Format',
+    copyBtn: 'DMS kopieren',
+    copiedBtn: 'Kopiert',
+    gpsBtn: 'Geräte-GPS-Höhe lesen',
+    gpsIdle: 'Klicken, um GPS-Koordinaten und Höhe über den Browser auszulesen (falls unterstützt).',
+    goldenLink: 'Monatsplaner Goldene Stunde öffnen ↗',
+    backLanding: '← Zurück zu Compass Altimeter',
+  },
 };
 
 const ui = copyByLang[lang as keyof typeof copyByLang] || copyByLang.en;
-const backHref = lang === 'zh' ? '/zh/compass-altimeter/' : lang === 'zh-tw' ? '/zh-tw/compass-altimeter/' : '/compass-altimeter/';
+const backHref = lang === 'zh'
+  ? '/zh/compass-altimeter/'
+  : lang === 'zh-tw'
+    ? '/zh-tw/compass-altimeter/'
+    : lang === 'ja'
+      ? '/ja/compass-altimeter/'
+      : lang === 'de'
+        ? '/de/compass-altimeter/'
+        : '/compass-altimeter/';
 
 const presets = [
   { name: 'Mount Fuji (3,776 m)', lat: 35.3606, lng: 138.7274 },

@@ -1,0 +1,51 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import SkyTargetDetailPage from '../../../components/growth/SkyTargetDetailPage.astro';
+import { skyTargets, type SkyTargetItem } from '../../../data/skyTargetsData';
+import { siteUrl } from '../../../data/appKnowledge';
+import { growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../data/growthHub';
+
+export function getStaticPaths() {
+  const langs: GrowthLocale[] = ['zh', 'zh-tw', 'ja'];
+  return langs.flatMap((lang) =>
+    skyTargets.map((target) => ({
+      params: { lang, slug: target.slug },
+      props: { lang, target },
+    }))
+  );
+}
+
+const { lang, target } = Astro.props as { lang: GrowthLocale; target: SkyTargetItem };
+const l = target.locales[lang];
+const pageUrl = new URL(growthPath(lang, `/sky/${target.slug}/`), siteUrl).toString();
+const titleSuffix: Record<GrowthLocale, string> = {
+  en: 'Visible Tonight | Stargazing Hub',
+  zh: '今晚几点能看到与拍摄焦段指南 | 天文通',
+  'zh-tw': '今晚升落時刻與拍攝焦距指南 | 天文通',
+  ja: '今夜の見頃時刻・観察と撮影ガイド | Stargazing Hub',
+};
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: l.faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: `${siteUrl}/${lang}/` },
+      { '@type': 'ListItem', position: 2, name: l.name, item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title={`${l.name} — ${titleSuffix[lang]}`}
+  description={l.metaDescription}
+  lang={lang}
+  alternateLinks={growthHreflangAlternates(`/sky/${target.slug}/`)}
+  structuredData={structuredData}
+>
+  <SkyTargetDetailPage lang={lang} target={target} />
+</Layout>

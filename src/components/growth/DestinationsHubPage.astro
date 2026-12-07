@@ -1,0 +1,105 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { destinations, getRegionHeading, type DestinationRegion } from '../../data/destinationsData';
+import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+
+const regions: DestinationRegion[] = ['east-asia', 'north-america', 'europe', 'oceania-south-america'];
+
+const copy = {
+  en: {
+    eyebrow: 'Global Dark-Sky & Alpenglow Atlas',
+    title: '40 Iconic Stargazing, Milky Way & Alpenglow Destinations',
+    lead: 'Inspect exact sunrise/sunset azimuths for mountain alpenglow, astronomical darkness hours across all 12 months, Milky Way Galactic Core height, and high-altitude oxygen telemetry.',
+    elevLbl: 'Elev',
+    seasonLbl: 'Best',
+    openLbl: 'View 12-Month Calendar →',
+  },
+  zh: {
+    eyebrow: '全球暗空与日照金山观测地库',
+    title: '全球 40 大观星、追银河与火烧云 / 日照金山圣地',
+    lead: '涵盖国内川西、云南、青海、港澳台及日韩、北美、瑞士阿尔卑斯与南半球新西兰/智利：一页查看各目的地全年 12 个月黑夜时长、日出日落方位角及高原气压含氧量。',
+    elevLbl: '海拔',
+    seasonLbl: '最佳季',
+    openLbl: '查看全年暗夜与日照时刻表 →',
+  },
+  'zh-tw': {
+    eyebrow: '全球暗空與高山日照名所',
+    title: '全球 40 大觀星、追銀河與高山朝夕光影聖地',
+    lead: '收錄台灣合歡山/阿里山、日本富士山/北海道、瑞士策馬特與紐西蘭蒂卡波湖等 40 處座標：預先掌握每月日出方位角、黑夜時數與高海拔氣壓。',
+    elevLbl: '海拔',
+    seasonLbl: '最佳季節',
+    openLbl: '進入 12 個月觀星曆與即時測算 →',
+  },
+  ja: {
+    eyebrow: '世界の星空・モルゲンロート名所 40選',
+    title: '星空・天の川・朝焼け（モルゲンロート）観望スポット40選',
+    lead: '富士山・美瑛・合歓山からスイス・アメリカ・チリ・ニュージーランドまで、12ヶ月ごとの天文薄明時間、日の出日の入り方位角、標高・酸素データを確認できます。',
+    elevLbl: '標高',
+    seasonLbl: 'ベスト期',
+    openLbl: '12ヶ月カレンダーを見る →',
+  },
+}[loc];
+---
+
+<main class="gh-main">
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{copy.eyebrow}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1">{copy.title}</h1>
+      <p class="gh-lead">{copy.lead}</p>
+    </div>
+  </section>
+
+  {regions.map((region) => {
+    const items = destinations.filter((d) => d.region === region);
+    return (
+      <section class="gh-section">
+        <div class="gh-shell">
+          <div class="gh-section-head">
+            <h2>{getRegionHeading(region, loc)}</h2>
+          </div>
+          <div class="gh-grid-3">
+            {items.map((dest) => {
+              const c = dest.locales[loc];
+              return (
+                <a class="gh-link-card" href={growthPath(loc, `/destinations/${dest.slug}/`)}>
+                  <div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
+                      <span class="gh-badge gh-badge-prime">{dest.bortle}</span>
+                      <span class="gh-badge gh-badge-muted">{copy.elevLbl} {dest.elevationM}m</span>
+                    </div>
+                    <h3>{c.name}</h3>
+                    <p style="font-size:0.8rem;color:var(--night-accent);margin-bottom:0.4rem;">{copy.seasonLbl}: {c.bestSeason}</p>
+                    <p>{c.highlight}</p>
+                  </div>
+                  <span class="gh-card-cta">{copy.openLbl}</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <ContentDownload lang={lang} placement="destinations-hub" />
+</main>
+<Footer t={t} lang={lang} />

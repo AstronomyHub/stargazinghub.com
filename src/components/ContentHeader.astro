@@ -6,6 +6,8 @@ import { getAccessibilityUi, getMarketingUi } from '../i18n/marketing';
 import { websiteLocales } from '../data/appKnowledge';
 import { getCompass, compassPath } from '../data/compassContent';
 import { featurePath, faqPath, navCompareLabel, navToolsLabel } from '../data/localizedFeatures';
+import { getGrowthNavLabels, growthPath } from '../data/growthHub';
+import { compassToolsPath } from '../data/compassExtras';
 interface Props { lang: string; }
 const { lang } = Astro.props;
 const t = translations[lang as keyof typeof translations] || translations.en;
@@ -14,9 +16,10 @@ const ui = getMarketingUi(lang);
 const locale = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
 const path = Astro.url.pathname;
 const isCompass = path.includes('/compass-altimeter');
-const isMarketing = isCompass || path.includes('/features') || path.includes('/faq') || path.includes('/compare') || path.includes('/stargazing-weather-app-android');
+const isMarketing = isCompass || path.includes('/features') || path.includes('/faq') || path.includes('/compare') || path.includes('/tools') || path.includes('/events') || path.includes('/destinations') || path.includes('/sky') || path.includes('/stargazing-weather-app-android');
 const compass = getCompass(lang);
-const compassToolsPath = lang === 'zh' ? '/zh/compass-altimeter/tools/' : lang === 'zh-tw' ? '/zh-tw/compass-altimeter/tools/' : '/compass-altimeter/tools/';
+const growthNav = getGrowthNavLabels(lang);
+const currentCompassToolsPath = compassToolsPath(lang);
 ---
 <header class="content-header">
   <div class="night-container night-nav">
@@ -26,10 +29,15 @@ const compassToolsPath = lang === 'zh' ? '/zh/compass-altimeter/tools/' : lang =
     </a>
     <nav aria-label={a11y.primaryNavigation}>
       {isCompass ? <>
-        <a class="content-nav-link" href={compassToolsPath} aria-current={path.includes('/tools') ? 'page' : undefined}>{navToolsLabel(lang)}</a>
+        <a class="content-nav-link" href={currentCompassToolsPath} aria-current={path.includes('/tools') ? 'page' : undefined}>{navToolsLabel(lang)}</a>
+        <a class="content-nav-link" href={growthPath(lang, '/destinations/')} aria-current={path.includes('/destinations') ? 'page' : undefined}>{growthNav.destinations}</a>
         <a class="content-nav-link" href={locale.path}>{compass.backToHub}</a>
       </> : <>
         <a class="content-nav-link" href={featurePath(lang)} aria-current={path.includes('/features') ? 'page' : undefined}>{t.navbar.features}</a>
+        <a class="content-nav-link" href={growthPath(lang, '/tools/')} aria-current={path.includes('/tools') ? 'page' : undefined}>{growthNav.tools}</a>
+        <a class="content-nav-link" href={growthPath(lang, '/events/')} aria-current={path.includes('/events') ? 'page' : undefined}>{growthNav.events}</a>
+        <a class="content-nav-link" href={growthPath(lang, '/destinations/')} aria-current={path.includes('/destinations') ? 'page' : undefined}>{growthNav.destinations}</a>
+        <a class="content-nav-link" href={growthPath(lang, '/sky/')} aria-current={path.includes('/sky') ? 'page' : undefined}>{growthNav.sky}</a>
         <a class="content-nav-link" href="/compare/" aria-current={path.includes('/compare') ? 'page' : undefined}>{navCompareLabel(lang)}</a>
         <a class="content-nav-link" href={faqPath(lang)} aria-current={path.includes('/faq') ? 'page' : undefined}>FAQ</a>
       </>}

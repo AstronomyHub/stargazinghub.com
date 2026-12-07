@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DestinationsHubPage from '../../components/growth/DestinationsHubPage.astro';
+import { siteUrl } from '../../data/appKnowledge';
+import { growthHreflangAlternates } from '../../data/growthHub';
+
+const pageUrl = `${siteUrl}/destinations/`;
+---
+<Layout
+  title="40 Best Stargazing, Milky Way & Alpenglow Destinations | Stargazing Hub"
+  description="Browse 40 dark-sky parks, snow peaks, and cities with 12-month darkness calendars, sunrise azimuths for alpenglow, elevation pressure, and Galactic Core elevation."
+  lang="en"
+  alternateLinks={growthHreflangAlternates('/destinations/')}
+  structuredData={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '40 Global Dark-Sky & Alpenglow Destinations', url: pageUrl, inLanguage: 'en' }]}
+>
+  <DestinationsHubPage lang="en" />
+</Layout>

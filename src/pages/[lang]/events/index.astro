@@ -1,0 +1,34 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import EventsHubPage from '../../../components/growth/EventsHubPage.astro';
+import { siteUrl } from '../../../data/appKnowledge';
+import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../data/growthHub';
+
+export function getStaticPaths() {
+  return (['zh', 'zh-tw', 'ja'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: GrowthLocale };
+const titles: Record<GrowthLocale, string> = {
+  en: '2026–2027 Celestial Events Calendar | Stargazing Hub',
+  zh: '2026–2027 流星雨、日全食与月食天象日历 | 天文通',
+  'zh-tw': '2026–2027 流星雨、日全食與月食天象月曆 | 天文通',
+  ja: '2026〜2027年 流星群・皆既日食・月食カレンダー | Stargazing Hub',
+};
+const descs: Record<GrowthLocale, string> = {
+  en: '',
+  zh: '一站查询 2026 双子座流星雨、2027 象限仪座/英仙座流星雨及 8 月 2 日最长 6 分 23 秒世纪日全食的极大时刻与本地辐射点仰角。',
+  'zh-tw': '掌握 2026–2027 雙子座、象限儀座、英仙座流星雨及 2027 世紀日全食極大時刻與在地仰角計算。',
+  ja: 'ふたご座・しぶんぎ座・ペルセウス座流星群と2027年8月皆既日食の極大日時・月齢・各地での高度計算ページ一覧。',
+};
+const pageUrl = new URL(growthPath(lang, '/events/'), siteUrl).toString();
+---
+<Layout
+  title={titles[lang]}
+  description={descs[lang]}
+  lang={lang}
+  alternateLinks={growthHreflangAlternates('/events/')}
+  structuredData={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: titles[lang], url: pageUrl, inLanguage: GROWTH_HREFLANG[lang] }]}
+>
+  <EventsHubPage lang={lang} />
+</Layout>

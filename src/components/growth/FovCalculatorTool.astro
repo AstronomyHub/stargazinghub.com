@@ -1,0 +1,319 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { skyTargets } from '../../data/skyTargetsData';
+import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import { computeFovAndExposure } from '../../utils/astronomy-engine';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+
+const sensors = [
+  { id: 'ff', label: 'Full Frame (36 × 24 mm · 5.9 µm)', w: 36, h: 24, px: 5.9 },
+  { id: 'apsc', label: 'APS-C (23.5 × 15.6 mm · 3.9 µm)', w: 23.5, h: 15.6, px: 3.9 },
+  { id: 'm43', label: 'Micro 4/3 (17.3 × 13 mm · 3.3 µm)', w: 17.3, h: 13.0, px: 3.3 },
+  { id: 'oneinch', label: '1-inch Compact (13.2 × 8.8 mm)', w: 13.2, h: 8.8, px: 2.4 },
+  { id: 'phone', label: 'Smartphone 1/1.3" (9.8 × 7.3 mm)', w: 9.8, h: 7.3, px: 2.4 },
+  { id: 'asi2600', label: 'ZWO ASI2600MC (23.5 × 15.7 mm · 3.76 µm)', w: 23.5, h: 15.7, px: 3.76 },
+  { id: 'asi533', label: 'ZWO ASI533MC (11.3 × 11.3 mm · 3.76 µm)', w: 11.3, h: 11.3, px: 3.76 },
+  { id: 'asi294', label: 'ZWO ASI294MC (19.1 × 13 mm · 4.63 µm)', w: 19.1, h: 13.0, px: 4.63 },
+];
+
+const targetOptions = skyTargets.map((st) => ({
+  slug: st.slug,
+  label: `${st.locales[loc].name} (${st.angularSizeLabel})`,
+  sizeDeg: st.angularSizeArcmin / 60,
+  decDeg: st.decDeg,
+  recFocal: st.recommendedFocalMm,
+}));
+
+const initialCalc = computeFovAndExposure(36, 24, 200, 2.8, 5.9, 41.27);
+
+const copy = {
+  en: {
+    eyebrow: 'Astrophotography Framing & Exposure',
+    title: 'Telescope / Lens FOV & NPF Shutter Calculator',
+    lead: 'Preview exact camera framing against famous nebulae and galaxies, and compute sharper pinpoint shutter limits using both the 500-Rule and pixel-accurate NPF Rule.',
+    toolsHub: 'Tools',
+    sensorLbl: 'Camera Sensor Preset',
+    focalLbl: 'Focal Length (mm)',
+    apertureLbl: 'Aperture (f/)',
+    pixelLbl: 'Pixel Pitch (µm)',
+    targetLbl: 'Compare Against Target',
+    decLbl: 'Target Declination (°)',
+    fovBoxLbl: 'Sensor Field of View (W × H)',
+    diagLbl: 'Diagonal FOV & Pixel Scale',
+    rule500Lbl: '500-Rule Max Shutter (Approx)',
+    npfLbl: 'NPF Pinpoint Shutter (Untracked)',
+    svgTitle: 'Framing Preview (Sensor Box vs Target Diameter)',
+    fitNoteOk: 'Target fits comfortably inside frame with composition margin.',
+    fitNoteTight: 'Tight framing—consider shorter focal length or multi-panel mosaic.',
+    fitNoteSmall: 'Target occupies a small fraction of frame—longer focal length resolves more detail.',
+    appCta: 'Preview Real-Sky Viewfinder & Mosaic Grids inside Stargazing Hub →',
+  },
+  zh: {
+    eyebrow: '深空与星空摄影计算器',
+    title: '相机/望远镜视场角 (FOV) 与 NPF 防拖尾快门计算器',
+    lead: '对比全画幅、APS-C、手机主摄及 ZWO 相机在各焦距下的真实取景框大小，同时精准计算 NPF 法则与 500 法则下的最长不拖尾快门秒数。',
+    toolsHub: '在线工具',
+    sensorLbl: '传感器 / 相机型号',
+    focalLbl: '镜头或望远镜焦距 (mm)',
+    apertureLbl: '光圈值 (f/)',
+    pixelLbl: '像元尺寸 (µm)',
+    targetLbl: '对比天体目标大小',
+    decLbl: '目标赤纬 (°)',
+    fovBoxLbl: '水平 × 垂直视场角',
+    diagLbl: '对角线视场 & 像元分辨率',
+    rule500Lbl: '传统 500 法则建议快门',
+    npfLbl: '高精度 NPF 法则快门（不拖线）',
+    svgTitle: '取景框对比预览（外框=传感器画面 · 虚线圆=目标视尺寸）',
+    fitNoteOk: '目标完整落在画框黄金比例范围内，可直接单张拍摄。',
+    fitNoteTight: '目标接近撑满或超出视场，建议缩短焦距或用天文通拍多张马赛克拼接。',
+    fitNoteSmall: '目标占画面比例较小，适合大广角带地景或尝试更长焦距特写。',
+    appCta: '打开天文通「取景框模拟 / 马赛克规划」功能介绍 →',
+  },
+  'zh-tw': {
+    eyebrow: '天文攝影視場與曝光工具',
+    title: '鏡頭/望遠鏡視場角 (FOV) 與 NPF 不拖線快門計算器',
+    lead: '立即模擬全片幅、APS-C、手機與 ZWO 相機的深空構圖比例，並依照像素間距與赤緯算出比 500 法則更準確的 NPF 快門上限。',
+    toolsHub: '線上工具',
+    sensorLbl: '感光元件預設',
+    focalLbl: '焦距 (mm)',
+    apertureLbl: '光圈 (f/)',
+    pixelLbl: '畫素間距 (µm)',
+    targetLbl: '對比天體目標',
+    decLbl: '目標赤緯 (°)',
+    fovBoxLbl: '水平 × 垂直視場角',
+    diagLbl: '對角線視場 & 解析度',
+    rule500Lbl: '傳統 500 法則參考秒數',
+    npfLbl: '精準 NPF 法則（定點不拖線）',
+    svgTitle: '視場構圖對比圖（框線=相機視角 · 虛線圓=天體大小）',
+    fitNoteOk: '天體恰好位於畫面最佳構圖區間。',
+    fitNoteTight: '目標可能超出邊界，建議改用短焦距或馬賽克多格拼圖。',
+    fitNoteSmall: '目標佔比較小，適合廣角帶地景或換用更長焦段。',
+    appCta: '在天文通 App 中開啟即時取景框與馬賽克模擬 →',
+  },
+  ja: {
+    eyebrow: '天体撮影 FOV＆露出計算ツール',
+    title: 'カメラ・望遠鏡 視野角 (FOV) ＆ NPFルール限界露光計算機',
+    lead: 'フルサイズ・APS-C・スマホ・ZWO天体カメラの画角を実際の星雲サイズと比較し、500ルールと高精度NPFルールによる限界シャッター速度を算出します。',
+    toolsHub: '計算ツール',
+    sensorLbl: 'カメラセンサー選択',
+    focalLbl: '焦点距離 (mm)',
+    apertureLbl: 'F値 (絞り)',
+    pixelLbl: 'ピクセルピッチ (µm)',
+    targetLbl: '比較する天体',
+    decLbl: '天体の赤緯 (°)',
+    fovBoxLbl: '実視野角（横 × 縦）',
+    diagLbl: '対角視野角 / ピクセル分解能',
+    rule500Lbl: '500ルール目安（簡易）',
+    npfLbl: 'NPFルール（点像限界・固定撮影）',
+    svgTitle: '画角シミュレーション（枠=カメラ視野 / 円=天体の見かけサイズ）',
+    fitNoteOk: '天体が余裕を持って画角に収まる好バランスです。',
+    fitNoteTight: '画角ギリギリまたははみ出します。短焦点化やモザイク撮影をご検討ください。',
+    fitNoteSmall: '広角寄りです。星景構図またはより長い焦点距離でのクローズアップに向きます。',
+    appCta: 'Stargazing Hub の撮影フレーム＆モザイク計画機能を見る →',
+  },
+}[loc];
+
+const clientData = {
+  sensors,
+  targetOptions,
+  fitNoteOk: copy.fitNoteOk,
+  fitNoteTight: copy.fitNoteTight,
+  fitNoteSmall: copy.fitNoteSmall,
+};
+---
+
+<main class="gh-main" id="fov-tool-root" data-cfg={JSON.stringify(clientData)}>
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={growthPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">FOV & NPF</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1">{copy.title}</h1>
+      <p class="gh-lead">{copy.lead}</p>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-card-elevated">
+        <div class="gh-controls-row">
+          <label class="gh-field">
+            <span>{copy.sensorLbl}</span>
+            <select id="fov-sensor">
+              {sensors.map((s) => (
+                <option value={s.id} selected={s.id === 'ff'}>{s.label}</option>
+              ))}
+            </select>
+          </label>
+          <label class="gh-field">
+            <span>{copy.focalLbl}</span>
+            <input id="fov-focal" type="number" min="8" max="4000" step="1" value="200" />
+          </label>
+          <label class="gh-field">
+            <span>{copy.apertureLbl}</span>
+            <input id="fov-aperture" type="number" min="0.95" max="22" step="0.1" value="2.8" />
+          </label>
+          <label class="gh-field">
+            <span>{copy.pixelLbl}</span>
+            <input id="fov-pixel" type="number" min="0.8" max="15" step="0.1" value="5.9" />
+          </label>
+          <label class="gh-field">
+            <span>{copy.targetLbl}</span>
+            <select id="fov-target">
+              {targetOptions.map((tg) => (
+                <option value={tg.slug} selected={tg.slug === 'andromeda-galaxy-m31'}>{tg.label}</option>
+              ))}
+            </select>
+          </label>
+          <label class="gh-field">
+            <span>{copy.decLbl}</span>
+            <input id="fov-dec" type="number" min="-89" max="89" step="1" value="41" />
+          </label>
+        </div>
+
+        <div class="gh-grid-2" style="align-items:center;margin-top:1.25rem;">
+          <div class="gh-visual-box">
+            <svg viewBox="0 0 320 220" width="100%" style="max-width:340px;" role="img" aria-label={copy.svgTitle}>
+              <rect x="20" y="20" width="280" height="180" rx="6" fill="#0d1c26" stroke="#c9dfc8" stroke-width="2" />
+              <line x1="160" y1="20" x2="160" y2="200" stroke="#ffffff18" stroke-dasharray="4 4" />
+              <line x1="20" y1="110" x2="300" y2="110" stroke="#ffffff18" stroke-dasharray="4 4" />
+              <circle id="fov-target-circle" cx="160" cy="110" r="42" fill="#c9dfc828" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 4" />
+            </svg>
+            <p id="fov-fit-note" style="margin:0.75rem 0 0;color:var(--night-muted);font-size:0.86rem;text-align:center;">
+              {copy.fitNoteOk}
+            </p>
+          </div>
+
+          <dl class="gh-metrics" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div>
+              <dt>{copy.fovBoxLbl}</dt>
+              <dd id="fov-box-out">{initialCalc.fovWidthDeg}° × {initialCalc.fovHeightDeg}°</dd>
+            </div>
+            <div>
+              <dt>{copy.diagLbl}</dt>
+              <dd id="fov-diag-out">{initialCalc.fovDiagonalDeg}° · {initialCalc.arcsecPerPixel}″/px</dd>
+            </div>
+            <div>
+              <dt>{copy.rule500Lbl}</dt>
+              <dd id="fov-500-out">{initialCalc.rule500Sec}s</dd>
+            </div>
+            <div>
+              <dt>{copy.npfLbl}</dt>
+              <dd id="fov-npf-out" style="color:var(--night-accent);">{initialCalc.npfSec}s</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="gh-actions" style="margin:1.35rem 0 0;">
+          <a href={growthPath(loc, '/features/astrophotography-tools/')} class="gh-btn">{copy.appCta}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement="fov-calculator-tool" />
+</main>
+<Footer t={t} lang={lang} />
+
+<script>
+  import { computeFovAndExposure } from '../../utils/astronomy-engine';
+
+  const root = document.getElementById('fov-tool-root');
+  const cfg = root?.dataset.cfg ? JSON.parse(root.dataset.cfg) : { sensors: [], targetOptions: [] };
+
+  const sensorEl = document.getElementById('fov-sensor') as HTMLSelectElement | null;
+  const focalEl = document.getElementById('fov-focal') as HTMLInputElement | null;
+  const apertureEl = document.getElementById('fov-aperture') as HTMLInputElement | null;
+  const pixelEl = document.getElementById('fov-pixel') as HTMLInputElement | null;
+  const targetEl = document.getElementById('fov-target') as HTMLSelectElement | null;
+  const decEl = document.getElementById('fov-dec') as HTMLInputElement | null;
+
+  const boxOut = document.getElementById('fov-box-out');
+  const diagOut = document.getElementById('fov-diag-out');
+  const rule500Out = document.getElementById('fov-500-out');
+  const npfOut = document.getElementById('fov-npf-out');
+  const targetCircle = document.getElementById('fov-target-circle');
+  const fitNote = document.getElementById('fov-fit-note');
+
+  function getSensor() {
+    return cfg.sensors.find((s: any) => s.id === sensorEl?.value) || cfg.sensors[0];
+  }
+  function getTarget() {
+    return cfg.targetOptions.find((t: any) => t.slug === targetEl?.value) || cfg.targetOptions[0];
+  }
+
+  // Hydrate URL params if coming from /sky/[slug]/
+  const params = new URLSearchParams(window.location.search);
+  const qTarget = params.get('target');
+  const qFocal = params.get('focal');
+  if (qTarget && targetEl && cfg.targetOptions.some((t: any) => t.slug === qTarget)) {
+    targetEl.value = qTarget;
+    const tg = getTarget();
+    if (decEl && tg) decEl.value = String(Math.round(tg.decDeg));
+  }
+  if (qFocal && focalEl && Number(qFocal) >= 8) {
+    focalEl.value = qFocal;
+  }
+
+  function render() {
+    const sensor = getSensor();
+    const target = getTarget();
+    const focal = Number(focalEl?.value || 200);
+    const aperture = Number(apertureEl?.value || 2.8);
+    const pixel = Number(pixelEl?.value || sensor?.px || 5.9);
+    const dec = Number(decEl?.value ?? 0);
+    if (!sensor || !Number.isFinite(focal) || !Number.isFinite(aperture)) return;
+
+    const res = computeFovAndExposure(sensor.w, sensor.h, focal, aperture, pixel, dec);
+    if (boxOut) boxOut.textContent = `${res.fovWidthDeg}° × ${res.fovHeightDeg}°`;
+    if (diagOut) diagOut.textContent = `${res.fovDiagonalDeg}° · ${res.arcsecPerPixel}″/px`;
+    if (rule500Out) rule500Out.textContent = `${res.rule500Sec}s`;
+    if (npfOut) npfOut.textContent = `${res.npfSec}s`;
+
+    if (target && targetCircle) {
+      const ratio = target.sizeDeg / Math.max(0.05, res.fovHeightDeg);
+      const rPx = Math.max(4, Math.min(115, (ratio * 180) / 2));
+      targetCircle.setAttribute('r', rPx.toFixed(1));
+      if (fitNote) {
+        if (ratio > 0.85) fitNote.textContent = cfg.fitNoteTight;
+        else if (ratio < 0.1) fitNote.textContent = cfg.fitNoteSmall;
+        else fitNote.textContent = cfg.fitNoteOk;
+      }
+    }
+  }
+
+  sensorEl?.addEventListener('change', () => {
+    const sensor = getSensor();
+    if (pixelEl && sensor) pixelEl.value = String(sensor.px);
+    render();
+  });
+
+  targetEl?.addEventListener('change', () => {
+    const target = getTarget();
+    if (target) {
+      if (decEl) decEl.value = String(Math.round(target.decDeg));
+      if (focalEl && !params.get('focal')) focalEl.value = String(target.recFocal);
+    }
+    render();
+  });
+
+  [focalEl, apertureEl, pixelEl, decEl].forEach((el) => el?.addEventListener('input', render));
+  render();
+</script>

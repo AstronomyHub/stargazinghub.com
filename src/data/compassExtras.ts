@@ -13,8 +13,19 @@ export interface CompassExtra {
 export function compassToolsPath(lang: string): string {
   if (lang === 'zh') return '/zh/compass-altimeter/tools/';
   if (lang === 'zh-tw') return '/zh-tw/compass-altimeter/tools/';
+  if (lang === 'ja') return '/ja/compass-altimeter/tools/';
+  if (lang === 'de') return '/de/compass-altimeter/tools/';
   return '/compass-altimeter/tools/';
 }
+
+export const compassToolsAlternateLinks: Array<{ hreflang: string; path: string }> = [
+  { hreflang: 'x-default', path: '/compass-altimeter/tools/' },
+  { hreflang: 'en', path: '/compass-altimeter/tools/' },
+  { hreflang: 'zh-Hans', path: '/zh/compass-altimeter/tools/' },
+  { hreflang: 'zh-Hant', path: '/zh-tw/compass-altimeter/tools/' },
+  { hreflang: 'ja', path: '/ja/compass-altimeter/tools/' },
+  { hreflang: 'de', path: '/de/compass-altimeter/tools/' },
+];
 
 const en: CompassExtra = {
   toolsEyebrow: 'Free Web Calculators',

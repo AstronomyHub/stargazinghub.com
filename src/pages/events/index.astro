@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import EventsHubPage from '../../components/growth/EventsHubPage.astro';
+import { siteUrl } from '../../data/appKnowledge';
+import { growthHreflangAlternates } from '../../data/growthHub';
+
+const pageUrl = `${siteUrl}/events/`;
+---
+<Layout
+  title="2026–2027 Meteor Showers & Solar/Lunar Eclipses | Stargazing Hub"
+  description="Full 2026–2027 celestial events calendar including the Dec 13–14 Geminids, Jan 3–4 Quadrantids, Aug 2, 2027 Total Solar Eclipse (6m 23s) and Perseids with radiant calculators."
+  lang="en"
+  alternateLinks={growthHreflangAlternates('/events/')}
+  structuredData={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '2026–2027 Celestial Events Calendar', url: pageUrl, inLanguage: 'en' }]}
+>
+  <EventsHubPage lang="en" />
+</Layout>

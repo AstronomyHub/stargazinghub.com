@@ -1,0 +1,435 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { destinations } from '../../data/destinationsData';
+import { getMonthNames, growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import {
+  computeMonthlyMilkyWaySummary,
+  computeTargetNightSummary,
+  GALACTIC_CORE_DEC_DEG,
+  GALACTIC_CORE_RA_HOURS,
+} from '../../utils/astronomy-engine';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+const monthNames = getMonthNames(loc);
+
+// Default SSR benchmark snapshot (June 2027 at Tokyo / Mount Fuji corridor for crawlable pre-render)
+const defaultLat = 35.3606;
+const defaultLng = 138.7274;
+const defaultOffset = 9;
+const initialSummary = computeMonthlyMilkyWaySummary(2027, 6, defaultLat, defaultLng, defaultOffset);
+const tonightBenchmark = computeTargetNightSummary(2026, 12, 7, defaultLat, defaultLng, defaultOffset, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+
+const cityOptions = destinations.map((d) => ({
+  slug: d.slug,
+  label: d.locales[loc].name,
+  lat: d.lat,
+  lng: d.lng,
+  offset: d.utcOffsetHours,
+}));
+
+const copy = {
+  en: {
+    eyebrow: 'Milky Way Planner Tool',
+    title: 'Milky Way Galactic Core Visibility Calendar (2026–2027)',
+    lead: 'Find exact dates each month when the bright Sagittarius Galactic Core climbs above your horizon during dark moonless hours—computed locally in your browser.',
+    toolsHub: 'Tools',
+    presetLabel: 'Location preset',
+    latLabel: 'Latitude',
+    lngLabel: 'Longitude',
+    tzLabel: 'UTC Offset (hours)',
+    yearLabel: 'Year',
+    monthLabel: 'Month',
+    gpsBtn: 'Use my GPS location',
+    tonightTitle: 'Tonight & Selected Date Snapshot',
+    riseLbl: 'Core Rise',
+    transitLbl: 'Peak Transit',
+    setLbl: 'Core Set',
+    maxAltLbl: 'Max Altitude',
+    monthGridTitle: 'Daily Milky Way Core & Moon Interference Table',
+    colDate: 'Date',
+    colDarkHours: 'Dark Core Window',
+    colMaxAlt: 'Peak Alt',
+    colMoon: 'Moon Light',
+    colWindow: 'Rise → Transit → Set',
+    colStatus: 'Verdict',
+    primeLbl: 'Prime Dark Night',
+    okLbl: 'Visible',
+    moonLbl: 'Bright Moon / Low',
+    ctaCompass: 'Check Golden Hour & Ridge Azimuth in Compass Altimeter →',
+    faqTitle: 'Frequently Asked Questions',
+    faqs: [
+      { q: 'When is the Milky Way Galactic Core visible in 2026–2027?', a: 'In Northern Hemisphere mid-latitudes, the bright Sagittarius Galactic Core is visible before dawn from late February through April, spans midnight in May–July, shines in the evening sky August–October, and hides behind the Sun in December–January.' },
+      { q: 'What defines a "Prime Dark Night" in this calendar?', a: 'A night with at least 1.5 hours where the Galactic Core sits above 15° elevation in full astronomical/nautical twilight (Sun <= -12°) while Moon illumination stays at or below 30%.' },
+    ],
+  },
+  zh: {
+    eyebrow: '银河摄影在线计算器',
+    title: '2026–2027 银河系中心（银心）升落与暗夜日历',
+    lead: '输入任何经纬度或点击使用当前定位，即可实时查看全年每月哪几天既有银心高悬、又避开月光干扰，直接筛选出「绝佳无月银河夜」。',
+    toolsHub: '在线工具',
+    presetLabel: '快速选择观星地 / 城市',
+    latLabel: '纬度 (Latitude)',
+    lngLabel: '经度 (Longitude)',
+    tzLabel: '时区偏移 (UTC+小时)',
+    yearLabel: '年份',
+    monthLabel: '月份',
+    gpsBtn: '使用当前位置',
+    tonightTitle: '当晚银心运行核心参数',
+    riseLbl: '银心升起',
+    transitLbl: '过中天（最高）',
+    setLbl: '银心落下',
+    maxAltLbl: '最高仰角',
+    monthGridTitle: '逐日银心暗夜窗口与月光对照表',
+    colDate: '日期',
+    colDarkHours: '无日光高悬时长',
+    colMaxAlt: '最高仰角',
+    colMoon: '月面亮度',
+    colWindow: '升起 → 中天 → 落下',
+    colStatus: '推荐评级',
+    primeLbl: '绝佳暗夜',
+    okLbl: '可拍银河',
+    moonLbl: '月光强或偏低',
+    ctaCompass: '用海拔指南针确认山脊方位与日照时刻 →',
+    faqTitle: '常见问题',
+    faqs: [
+      { q: '北半球每年什么时候能拍到银河银心？', a: '2 月下旬至 4 月需凌晨下半夜拍，5–7 月午夜全夜高悬，8–10 月入夜前半夜即可直接拍摄；12 月到次年 1 月银心位于太阳背后白天升落，夜晚不可见。' },
+      { q: '表格里的「绝佳暗夜」是怎么判断的？', a: '当晚银心处于 ≥15° 仰角且太阳深度 ≤-12° 的有效可拍时间不少于 1.5 小时，同时月面照度 ≤30% 的低月害夜晚。' },
+    ],
+  },
+  'zh-tw': {
+    eyebrow: '銀河攝影線上計算器',
+    title: '2026–2027 銀河系中心（銀心）升落與暗夜日曆',
+    lead: '選擇台灣合歡山、阿里山或自訂 GPS 座標，立即列出當月每日銀心升起時間、最高仰角與月光照明比例，精準鎖定最佳無月銀河夜。',
+    toolsHub: '線上工具',
+    presetLabel: '快速選擇地點',
+    latLabel: '緯度',
+    lngLabel: '經度',
+    tzLabel: '時區偏移 (UTC)',
+    yearLabel: '年份',
+    monthLabel: '月份',
+    gpsBtn: '使用目前位置',
+    tonightTitle: '今晚銀心關鍵數據',
+    riseLbl: '銀心升起',
+    transitLbl: '中天最高時刻',
+    setLbl: '銀心落下',
+    maxAltLbl: '最高仰角',
+    monthGridTitle: '逐日銀心暗夜時數與月相表',
+    colDate: '日期',
+    colDarkHours: '有效黑夜時數',
+    colMaxAlt: '最高仰角',
+    colMoon: '月面亮度',
+    colWindow: '升起 → 中天 → 落下',
+    colStatus: '評級',
+    primeLbl: '絕佳暗夜',
+    okLbl: '可拍攝',
+    moonLbl: '月光強或過低',
+    ctaCompass: '前往海拔指南針現場工具確認方位 →',
+    faqTitle: '常見問題',
+    faqs: [
+      { q: '合歡山幾月最容易拍到夏季銀河？', a: '4–5 月凌晨最適合拍銀河拱橋橫跨合歡主峰；6–8 月入夜不久銀心即高掛南方，搭配新月前後暗空效果最震撼。' },
+    ],
+  },
+  ja: {
+    eyebrow: '天の川出現プランナー',
+    title: '2026〜2027年 天の川（銀河中心部）出現＆暗夜カレンダー',
+    lead: '都市やGPS座標を指定するだけで、天の川の濃い中心部が月の出の影響を受けずに見られるベストな日程と昇没時刻を日別に計算します。',
+    toolsHub: '計算ツール',
+    presetLabel: 'スポットを選択',
+    latLabel: '緯度',
+    lngLabel: '経度',
+    tzLabel: '時差 (UTC+時間)',
+    yearLabel: '年',
+    monthLabel: '月',
+    gpsBtn: '現在地を使用',
+    tonightTitle: '今夜の銀河中心データ',
+    riseLbl: '銀河中心の出',
+    transitLbl: '南中時刻',
+    setLbl: '銀河中心の没',
+    maxAltLbl: '最大高度',
+    monthGridTitle: '日別 天の川・月明かり一覧',
+    colDate: '日付',
+    colDarkHours: '暗い観察時間',
+    colMaxAlt: '最大高度',
+    colMoon: '月齢照度',
+    colWindow: '出 → 南中 → 没',
+    colStatus: '判定',
+    primeLbl: 'ベスト暗夜',
+    okLbl: '観察可能',
+    moonLbl: '月明/低空',
+    ctaCompass: '高度計コンパスで山稜の方角を確認 →',
+    faqTitle: 'よくある質問',
+    faqs: [
+      { q: '日本で天の川が撮りやすい時期はいつですか？', a: '3〜5月は未明の東〜南東に低いアーチ状で現れ、6〜8月は夜半頃に高く昇ります。9〜10月は宵のうちに南西へ傾きます。' },
+    ],
+  },
+}[loc];
+
+const clientI18n = {
+  primeLbl: copy.primeLbl,
+  okLbl: copy.okLbl,
+  moonLbl: copy.moonLbl,
+  belowLbl: '—',
+  hrsSuffix: loc === 'en' ? 'h' : loc === 'ja' ? '時間' : loc === 'zh-tw' ? ' 小時' : ' 小时',
+};
+---
+
+<main class="gh-main" id="mw-tool-root" data-i18n={JSON.stringify(clientI18n)}>
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={growthPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{copy.eyebrow}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1">{copy.title}</h1>
+      <p class="gh-lead">{copy.lead}</p>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-card-elevated">
+        <div class="gh-controls-row">
+          <label class="gh-field">
+            <span>{copy.presetLabel}</span>
+            <select id="mw-preset">
+              {cityOptions.map((c) => (
+                <option value={`${c.lat},${c.lng},${c.offset}`} selected={c.slug === 'mount-fuji'}>{c.label}</option>
+              ))}
+            </select>
+          </label>
+          <label class="gh-field">
+            <span>{copy.latLabel}</span>
+            <input id="mw-lat" type="number" step="0.001" min="-89" max="89" value={defaultLat} />
+          </label>
+          <label class="gh-field">
+            <span>{copy.lngLabel}</span>
+            <input id="mw-lng" type="number" step="0.001" min="-180" max="180" value={defaultLng} />
+          </label>
+          <label class="gh-field">
+            <span>{copy.tzLabel}</span>
+            <input id="mw-tz" type="number" step="0.5" min="-12" max="14" value={defaultOffset} />
+          </label>
+          <label class="gh-field">
+            <span>{copy.yearLabel}</span>
+            <select id="mw-year">
+              <option value="2026">2026</option>
+              <option value="2027" selected>2027</option>
+            </select>
+          </label>
+          <label class="gh-field">
+            <span>{copy.monthLabel}</span>
+            <select id="mw-month">
+              {monthNames.map((mName, idx) => (
+                <option value={idx + 1} selected={idx + 1 === 6}>{mName}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <div class="gh-actions">
+          <button type="button" id="mw-gps-btn" class="gh-btn">{copy.gpsBtn}</button>
+          <a href={growthPath(loc, '/compass-altimeter/')} class="gh-btn gh-btn-secondary">{copy.ctaCompass}</a>
+        </div>
+
+        <h2 class="gh-h2" style="font-size:1.15rem;margin-bottom:0.85rem;">{copy.tonightTitle}</h2>
+        <dl class="gh-metrics">
+          <div>
+            <dt>{copy.riseLbl}</dt>
+            <dd id="mw-tonight-rise">{tonightBenchmark.riseTime ?? '--'}</dd>
+          </div>
+          <div>
+            <dt>{copy.transitLbl}</dt>
+            <dd id="mw-tonight-transit">{tonightBenchmark.transitTime ?? '--'}</dd>
+          </div>
+          <div>
+            <dt>{copy.setLbl}</dt>
+            <dd id="mw-tonight-set">{tonightBenchmark.setTime ?? '--'}</dd>
+          </div>
+          <div>
+            <dt>{copy.maxAltLbl}</dt>
+            <dd id="mw-tonight-alt">{tonightBenchmark.maxAltitudeDeg}°</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2 id="mw-table-heading">{copy.monthGridTitle}</h2>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>{copy.colDate}</th>
+              <th>{copy.colDarkHours}</th>
+              <th>{copy.colMaxAlt}</th>
+              <th>{copy.colMoon}</th>
+              <th>{copy.colWindow}</th>
+              <th>{copy.colStatus}</th>
+            </tr>
+          </thead>
+          <tbody id="mw-tbody">
+            {initialSummary.map((row) => (
+              <tr class={row.bestNight ? 'is-prime' : undefined}>
+                <td>{row.dateStr}</td>
+                <td>{row.darkVisibleHours}{clientI18n.hrsSuffix}</td>
+                <td>{row.maxAltitudeDeg}°</td>
+                <td>{row.moonIlluminationPercent}%</td>
+                <td>{`${row.riseTime ?? '--'} → ${row.transitTime ?? '--'} → ${row.setTime ?? '--'}`}</td>
+                <td>
+                  <span class={`gh-badge ${row.bestNight ? 'gh-badge-prime' : row.darkVisibleHours >= 1 && row.maxAltitudeDeg >= 15 ? 'gh-badge-muted' : 'gh-badge-warn'}`}>
+                    {row.bestNight ? copy.primeLbl : row.darkVisibleHours >= 1 && row.maxAltitudeDeg >= 15 ? copy.okLbl : copy.moonLbl}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <h2 class="gh-h2" style="margin-bottom:1.1rem;">{copy.faqTitle}</h2>
+      <div class="gh-grid-2">
+        {copy.faqs.map((item) => (
+          <article class="gh-card">
+            <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">{item.q}</h3>
+            <p style="margin:0;color:var(--night-muted);line-height:1.65;font-size:0.94rem;">{item.a}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement="milky-way-tool" />
+</main>
+<Footer t={t} lang={lang} />
+
+<script>
+  import {
+    computeMonthlyMilkyWaySummary,
+    computeTargetNightSummary,
+    GALACTIC_CORE_DEC_DEG,
+    GALACTIC_CORE_RA_HOURS,
+  } from '../../utils/astronomy-engine';
+
+  const root = document.getElementById('mw-tool-root');
+  const i18n = root?.dataset.i18n ? JSON.parse(root.dataset.i18n) : {};
+
+  const presetEl = document.getElementById('mw-preset') as HTMLSelectElement | null;
+  const latEl = document.getElementById('mw-lat') as HTMLInputElement | null;
+  const lngEl = document.getElementById('mw-lng') as HTMLInputElement | null;
+  const tzEl = document.getElementById('mw-tz') as HTMLInputElement | null;
+  const yearEl = document.getElementById('mw-year') as HTMLSelectElement | null;
+  const monthEl = document.getElementById('mw-month') as HTMLSelectElement | null;
+  const gpsBtn = document.getElementById('mw-gps-btn');
+  const tbody = document.getElementById('mw-tbody');
+  const tonightRise = document.getElementById('mw-tonight-rise');
+  const tonightTransit = document.getElementById('mw-tonight-transit');
+  const tonightSet = document.getElementById('mw-tonight-set');
+  const tonightAlt = document.getElementById('mw-tonight-alt');
+
+  const now = new Date();
+  if (yearEl && (now.getFullYear() === 2026 || now.getFullYear() === 2027)) {
+    yearEl.value = String(now.getFullYear());
+  }
+  if (monthEl) {
+    monthEl.value = String(now.getMonth() + 1);
+  }
+
+  function render() {
+    const lat = Number(latEl?.value);
+    const lng = Number(lngEl?.value);
+    const offset = Number(tzEl?.value ?? 0);
+    const year = Number(yearEl?.value || 2027);
+    const month = Number(monthEl?.value || 6);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(offset)) return;
+
+    const today = new Date();
+    const tonight = computeTargetNightSummary(
+      today.getFullYear(),
+      today.getMonth() + 1,
+      today.getDate(),
+      lat,
+      lng,
+      offset,
+      GALACTIC_CORE_RA_HOURS,
+      GALACTIC_CORE_DEC_DEG
+    );
+    if (tonightRise) tonightRise.textContent = tonight.riseTime ?? '--';
+    if (tonightTransit) tonightTransit.textContent = tonight.transitTime ?? '--';
+    if (tonightSet) tonightSet.textContent = tonight.setTime ?? '--';
+    if (tonightAlt) tonightAlt.textContent = `${tonight.maxAltitudeDeg}° (${tonight.darkVisibleHours}${i18n.hrsSuffix || 'h'})`;
+
+    if (!tbody) return;
+    const days = computeMonthlyMilkyWaySummary(year, month, lat, lng, offset);
+    tbody.innerHTML = '';
+    for (const d of days) {
+      const tr = document.createElement('tr');
+      if (d.bestNight) tr.className = 'is-prime';
+      const statusClass = d.bestNight ? 'gh-badge-prime' : d.darkVisibleHours >= 1 && d.maxAltitudeDeg >= 15 ? 'gh-badge-muted' : 'gh-badge-warn';
+      const statusText = d.bestNight ? i18n.primeLbl : d.darkVisibleHours >= 1 && d.maxAltitudeDeg >= 15 ? i18n.okLbl : i18n.moonLbl;
+
+      const cells = [
+        d.dateStr,
+        `${d.darkVisibleHours}${i18n.hrsSuffix || 'h'}`,
+        `${d.maxAltitudeDeg}°`,
+        `${d.moonIlluminationPercent}%`,
+        `${d.riseTime ?? '--'} → ${d.transitTime ?? '--'} → ${d.setTime ?? '--'}`,
+      ];
+      for (const text of cells) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      }
+      const badgeTd = document.createElement('td');
+      const badge = document.createElement('span');
+      badge.className = `gh-badge ${statusClass}`;
+      badge.textContent = statusText;
+      badgeTd.appendChild(badge);
+      tr.appendChild(badgeTd);
+      tbody.appendChild(tr);
+    }
+  }
+
+  presetEl?.addEventListener('change', () => {
+    const [la, ln, off] = presetEl.value.split(',').map(Number);
+    if (latEl && Number.isFinite(la)) latEl.value = String(la);
+    if (lngEl && Number.isFinite(ln)) lngEl.value = String(ln);
+    if (tzEl && Number.isFinite(off)) tzEl.value = String(off);
+    render();
+  });
+
+  [latEl, lngEl, tzEl, yearEl, monthEl].forEach((el) => el?.addEventListener('input', render));
+  gpsBtn?.addEventListener('click', () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      if (latEl) latEl.value = pos.coords.latitude.toFixed(4);
+      if (lngEl) lngEl.value = pos.coords.longitude.toFixed(4);
+      if (tzEl) tzEl.value = String(Number((-new Date().getTimezoneOffset() / 60).toFixed(1)));
+      render();
+    });
+  });
+
+  render();
+</script>

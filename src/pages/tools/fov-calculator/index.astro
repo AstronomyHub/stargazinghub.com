@@ -1,0 +1,29 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import FovCalculatorTool from '../../../components/growth/FovCalculatorTool.astro';
+import { siteUrl } from '../../../data/appKnowledge';
+import { growthHreflangAlternates } from '../../../data/growthHub';
+
+const pageUrl = `${siteUrl}/tools/fov-calculator/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Telescope / Camera FOV & NPF Shutter Calculator',
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+<Layout
+  title="Astrophotography FOV & NPF Shutter Calculator | Stargazing Hub"
+  description="Simulate camera & telescope field of view (FOV) against M31, M42, and M45, and compute sharper NPF vs. 500-Rule exposure limits."
+  lang="en"
+  alternateLinks={growthHreflangAlternates('/tools/fov-calculator/')}
+  structuredData={structuredData}
+>
+  <FovCalculatorTool lang="en" />
+</Layout>

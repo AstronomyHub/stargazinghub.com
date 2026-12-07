@@ -1,0 +1,34 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import MoonPhaseTool from '../../../../components/growth/MoonPhaseTool.astro';
+import { siteUrl } from '../../../../data/appKnowledge';
+import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../../data/growthHub';
+
+export function getStaticPaths() {
+  return (['zh', 'zh-tw', 'ja'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: GrowthLocale };
+const titles: Record<GrowthLocale, string> = {
+  en: 'Moon Phase Tonight & Dark-Sky Calendar | Stargazing Hub',
+  zh: '今晚月相查询与 2026–2027 新月无月暗夜日历 | 天文通',
+  'zh-tw': '今晚月相與 2026–2027 無月觀星日曆 | 天文通',
+  ja: '今夜の月齢・2026〜2027年 新月満月カレンダー | Stargazing Hub',
+};
+const descs: Record<GrowthLocale, string> = {
+  en: '',
+  zh: '实时查看今天月相、月面照度、月龄、下一次新月与满月时刻，以及未来 30 天暗夜观星月光干扰一览。',
+  'zh-tw': '即時計算月面照明比例、月齡、下一個新月與滿月時刻，快速安排暗夜觀星日期。',
+  ja: '今日の輝面比・月齢・月までの距離と次の新月・満月時刻、30日間の天体観測適性を即座に確認できます。',
+};
+const pageUrl = new URL(growthPath(lang, '/tools/moon-phase/'), siteUrl).toString();
+---
+<Layout
+  title={titles[lang]}
+  description={descs[lang]}
+  lang={lang}
+  alternateLinks={growthHreflangAlternates('/tools/moon-phase/')}
+  structuredData={[{ '@context': 'https://schema.org', '@type': 'WebApplication', name: titles[lang], url: pageUrl, inLanguage: GROWTH_HREFLANG[lang], applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }]}
+>
+  <MoonPhaseTool lang={lang} />
+</Layout>

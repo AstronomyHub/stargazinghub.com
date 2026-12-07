@@ -1,0 +1,29 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import MoonPhaseTool from '../../../components/growth/MoonPhaseTool.astro';
+import { siteUrl } from '../../../data/appKnowledge';
+import { growthHreflangAlternates } from '../../../data/growthHub';
+
+const pageUrl = `${siteUrl}/tools/moon-phase/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Moon Phase Tonight & 2026–2027 Dark-Sky Calendar',
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+];
+---
+<Layout
+  title="Moon Phase Tonight & 2026–2027 New Moon Calendar | Stargazing Hub"
+  description="Check tonight’s exact Moon illumination, lunar age, distance, next New Moon & Full Moon dates, and 30-day dark-sky visibility windows."
+  lang="en"
+  alternateLinks={growthHreflangAlternates('/tools/moon-phase/')}
+  structuredData={structuredData}
+>
+  <MoonPhaseTool lang="en" />
+</Layout>

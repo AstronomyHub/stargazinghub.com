@@ -1,7 +1,7 @@
 import tailwind from '@astrojs/tailwind';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 
-const LASTMOD = '2026-11-27T00:00:00.000Z';
+const LASTMOD = '2026-12-07T00:00:00.000Z';
 const locales = ['zh', 'zh-tw', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'ru'];
 const localePrefixRegex = new RegExp(`^/(?:${locales.join('|')})(?=/|$)`);
 
@@ -21,6 +21,12 @@ export default {
         const pathname = stripLocale(new URL(item.url).pathname);
         if (pathname === '/') {
           return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 1.0, lastmod: LASTMOD };
+        }
+        if (pathname.startsWith('/tools') || pathname.startsWith('/events')) {
+          return { ...item, changefreq: ChangeFreqEnum.WEEKLY, priority: 0.9, lastmod: LASTMOD };
+        }
+        if (pathname.startsWith('/destinations') || pathname.startsWith('/sky')) {
+          return { ...item, changefreq: ChangeFreqEnum.MONTHLY, priority: 0.88, lastmod: LASTMOD };
         }
         if (
           pathname.startsWith('/features')

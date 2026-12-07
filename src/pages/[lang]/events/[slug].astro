@@ -1,0 +1,57 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import EventDetailPage from '../../../components/growth/EventDetailPage.astro';
+import { astroEvents, type AstroEventItem } from '../../../data/eventsData';
+import { siteUrl } from '../../../data/appKnowledge';
+import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../data/growthHub';
+
+export function getStaticPaths() {
+  const langs: GrowthLocale[] = ['zh', 'zh-tw', 'ja'];
+  return langs.flatMap((lang) =>
+    astroEvents.map((event) => ({
+      params: { lang, slug: event.slug },
+      props: { lang, event },
+    }))
+  );
+}
+
+const { lang, event } = Astro.props as { lang: GrowthLocale; event: AstroEventItem };
+const copy = event.locales[lang];
+const pageUrl = new URL(growthPath(lang, `/events/${event.slug}/`), siteUrl).toString();
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: copy.shortName,
+    inLanguage: GROWTH_HREFLANG[lang],
+    startDate: event.peakUtc,
+    endDate: event.peakUtc,
+    description: copy.summary,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: copy.visibilityRegion },
+    organizer: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: copy.faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: `${siteUrl}/${lang}/` },
+      { '@type': 'ListItem', position: 2, name: copy.shortName, item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title={copy.title}
+  description={copy.metaDescription}
+  lang={lang}
+  alternateLinks={growthHreflangAlternates(`/events/${event.slug}/`)}
+  structuredData={structuredData}
+>
+  <EventDetailPage lang={lang} event={event} />
+</Layout>

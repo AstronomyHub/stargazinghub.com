@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SkyHubPage from '../../components/growth/SkyHubPage.astro';
+import { siteUrl } from '../../data/appKnowledge';
+import { growthHreflangAlternates } from '../../data/growthHub';
+
+const pageUrl = `${siteUrl}/sky/`;
+---
+<Layout
+  title="Is It Visible Tonight? 16 Galaxies, Nebulae & Constellations | Stargazing Hub"
+  description="Check exact rise, transit, and set times tonight for M31 Andromeda, M42 Orion Nebula, Pleiades M45, Milky Way Core, and major constellations."
+  lang="en"
+  alternateLinks={growthHreflangAlternates('/sky/')}
+  structuredData={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '16 Night Sky Targets & Deep-Sky Catalog', url: pageUrl, inLanguage: 'en' }]}
+>
+  <SkyHubPage lang="en" />
+</Layout>

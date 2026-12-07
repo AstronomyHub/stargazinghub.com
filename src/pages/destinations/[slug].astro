@@ -1,0 +1,67 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import DestinationDetailPage from '../../components/growth/DestinationDetailPage.astro';
+import { destinations, type DestinationItem } from '../../data/destinationsData';
+import { siteUrl } from '../../data/appKnowledge';
+import { growthHreflangAlternates, growthPath } from '../../data/growthHub';
+
+export function getStaticPaths() {
+  return destinations.map((dest) => ({
+    params: { slug: dest.slug },
+    props: { dest },
+  }));
+}
+
+const { dest } = Astro.props as { dest: DestinationItem };
+const c = dest.locales.en;
+const pageUrl = new URL(growthPath('en', `/destinations/${dest.slug}/`), siteUrl).toString();
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    name: c.name,
+    description: `${c.highlight}. ${c.stargazingNotes}`,
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: dest.lat,
+      longitude: dest.lng,
+      elevation: `${dest.elevationM} m`,
+    },
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: `When is the best season for stargazing & Milky Way at ${c.name}?`,
+        acceptedAnswer: { '@type': 'Answer', text: `${c.bestSeason}. ${c.stargazingNotes}` },
+      },
+      {
+        '@type': 'Question',
+        name: `What is the elevation and light pollution level at ${c.name}?`,
+        acceptedAnswer: { '@type': 'Answer', text: `Reference elevation is ${dest.elevationM} m (${dest.bortle}). ${c.alpenglowNotes}` },
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Destinations', item: `${siteUrl}/destinations/` },
+      { '@type': 'ListItem', position: 3, name: c.name, item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title={`${c.name} Stargazing, Milky Way & Alpenglow Calendar | Stargazing Hub`}
+  description={`Live sunrise/sunset azimuths, 12-month darkness & Galactic Core calendar, and ${dest.elevationM} m elevation telemetry for ${c.name} (${dest.bortle}).`}
+  lang="en"
+  alternateLinks={growthHreflangAlternates(`/destinations/${dest.slug}/`)}
+  structuredData={structuredData}
+>
+  <DestinationDetailPage lang="en" dest={dest} />
+</Layout>

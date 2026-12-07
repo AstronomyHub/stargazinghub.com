@@ -1,0 +1,393 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { getMoonPhaseLabel, growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import { findNextLunarPhases, getLunarDetails } from '../../utils/astronomy-engine';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+
+// Build-time baseline snapshot
+const baseDate = new Date('2026-12-07T14:00:00Z');
+const baseLunar = getLunarDetails(baseDate);
+const baseNext = findNextLunarPhases(baseDate);
+
+const phaseLabels = {
+  new: getMoonPhaseLabel('new', loc),
+  'waxing-crescent': getMoonPhaseLabel('waxing-crescent', loc),
+  'first-quarter': getMoonPhaseLabel('first-quarter', loc),
+  'waxing-gibbous': getMoonPhaseLabel('waxing-gibbous', loc),
+  full: getMoonPhaseLabel('full', loc),
+  'waning-gibbous': getMoonPhaseLabel('waning-gibbous', loc),
+  'last-quarter': getMoonPhaseLabel('last-quarter', loc),
+  'waning-crescent': getMoonPhaseLabel('waning-crescent', loc),
+};
+
+const copy = {
+  en: {
+    eyebrow: 'Lunar & Dark-Sky Planner',
+    title: 'Moon Phase Tonight & 2026–2027 Dark-Sky Calendar',
+    lead: 'Check real-time lunar illumination, moon age, Earth–Moon distance, upcoming New/Full Moon timestamps, and pick any date to inspect dark-sky moonlight interference.',
+    toolsHub: 'Tools',
+    dateLabel: 'Inspect any date',
+    todayBtn: 'Jump to Today',
+    phaseLbl: 'Current Phase',
+    illumLbl: 'Illumination',
+    ageLbl: 'Lunar Age',
+    distLbl: 'Moon Distance',
+    nextPhasesTitle: 'Next Major Lunar Phases (From Selected Date)',
+    newMoonLbl: 'New Moon (Darkest Sky)',
+    firstQuarterLbl: 'First Quarter',
+    fullMoonLbl: 'Full Moon',
+    lastQuarterLbl: 'Last Quarter',
+    windowTitle: '30-Day Dark-Sky Stargazing Window Preview',
+    colDate: 'Date',
+    colPhase: 'Phase',
+    colIllum: 'Illumination',
+    colSuitability: 'Deep-Sky & Milky Way Rating',
+    bestDark: 'Dark-Sky Ideal (≤20%)',
+    moderateDark: 'Partial Moon (21–55%)',
+    brightMoon: 'Bright Moon (>55%)',
+    daysUnit: 'days',
+  },
+  zh: {
+    eyebrow: '月相与暗夜观星工具',
+    title: '今晚月相与 2026–2027 无月观星日历',
+    lead: '查看实时月面照明比例、农历月龄估算、地月实时距离与接下来四次朔/上弦/望/下弦精确时刻，快速筛选深空和银河拍摄窗口。',
+    toolsHub: '在线工具',
+    dateLabel: '选择查询日期',
+    todayBtn: '回到今天',
+    phaseLbl: '当前月相',
+    illumLbl: '月面照度',
+    ageLbl: '月龄',
+    distLbl: '地月距离',
+    nextPhasesTitle: '接下来四大月相节点时刻（本地时间）',
+    newMoonLbl: '新月（最黑观星夜）',
+    firstQuarterLbl: '上弦月',
+    fullMoonLbl: '满月（最亮）',
+    lastQuarterLbl: '下弦月',
+    windowTitle: '未来 30 天暗空月光干扰度一览',
+    colDate: '日期',
+    colPhase: '月相名称',
+    colIllum: '照明比例',
+    colSuitability: '深空 / 银河适合度',
+    bestDark: '极佳暗空 (≤20%)',
+    moderateDark: '半月可拍 (21–55%)',
+    brightMoon: '月光较强 (>55%)',
+    daysUnit: '天',
+  },
+  'zh-tw': {
+    eyebrow: '月相與暗夜觀星工具',
+    title: '今晚月相與 2026–2027 無月觀星日曆',
+    lead: '即時計算月面照明比例、月齡、地月距離與下一個新月/滿月準確時刻，協助安排合歡山、阿里山深空拍攝日期。',
+    toolsHub: '線上工具',
+    dateLabel: '選擇日期',
+    todayBtn: '回到今天',
+    phaseLbl: '目前月相',
+    illumLbl: '月面照明比例',
+    ageLbl: '月齡',
+    distLbl: '地月距離',
+    nextPhasesTitle: '即將到來的重要月相時刻（本地時間）',
+    newMoonLbl: '新月（暗夜首選）',
+    firstQuarterLbl: '上弦月',
+    fullMoonLbl: '滿月',
+    lastQuarterLbl: '下弦月',
+    windowTitle: '未來 30 天觀星月光表',
+    colDate: '日期',
+    colPhase: '月相',
+    colIllum: '照明度',
+    colSuitability: '銀河深空適合度',
+    bestDark: '絕佳無月暗空 (≤20%)',
+    moderateDark: '部分月光 (21–55%)',
+    brightMoon: '月光明亮 (>55%)',
+    daysUnit: '天',
+  },
+  ja: {
+    eyebrow: '月齢・暗夜プランナー',
+    title: '今夜の月齢・2026〜2027年 新月満月カレンダー',
+    lead: '月の輝面比、月齢、月までの距離、次の新月・満月の正確な時刻と30日間の星空適性をブラウザ上でリアルタイム表示します。',
+    toolsHub: '計算ツール',
+    dateLabel: '日付を選択',
+    todayBtn: '今日に戻す',
+    phaseLbl: '現在の月相',
+    illumLbl: '輝面比（明るさ）',
+    ageLbl: '月齢',
+    distLbl: '地球からの距離',
+    nextPhasesTitle: '次の主要な月相時刻（現地時刻）',
+    newMoonLbl: '新月（最良の星空）',
+    firstQuarterLbl: '上弦の月',
+    fullMoonLbl: '満月',
+    lastQuarterLbl: '下弦の月',
+    windowTitle: '今後30日間の星空観察適性',
+    colDate: '日付',
+    colPhase: '月相',
+    colIllum: '輝面比',
+    colSuitability: '天の川・星雲適性',
+    bestDark: '絶好の暗夜 (≤20%)',
+    moderateDark: '薄月・部分影響 (21–55%)',
+    brightMoon: '明るい月夜 (>55%)',
+    daysUnit: '日',
+  },
+}[loc];
+
+const previewRows = Array.from({ length: 14 }, (_, idx) => {
+  const dt = new Date(baseDate.getTime() + idx * 86400000);
+  const info = getLunarDetails(dt);
+  return {
+    dateStr: dt.toISOString().slice(0, 10),
+    phase: phaseLabels[info.phaseKey],
+    illum: Math.round(info.illuminationPercent),
+  };
+});
+
+const clientI18n = {
+  phaseLabels,
+  daysUnit: copy.daysUnit,
+  bestDark: copy.bestDark,
+  moderateDark: copy.moderateDark,
+  brightMoon: copy.brightMoon,
+};
+---
+
+<main class="gh-main" id="moon-tool-root" data-i18n={JSON.stringify(clientI18n)}>
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={growthPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{copy.eyebrow}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1">{copy.title}</h1>
+      <p class="gh-lead">{copy.lead}</p>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-card-elevated">
+        <div class="gh-controls-row" style="max-width:460px;">
+          <label class="gh-field">
+            <span>{copy.dateLabel}</span>
+            <input id="mp-date" type="date" value="2026-12-07" />
+          </label>
+          <div class="gh-field" style="justify-content:flex-end;">
+            <button type="button" id="mp-today" class="gh-btn">{copy.todayBtn}</button>
+          </div>
+        </div>
+
+        <div class="gh-grid-2" style="align-items:center;">
+          <div class="gh-visual-box">
+            <svg viewBox="0 0 180 180" width="160" height="160" role="img" aria-label="Moon Phase Visual">
+              <circle cx="90" cy="90" r="68" fill="#131f2a" stroke="#ffffff33" stroke-width="1.5" />
+              <path id="mp-lit-path" d="M 90 22 A 68 68 0 1 1 90 158 A 34 68 0 1 0 90 22 Z" fill="#f5e9c8" />
+            </svg>
+            <p id="mp-svg-caption" style="margin:0.75rem 0 0;color:var(--night-accent);font-weight:600;font-size:0.94rem;">
+              {phaseLabels[baseLunar.phaseKey]} · {Math.round(baseLunar.illuminationPercent)}%
+            </p>
+          </div>
+
+          <dl class="gh-metrics" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+            <div>
+              <dt>{copy.phaseLbl}</dt>
+              <dd id="mp-phase">{phaseLabels[baseLunar.phaseKey]}</dd>
+            </div>
+            <div>
+              <dt>{copy.illumLbl}</dt>
+              <dd id="mp-illum">{Math.round(baseLunar.illuminationPercent)}%</dd>
+            </div>
+            <div>
+              <dt>{copy.ageLbl}</dt>
+              <dd id="mp-age">{baseLunar.ageDays} {copy.daysUnit}</dd>
+            </div>
+            <div>
+              <dt>{copy.distLbl}</dt>
+              <dd id="mp-dist">{baseLunar.distanceKm.toLocaleString()} km</dd>
+            </div>
+          </dl>
+        </div>
+
+        <h2 class="gh-h2" style="font-size:1.15rem;margin:1.75rem 0 0.9rem;">{copy.nextPhasesTitle}</h2>
+        <dl class="gh-metrics">
+          <div>
+            <dt>{copy.newMoonLbl}</dt>
+            <dd id="mp-next-new">{baseNext.newMoon.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+          </div>
+          <div>
+            <dt>{copy.firstQuarterLbl}</dt>
+            <dd id="mp-next-fq">{baseNext.firstQuarter.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+          </div>
+          <div>
+            <dt>{copy.fullMoonLbl}</dt>
+            <dd id="mp-next-full">{baseNext.fullMoon.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+          </div>
+          <div>
+            <dt>{copy.lastQuarterLbl}</dt>
+            <dd id="mp-next-lq">{baseNext.lastQuarter.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{copy.windowTitle}</h2>
+        <a href={growthPath(loc, '/features/3d-moon/')} class="gh-card-cta" style="margin:0;">Stargazing Hub 3D Moon →</a>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>{copy.colDate}</th>
+              <th>{copy.colPhase}</th>
+              <th>{copy.colIllum}</th>
+              <th>{copy.colSuitability}</th>
+            </tr>
+          </thead>
+          <tbody id="mp-tbody">
+            {previewRows.map((r) => (
+              <tr class={r.illum <= 20 ? 'is-prime' : undefined}>
+                <td>{r.dateStr}</td>
+                <td>{r.phase}</td>
+                <td>{r.illum}%</td>
+                <td>
+                  <span class={`gh-badge ${r.illum <= 20 ? 'gh-badge-prime' : r.illum <= 55 ? 'gh-badge-muted' : 'gh-badge-warn'}`}>
+                    {r.illum <= 20 ? copy.bestDark : r.illum <= 55 ? copy.moderateDark : copy.brightMoon}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement="moon-phase-tool" />
+</main>
+<Footer t={t} lang={lang} />
+
+<script>
+  import { findNextLunarPhases, getLunarDetails } from '../../utils/astronomy-engine';
+
+  const root = document.getElementById('moon-tool-root');
+  const i18n = root?.dataset.i18n ? JSON.parse(root.dataset.i18n) : {};
+
+  const dateEl = document.getElementById('mp-date') as HTMLInputElement | null;
+  const todayBtn = document.getElementById('mp-today');
+  const litPath = document.getElementById('mp-lit-path');
+  const captionEl = document.getElementById('mp-svg-caption');
+  const phaseEl = document.getElementById('mp-phase');
+  const illumEl = document.getElementById('mp-illum');
+  const ageEl = document.getElementById('mp-age');
+  const distEl = document.getElementById('mp-dist');
+  const nextNewEl = document.getElementById('mp-next-new');
+  const nextFqEl = document.getElementById('mp-next-fq');
+  const nextFullEl = document.getElementById('mp-next-full');
+  const nextLqEl = document.getElementById('mp-next-lq');
+  const tbody = document.getElementById('mp-tbody');
+
+  function setToday() {
+    if (!dateEl) return;
+    const now = new Date();
+    const localStr = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    dateEl.value = localStr;
+  }
+
+  function formatLocal(d: Date): string {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  // Build SVG crescent/gibbous path from phaseAngleDeg (0=new, 90=firstQ, 180=full, 270=lastQ)
+  function moonSvgPath(phaseDeg: number): string {
+    const r = 68;
+    const cx = 90;
+    const cy = 90;
+    const rad = (phaseDeg * Math.PI) / 180;
+    const rx = Math.max(0.5, Math.abs(Math.cos(rad) * r));
+    const topY = cy - r;
+    const botY = cy + r;
+
+    if (phaseDeg <= 180) {
+      // Waxing: right limb lit (sweep=1)
+      const innerSweep = phaseDeg < 90 ? 0 : 1;
+      return `M ${cx} ${topY} A ${r} ${r} 0 0 1 ${cx} ${botY} A ${rx.toFixed(1)} ${r} 0 0 ${innerSweep} ${cx} ${topY} Z`;
+    } else {
+      // Waning: left limb lit (sweep=0)
+      const innerSweep = phaseDeg < 270 ? 0 : 1;
+      return `M ${cx} ${topY} A ${r} ${r} 0 0 0 ${cx} ${botY} A ${rx.toFixed(1)} ${r} 0 0 ${innerSweep} ${cx} ${topY} Z`;
+    }
+  }
+
+  function render() {
+    const raw = dateEl?.value;
+    const d = raw ? new Date(`${raw}T21:00:00`) : new Date();
+    const valid = Number.isNaN(d.getTime()) ? new Date() : d;
+    const info = getLunarDetails(valid);
+    const label = i18n.phaseLabels?.[info.phaseKey] || info.phaseKey;
+    const pct = Math.round(info.illuminationPercent);
+
+    if (litPath) litPath.setAttribute('d', moonSvgPath(info.phaseAngleDeg));
+    if (captionEl) captionEl.textContent = `${label} · ${pct}%`;
+    if (phaseEl) phaseEl.textContent = label;
+    if (illumEl) illumEl.textContent = `${pct}%`;
+    if (ageEl) ageEl.textContent = `${info.ageDays} ${i18n.daysUnit || 'days'}`;
+    if (distEl) distEl.textContent = `${info.distanceKm.toLocaleString()} km`;
+
+    const next = findNextLunarPhases(valid);
+    if (nextNewEl) nextNewEl.textContent = formatLocal(next.newMoon);
+    if (nextFqEl) nextFqEl.textContent = formatLocal(next.firstQuarter);
+    if (nextFullEl) nextFullEl.textContent = formatLocal(next.fullMoon);
+    if (nextLqEl) nextLqEl.textContent = formatLocal(next.lastQuarter);
+
+    if (tbody) {
+      tbody.innerHTML = '';
+      for (let i = 0; i < 30; i++) {
+        const dt = new Date(valid.getTime() + i * 86400000);
+        const rowInfo = getLunarDetails(dt);
+        const rPct = Math.round(rowInfo.illuminationPercent);
+        const tr = document.createElement('tr');
+        if (rPct <= 20) tr.className = 'is-prime';
+
+        const dStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        const pName = i18n.phaseLabels?.[rowInfo.phaseKey] || rowInfo.phaseKey;
+        const badgeCls = rPct <= 20 ? 'gh-badge-prime' : rPct <= 55 ? 'gh-badge-muted' : 'gh-badge-warn';
+        const badgeTxt = rPct <= 20 ? i18n.bestDark : rPct <= 55 ? i18n.moderateDark : i18n.brightMoon;
+
+        for (const text of [dStr, pName, `${rPct}%`]) {
+          const td = document.createElement('td');
+          td.textContent = text;
+          tr.appendChild(td);
+        }
+        const td4 = document.createElement('td');
+        const sp = document.createElement('span');
+        sp.className = `gh-badge ${badgeCls}`;
+        sp.textContent = badgeTxt;
+        td4.appendChild(sp);
+        tr.appendChild(td4);
+        tbody.appendChild(tr);
+      }
+    }
+  }
+
+  setToday();
+  render();
+  dateEl?.addEventListener('input', render);
+  todayBtn?.addEventListener('click', () => {
+    setToday();
+    render();
+  });
+</script>

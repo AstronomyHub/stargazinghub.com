@@ -1,0 +1,365 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { destinations, getRegionHeading, type DestinationItem } from '../../data/destinationsData';
+import { compassLinks, compassPath, getCompass } from '../../data/compassContent';
+import { compassToolsPath } from '../../data/compassExtras';
+import { getMonthNames, growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import {
+  computeAnnualLocationProfile,
+  computeDailySolarEvents,
+  computeTargetNightSummary,
+  GALACTIC_CORE_DEC_DEG,
+  GALACTIC_CORE_RA_HOURS,
+  getLunarDetails,
+} from '../../utils/astronomy-engine';
+import { formatCoordinatesDms } from '../../utils/outdoor-astronomy';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+  dest: DestinationItem;
+}
+
+const { lang, dest } = Astro.props;
+const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+const c = dest.locales[loc];
+const compass = getCompass(loc);
+const monthNames = getMonthNames(loc);
+
+// Build-time telemetry & 12-month calendar
+const profile = computeAnnualLocationProfile(2027, dest.lat, dest.lng, dest.utcOffsetHours, dest.elevationM);
+const dmsStr = formatCoordinatesDms(dest.lat, dest.lng);
+const benchSolar = computeDailySolarEvents(2026, 12, 7, dest.lat, dest.lng, dest.utcOffsetHours);
+const benchMw = computeTargetNightSummary(2026, 12, 7, dest.lat, dest.lng, dest.utcOffsetHours, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+const benchMoon = getLunarDetails(new Date('2026-12-07T14:00:00Z'));
+
+const peerDestinations = destinations
+  .filter((d) => d.region === dest.region && d.slug !== dest.slug)
+  .slice(0, 6);
+
+const copy = {
+  en: {
+    destHub: 'Dark-Sky Destinations',
+    elevLbl: 'Elevation',
+    pressureLbl: 'Std Pressure / Boiling',
+    oxygenLbl: 'Relative Oxygen',
+    bortleLbl: 'Sky Darkness',
+    tonightTitle: 'Live Ephemeris Tonight (Local Astronomical Time)',
+    sunriseLbl: 'Sunrise & Azimuth',
+    sunsetLbl: 'Sunset & Azimuth (Glow)',
+    goldenLbl: 'Evening Golden / Blue Hour',
+    mwTonightLbl: 'Galactic Core Tonight',
+    localNotesTitle: 'Observing & Alpenglow Field Guide',
+    stargazingHead: 'Stargazing & Horizon Strategy',
+    alpenglowHead: 'Sunset Glow & Alpenglow Angle Notes',
+    nearbyHead: 'Top Nearby Locations',
+    calTitle: '12-Month Darkness, Sunrise Azimuth & Milky Way Calendar',
+    colMonth: 'Month',
+    colDark: 'Astro Dark',
+    colSunrise: 'Sunrise (Az)',
+    colSunset: 'Sunset (Az)',
+    colMwAlt: 'Core Max Alt',
+    colMwWin: 'Core Dark Window',
+    compassCardTitle: 'Offline Altitude, Barometer & Sunrise Compass',
+    compassCardDesc: 'Need exact sunrise azimuth & altitude tracking on the ridge with zero signal? Pair your trip with Compass Altimeter: Sun & Moon.',
+    compassToolsBtn: 'Open Compass Calculators',
+    compassAppBtn: 'Get Compass Altimeter',
+    moreRegion: `More in ${getRegionHeading(dest.region, 'en')}`,
+  },
+  zh: {
+    destHub: '全球观星与摄影地',
+    elevLbl: '参考海拔',
+    pressureLbl: '标准气压 / 水沸点',
+    oxygenLbl: '相对海平面含氧',
+    bortleLbl: '光污染等级',
+    tonightTitle: '今日实时天文与日照时刻表（浏览器即时计算）',
+    sunriseLbl: '今日日出与方位角',
+    sunsetLbl: '今日日落与晚霞方位',
+    goldenLbl: '傍晚黄金 / 蓝调时刻',
+    mwTonightLbl: '今晚银河核心窗口',
+    localNotesTitle: '本地实拍攻略：观星条件 × 火烧云/日照金山视角',
+    stargazingHead: '观星与暗空选址要点',
+    alpenglowHead: '火烧云 / 日照金山与黄金时刻光线方向',
+    nearbyHead: '周边推荐机位',
+    calTitle: '全年 12 个月黑夜时长、日出日落方位与银心变化表',
+    colMonth: '月份',
+    colDark: '全黑夜时长',
+    colSunrise: '日出 (方位角)',
+    colSunset: '日落 (方位角)',
+    colMwAlt: '银心最高仰角',
+    colMwWin: '银心有效暗夜',
+    compassCardTitle: '进山无网？用「海拔指南针」锁定精确海拔与日出方位',
+    compassCardDesc: '山区拍摄日照金山与高原徒步常遇无信号环境。海拔指南针提供离线 GPS+气压计海拔、高反含氧参考及黄金时刻太阳罗盘指引。',
+    compassToolsBtn: '在线试用气压/方位计算器',
+    compassAppBtn: '了解海拔指南针 App',
+    moreRegion: `同区域其他观星地`,
+  },
+  'zh-tw': {
+    destHub: '全球暗空與名峰',
+    elevLbl: '海拔高度',
+    pressureLbl: '標準氣壓 / 沸點',
+    oxygenLbl: '相對含氧量',
+    bortleLbl: '光害等級',
+    tonightTitle: '今日即時日照與星空時刻（瀏覽器計算）',
+    sunriseLbl: '今日日出 (方位角)',
+    sunsetLbl: '今日日落 (方位角)',
+    goldenLbl: '傍晚黃金 / 藍調時刻',
+    mwTonightLbl: '今晚銀河銀心窗口',
+    localNotesTitle: '當地實戰指南：星空視野 × 晨昏彩霞方向',
+    stargazingHead: '觀星環境重點',
+    alpenglowHead: '日照金山與火燒雲光影筆記',
+    nearbyHead: '推薦周邊機位',
+    calTitle: '全年 12 個月黑夜時數、太陽方位角與銀河中心高度表',
+    colMonth: '月份',
+    colDark: '天文黑夜',
+    colSunrise: '日出 (方位)',
+    colSunset: '日落 (方位)',
+    colMwAlt: '銀心最大仰角',
+    colMwWin: '銀心有效時數',
+    compassCardTitle: '高山無訊號必備：「海拔指南針」離線氣壓海拔與太陽方位盤',
+    compassCardDesc: '支援無網路 GPS+氣壓計融合測高、高山含氧估算與黃金時刻太陽/月亮方位盤。',
+    compassToolsBtn: '開啟線上戶外計算器',
+    compassAppBtn: '查看海拔指南針介紹',
+    moreRegion: '探索同區域其他觀星地',
+  },
+  ja: {
+    destHub: '観望スポット一覧',
+    elevLbl: '標高',
+    pressureLbl: '標準気圧 / 沸点',
+    oxygenLbl: '海面比酸素割合',
+    bortleLbl: '暗さ (Bortle)',
+    tonightTitle: '本日の太陽・薄明・天の川リアルタイム時刻',
+    sunriseLbl: '日の出（方位角）',
+    sunsetLbl: '日の入り（方位角）',
+    goldenLbl: '夕方のゴールデン / ブルーアワー',
+    mwTonightLbl: '今夜の銀河中心',
+    localNotesTitle: '現地ガイド：星空観測＆朝焼け・モルゲンロート視点',
+    stargazingHead: '星空観測のコツ',
+    alpenglowHead: '朝夕焼け・モルゲンロートの光線方向',
+    nearbyHead: '近隣の定番スポット',
+    calTitle: '年間12ヶ月 暗夜時間・日の出方位・天の川高度一覧',
+    colMonth: '月',
+    colDark: '天文暗夜',
+    colSunrise: '日の出 (方位)',
+    colSunset: '日の入 (方位)',
+    colMwAlt: '銀河中心最大高度',
+    colMwWin: '暗い観察時間',
+    compassCardTitle: '山岳オフライン対応：高度計コンパスで正確な標高と太陽方位を確認',
+    compassCardDesc: '電波の届かない山でもGPS＋気圧融合高度と太陽・月の方位コンパスがオフラインで動作します。',
+    compassToolsBtn: 'Web 高度・方位ツールを使う',
+    compassAppBtn: '高度計コンパスを見る',
+    moreRegion: '同じエリアの観望地',
+  },
+}[loc];
+
+const clientData = {
+  lat: dest.lat,
+  lng: dest.lng,
+  offset: dest.utcOffsetHours,
+  polarDay: loc === 'en' ? 'No astronomical dark / Polar twilight' : loc === 'ja' ? '白夜（薄明あり）' : '极昼/无全黑天文夜',
+  hrsSuffix: loc === 'en' ? 'h' : loc === 'ja' ? '時間' : loc === 'zh-tw' ? ' 小時' : ' 小时',
+};
+---
+
+<main class="gh-main" id="dest-detail-root" data-cfg={JSON.stringify(clientData)}>
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={growthPath(loc, '/destinations/')}>{copy.destHub}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{c.name}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{c.regionLabel} · {dmsStr}</p>
+      <h1 class="gh-h1">{c.name}</h1>
+      <p class="gh-lead">{c.highlight}</p>
+      <div class="gh-pill-row">
+        <span class="gh-pill gh-pill-accent">{dest.bortle}</span>
+        <span class="gh-pill">{profile.elevationM} m ({profile.elevationFt.toLocaleString()} ft)</span>
+        <span class="gh-pill">UTC{dest.utcOffsetHours >= 0 ? `+${dest.utcOffsetHours}` : dest.utcOffsetHours}</span>
+        <span class="gh-pill">{c.bestSeason}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <dl class="gh-metrics" style="margin-bottom:1.5rem;">
+        <div>
+          <dt>{copy.elevLbl}</dt>
+          <dd>{profile.elevationM} m / {profile.elevationFt.toLocaleString()} ft</dd>
+        </div>
+        <div>
+          <dt>{copy.pressureLbl}</dt>
+          <dd>{profile.pressureHpa} hPa · {profile.boilingPointC} °C</dd>
+        </div>
+        <div>
+          <dt>{copy.oxygenLbl}</dt>
+          <dd>{profile.oxygenPercent}%</dd>
+        </div>
+        <div>
+          <dt>{copy.bortleLbl}</dt>
+          <dd>{dest.bortle}</dd>
+        </div>
+      </dl>
+
+      <div class="gh-card-elevated">
+        <h2 class="gh-h2" style="font-size:1.22rem;margin-bottom:1rem;">{copy.tonightTitle}</h2>
+        <dl class="gh-metrics">
+          <div>
+            <dt>{copy.sunriseLbl}</dt>
+            <dd id="dest-sunrise">{benchSolar.sunrise ? `${benchSolar.sunrise} (${benchSolar.sunriseAzimuthDeg}°)` : '--'}</dd>
+          </div>
+          <div>
+            <dt>{copy.sunsetLbl}</dt>
+            <dd id="dest-sunset">{benchSolar.sunset ? `${benchSolar.sunset} (${benchSolar.sunsetAzimuthDeg}°)` : '--'}</dd>
+          </div>
+          <div>
+            <dt>{copy.goldenLbl}</dt>
+            <dd id="dest-golden">{benchSolar.eveningGoldenStart ?? '--'} – {benchSolar.eveningBlueEnd ?? '--'}</dd>
+          </div>
+          <div>
+            <dt>{copy.mwTonightLbl}</dt>
+            <dd id="dest-mw">{benchMw.maxAltitudeDeg}° · {benchMw.darkVisibleHours}{clientData.hrsSuffix} ({Math.round(benchMoon.illuminationPercent)}% Moon)</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{copy.localNotesTitle}</h2>
+      </div>
+      <div class="gh-grid-3">
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.1rem;">{copy.stargazingHead}</h3>
+          <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.65;">{c.stargazingNotes}</p>
+        </article>
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.1rem;">{copy.alpenglowHead}</h3>
+          <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.65;">{c.alpenglowNotes}</p>
+        </article>
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.1rem;">{copy.nearbyHead}</h3>
+          <ul class="gh-list">
+            {c.nearbySpots.map((spot) => (
+              <li>{spot}</li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{copy.calTitle}</h2>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>{copy.colMonth}</th>
+              <th>{copy.colDark}</th>
+              <th>{copy.colSunrise}</th>
+              <th>{copy.colSunset}</th>
+              <th>{copy.colMwAlt}</th>
+              <th>{copy.colMwWin}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {profile.months.map((m) => (
+              <tr class={m.milkyWayRating === 'prime' ? 'is-prime' : undefined}>
+                <td>{monthNames[m.month - 1]}</td>
+                <td>{m.darkHours}{clientData.hrsSuffix}</td>
+                <td>{m.sunrise ? `${m.sunrise} (${m.sunriseAzimuthDeg}°)` : '--'}</td>
+                <td>{m.sunset ? `${m.sunset} (${m.sunsetAzimuthDeg}°)` : '--'}</td>
+                <td>{m.milkyWayMaxAltDeg}°</td>
+                <td>
+                  <span class={`gh-badge ${m.milkyWayRating === 'prime' ? 'gh-badge-prime' : m.milkyWayRating === 'below' ? 'gh-badge-warn' : 'gh-badge-muted'}`}>
+                    {m.milkyWayDarkHours}{clientData.hrsSuffix}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-card-elevated" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;">
+        <div style="max-width:620px;">
+          <p class="gh-eyebrow">{compass.title}</p>
+          <h2 class="gh-h2" style="font-size:1.45rem;">{copy.compassCardTitle}</h2>
+          <p style="margin:0.6rem 0 0;color:var(--night-muted);line-height:1.6;">{copy.compassCardDesc}</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+          <a href={compassToolsPath(loc)} class="gh-btn">{copy.compassToolsBtn}</a>
+          <a href={compassPath(loc)} class="gh-btn gh-btn-secondary">{copy.compassAppBtn}</a>
+          <a href={compassLinks.appStore} target="_blank" rel="noopener noreferrer" class="gh-btn gh-btn-secondary" data-store="app-store" data-placement={`dest-compass-${dest.slug}`}>App Store ↗</a>
+        </div>
+      </div>
+
+      {peerDestinations.length > 0 && (
+        <div style="margin-top:2rem;">
+          <h3 style="margin:0 0 0.9rem;font-size:1.15rem;">{copy.moreRegion}</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            {peerDestinations.map((peer) => (
+              <a class="gh-pill" href={growthPath(loc, `/destinations/${peer.slug}/`)}>
+                {peer.locales[loc].name} ({peer.bortle}) →
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement={`dest-${dest.slug}`} />
+</main>
+<Footer t={t} lang={lang} />
+
+<script>
+  import {
+    computeDailySolarEvents,
+    computeTargetNightSummary,
+    GALACTIC_CORE_DEC_DEG,
+    GALACTIC_CORE_RA_HOURS,
+    getLunarDetails,
+  } from '../../utils/astronomy-engine';
+
+  const root = document.getElementById('dest-detail-root');
+  const cfg = root?.dataset.cfg ? JSON.parse(root.dataset.cfg) : null;
+  if (cfg) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+
+    const solar = computeDailySolarEvents(y, m, d, cfg.lat, cfg.lng, cfg.offset);
+    const mw = computeTargetNightSummary(y, m, d, cfg.lat, cfg.lng, cfg.offset, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+    const moon = getLunarDetails(now);
+
+    const sr = document.getElementById('dest-sunrise');
+    const ss = document.getElementById('dest-sunset');
+    const gh = document.getElementById('dest-golden');
+    const mwe = document.getElementById('dest-mw');
+
+    if (sr) sr.textContent = solar.sunrise ? `${solar.sunrise} (${solar.sunriseAzimuthDeg}°)` : cfg.polarDay;
+    if (ss) ss.textContent = solar.sunset ? `${solar.sunset} (${solar.sunsetAzimuthDeg}°)` : cfg.polarDay;
+    if (gh) gh.textContent = solar.eveningGoldenStart ? `${solar.eveningGoldenStart} – ${solar.eveningBlueEnd || '--'}` : '--';
+    if (mwe) mwe.textContent = `${mw.maxAltitudeDeg}° · ${mw.darkVisibleHours}${cfg.hrsSuffix} (${Math.round(moon.illuminationPercent)}% Moon)`;
+  }
+</script>

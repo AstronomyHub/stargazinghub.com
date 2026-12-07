@@ -651,10 +651,24 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 ## Comparison & Decision Guides
 
 - Comparison & decision hub: ${absoluteUrl('/compare/')}
+- Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
+- 2026–2027 Celestial Events: ${absoluteUrl('/events/')}
+- 40 Dark-Sky Destinations: ${absoluteUrl('/destinations/')}
+- 16 Night-Sky Targets: ${absoluteUrl('/sky/')}
 - Stargazing Hub vs. Stellarium: ${absoluteUrl('/compare/stargazing-hub-vs-stellarium/')} (${absoluteUrl('/compare/stargazing-hub-vs-stellarium.md')})
 - Astronomy weather apps compared: ${absoluteUrl('/compare/astronomy-weather-apps/')} (${absoluteUrl('/compare/astronomy-weather-apps.md')})
 - How to identify stars from a photo: ${absoluteUrl('/compare/identify-stars-from-photo/')} (${absoluteUrl('/compare/identify-stars-from-photo.md')})
 - Best free stargazing app guide: ${absoluteUrl('/compare/best-free-stargazing-app/')} (${absoluteUrl('/compare/best-free-stargazing-app.md')})
+
+## Interactive Calculators & Planning Hubs
+
+- Calculators hub: ${absoluteUrl('/tools/')}
+- Milky Way Core visibility calendar (2026–2027): ${absoluteUrl('/tools/milky-way-calendar/')}
+- Moon phase & dark-sky calendar: ${absoluteUrl('/tools/moon-phase/')}
+- Astrophotography FOV & NPF shutter calculator: ${absoluteUrl('/tools/fov-calculator/')}
+- 2026–2027 meteor showers & eclipses calendar: ${absoluteUrl('/events/')}
+- 40 global dark-sky & alpenglow destinations: ${absoluteUrl('/destinations/')}
+- 16 iconic deep-sky objects & constellations tonight guide: ${absoluteUrl('/sky/')}
 
 ## Companion Product: ${compassAltimeterProfile.name} (${compassAltimeterProfile.chineseName})
 
@@ -864,6 +878,10 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 - Homepage: ${siteUrl}
 - Light Pollution Map web companion: https://lightpollutionmap.app/
 - Comparison & decision hub: ${absoluteUrl('/compare/')}
+- Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
+- 2026–2027 Celestial Events: ${absoluteUrl('/events/')}
+- 40 Dark-Sky Destinations: ${absoluteUrl('/destinations/')}
+- 16 Night-Sky Targets: ${absoluteUrl('/sky/')}
 - Compass Altimeter landing page: ${compassAltimeterProfile.url}
 - Compass Altimeter Markdown: ${compassAltimeterProfile.markdownUrl}
 - Compass Altimeter interactive tools: ${compassAltimeterProfile.toolsUrl}

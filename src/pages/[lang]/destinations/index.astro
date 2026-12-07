@@ -1,0 +1,34 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import DestinationsHubPage from '../../../components/growth/DestinationsHubPage.astro';
+import { siteUrl } from '../../../data/appKnowledge';
+import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../data/growthHub';
+
+export function getStaticPaths() {
+  return (['zh', 'zh-tw', 'ja'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props as { lang: GrowthLocale };
+const titles: Record<GrowthLocale, string> = {
+  en: '40 Best Dark-Sky & Alpenglow Destinations | Stargazing Hub',
+  zh: '全球 40 大观星暗空与日照金山/火烧云目的地指南 | 天文通',
+  'zh-tw': '全球 40 大觀星暗空與高山朝夕攝影名所 | 天文通',
+  ja: '世界・日本の星空＆モルゲンロート名所40選 | Stargazing Hub',
+};
+const descs: Record<GrowthLocale, string> = {
+  en: '',
+  zh: '收录川西、云南、青海、合欢山、富士山、约书亚树、马特洪峰与特卡波湖等 40 处观星地，提供全年 12 个月黑夜时长、日出日落方位与高海拔含氧量数据。',
+  'zh-tw': '精選合歡山、阿里山、富士山、瑞士策馬特等 40 個地標：查看全年暗夜時數、太陽方位角與高山海拔氣壓。',
+  ja: '富士山・美瑛・合歓山・ツェルマット・テカポ湖など40スポットの12ヶ月暗夜時間と日の出方位角データ一覧。',
+};
+const pageUrl = new URL(growthPath(lang, '/destinations/'), siteUrl).toString();
+---
+<Layout
+  title={titles[lang]}
+  description={descs[lang]}
+  lang={lang}
+  alternateLinks={growthHreflangAlternates('/destinations/')}
+  structuredData={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: titles[lang], url: pageUrl, inLanguage: GROWTH_HREFLANG[lang] }]}
+>
+  <DestinationsHubPage lang={lang} />
+</Layout>

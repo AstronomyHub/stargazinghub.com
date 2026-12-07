@@ -1,6 +1,9 @@
 import { absoluteUrl, featurePages } from '../data/appKnowledge';
 import { stargazingWeatherAppAndroid } from '../data/stargazingWeatherAppAndroid';
 import { compareGuides } from '../data/compareGuides';
+import { astroEvents } from '../data/eventsData';
+import { destinations } from '../data/destinationsData';
+import { skyTargets } from '../data/skyTargetsData';
 
 export function GET() {
   const urls = [
@@ -17,6 +20,18 @@ export function GET() {
     '/compass-altimeter/',
     '/compass-altimeter.md',
     '/compass-altimeter/tools/',
+    '/ja/compass-altimeter/tools/',
+    '/de/compass-altimeter/tools/',
+    '/tools/',
+    '/tools/milky-way-calendar/',
+    '/tools/moon-phase/',
+    '/tools/fov-calculator/',
+    '/events/',
+    '/destinations/',
+    '/sky/',
+    ...astroEvents.map((ev) => `/events/${ev.slug}/`),
+    ...destinations.map((dest) => `/destinations/${dest.slug}/`),
+    ...skyTargets.map((target) => `/sky/${target.slug}/`),
     '/compare/',
     ...compareGuides.flatMap((guide) => [
       `/compare/${guide.slug}/`,

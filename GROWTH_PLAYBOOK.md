@@ -107,3 +107,31 @@ Search engines and AI assistants (ChatGPT, Perplexity, Google AI Overviews) weig
      /:lang/compass-altimeter/ https://YOUR_NEW_DOMAIN/:lang/ 301
      ```
    - Update `GoldenHourCta.astro`, `EcosystemAppCta.astro`, and `knowledge/site.json` in `lpm.io` to point directly to the new domain.
+
+---
+
+## 4. Dec 2026 Retrospective Action Items (For Release Agents)
+
+Live App Store Connect audit (`2026-12-07`) showed:
+- `Stargazing Hub` (`1478601599`) already shipped the updated ASO copy across `en-US`, `es-MX`, `zh-Hans`, `zh-Hant`, `ja`, `de-DE`, `fr-FR`, `es-ES`, and `ko`—driving **+33.0% overseas downloads** and **+47.5% overseas search impressions** (9d post-launch vs 9d pre-launch). However, `en-GB`, `en-AU`, `en-CA`, and `it` remained on legacy copy even as GB (+29%), AU (+83%), and CA (+77%) grew rapidly.
+- `Compass Altimeter` (`6752685064`, v`1.5.5`) has **not** shipped Section 1.B yet, and suffers from a **5.1% Web-Referrer conversion rate** (`156 PV → 8 downloads`) and only 15 total reviews (latest `2026-10-17`).
+
+### Missing `Stargazing Hub` (`1478601599`) App Store Localizations
+
+| Locale | Title (`≤30`) | Subtitle (`≤30`) | Keywords (`≤100`, comma-separated) |
+| :--- | :--- | :--- | :--- |
+| **`en-GB`** | `Stargazing Hub: Star Map` *(24)* | `Light Pollution, Weather, Sky` *(29)* | `aurora,northern,lights,bortle,dark,astronomy,forecast,seeing,sunset,sunrise,moon,iss,starlink,comet` *(99)* |
+| **`en-AU`** | `Stargazing Hub: Star Map` *(24)* | `Milky Way, Weather, Dark Sky` *(28)* | `aurora,southern,lights,bortle,astronomy,forecast,seeing,sunset,sunrise,moon,iss,starlink,comet` *(95)* |
+| **`en-CA`** | `Stargazing Hub: Star Map` *(24)* | `Aurora, Light Pollution, Sky` *(28)* | `northern,lights,bortle,dark,astronomy,forecast,seeing,sunset,sunrise,moon,iss,starlink,comet` *(93)* |
+| **`it`** | `Stargazing Hub: Mappa Stelle` *(28)* | `Meteo Astronomica e Aurore` *(26)* | `inquinamento,luminoso,bortle,stelle,tramonto,alba,via,lattea,luna,cometa,iss,starlink,meteore` *(94)* |
+
+### Immediate In-App Event (`1478601599`) — Geminids 2026 (Dec 13–14)
+- **Event Name (`≤30`)**: `Geminids Meteor Peak 2026` *(25)*
+- **Short Description (`≤50`)**: `120+ meteors/hr under dark moonless skies Dec 13–14` *(50)*
+- **zh-Hans Event Name**: `2026 双子座流星雨极大期`
+- **zh-Hans Short Desc**: `ZHR达120–150颗，蛾眉月早落全夜无月害，查本地辐射点与云量`
+
+### Compass Altimeter (`6752685064`) Immediate Release Checklist
+1. Ship **all 7 localized App Store updates from Section 1.B** (`en-US`, `es-MX`, `zh-Hans` keeping `天文通`, `zh-Hant`, `ja`, `de-DE`, `fr-FR`).
+2. Add **2 localized tools pages** (`/ja/compass-altimeter/tools/` and `/de/compass-altimeter/tools/`) — **DONE in repo**.
+3. Fix the **5.1% storefront conversion bottleneck**: make Screenshot 1–3 show live elevation + sunrise/alpenglow azimuth + free widget clearly, ensure pricing expectations match web CTAs, and add a non-intrusive `SKStoreReviewController` prompt when users set a base elevation point or add a widget.
