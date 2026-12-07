@@ -25,13 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
+
+      - uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Test, build, and verify site
-        run: npm test && npm run build && npm run check:site
+        run: npm run verify
 
       - name: Trigger Cloudflare Pages production rebuild
         env:
