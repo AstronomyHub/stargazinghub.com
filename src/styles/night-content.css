@@ -53,6 +53,9 @@ html.content-document {
 .content-header .night-brand { font-size: 18px; }
 .content-nav-link { color: var(--night-muted); }
 .content-nav-link[aria-current], .content-nav-link:hover { color: var(--night-ink); }
+.content-mobile-strip { display: none; }
+.content-mobile-strip a { color: var(--night-muted); }
+.content-mobile-strip a[aria-current], .content-mobile-strip a:hover { color: var(--night-accent); }
 .content-page .sg-subpage-hero { padding: 38px 0 52px; border-bottom: 0; background: linear-gradient(90deg, #08131cf2, #08131cb8), url('/images/home/hero-night.webp') center 32% / cover; }
 .content-page .sg-breadcrumb { margin-bottom: 36px; }
 .content-page .sg-breadcrumb ol { flex-wrap: wrap; font-size: 13px; }
@@ -146,6 +149,8 @@ body.content-page .press-page .press-secondary, body.content-page .press-page .p
   .content-header .night-nav { gap: 14px; }
   .content-header .night-nav nav { gap: 14px; }
   .content-nav-link { display: none; }
+  .content-mobile-strip { display: flex; align-items: center; gap: 16px; overflow-x: auto; padding: 9px 20px; border-top: 1px solid var(--night-line); white-space: nowrap; font-size: 13px; scrollbar-width: none; }
+  .content-mobile-strip::-webkit-scrollbar { display: none; }
   .content-page .sg-detail-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 38px; }
   .content-page .sg-detail-figure { max-width: 255px; }
   .feature-index .feature-catalog { grid-template-columns: minmax(0, 1fr); }

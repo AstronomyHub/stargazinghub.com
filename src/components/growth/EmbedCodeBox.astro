@@ -1,0 +1,107 @@
+---
+import { siteUrl } from '../../data/appKnowledge';
+import { toolPath } from '../../data/growthHub';
+
+interface Props {
+  lang: string;
+  embedPath: string;
+  targetToolSubpath: string;
+  widgetName: string;
+  height?: number;
+}
+
+const { lang, embedPath, targetToolSubpath, widgetName, height = 360 } = Astro.props;
+const embedUrl = new URL(embedPath, siteUrl).toString();
+const fullToolUrl = new URL(toolPath(lang, targetToolSubpath), siteUrl).toString();
+
+const copyByLang: Record<string, { title: string; subtitle: string; copyBtn: string; copiedBtn: string }> = {
+  en: {
+    title: 'Free Widget: Embed This Calculator on Your Blog or Club Site',
+    subtitle: 'Copy and paste this lightweight iframe anywhere—includes real-time calculation and attribution link back to Stargazing Hub.',
+    copyBtn: 'Copy Embed HTML',
+    copiedBtn: 'Copied!',
+  },
+  zh: {
+    title: '免费引用：把本计算器小组件嵌入你的博客 / 天文社团网站',
+    subtitle: '复制下方轻量代码粘贴到任意网页即可实时使用，无广告、秒加载。',
+    copyBtn: '复制嵌入代码',
+    copiedBtn: '已复制',
+  },
+  'zh-tw': {
+    title: '免費嵌入：將此天文計算器小工具放進你的網站或社團頁面',
+    subtitle: '複製下方輕量 HTML 程式碼貼入部落格即可即時運算，無需 API Key。',
+    copyBtn: '複製嵌入碼',
+    copiedBtn: '已複製',
+  },
+  ja: {
+    title: 'ブログ・天文サークルサイト向け無料埋め込みウィジェット',
+    subtitle: '以下の軽量HTMLコードを貼り付けるだけで、読者がそのまま計算できるツールを設置できます。',
+    copyBtn: '埋め込みコードをコピー',
+    copiedBtn: 'コピーしました',
+  },
+  de: {
+    title: 'Kostenloses Widget für deinen Blog oder Astro-Verein',
+    subtitle: 'Einfach den leichten iframe-Code unten kopieren und einfügen – läuft komplett eigenständig.',
+    copyBtn: 'Embed-Code kopieren',
+    copiedBtn: 'Kopiert!',
+  },
+  fr: {
+    title: 'Widget Gratuit : Intégrez cet outil sur votre blog ou site de club',
+    subtitle: 'Copiez-collez ce code iframe léger pour offrir le calculateur en direct à vos visiteurs.',
+    copyBtn: 'Copier le code HTML',
+    copiedBtn: 'Copié !',
+  },
+  es: {
+    title: 'Widget Gratis: Inserta esta calculadora en tu blog o club astronómico',
+    subtitle: 'Copia y pega este iframe ligero en cualquier web sin claves API ni mantenimiento.',
+    copyBtn: 'Copiar código HTML',
+    copiedBtn: '¡Copiado!',
+  },
+  ko: {
+    title: '블로그·동호회 사이트용 무료 임베드 위젯',
+    subtitle: '아래 가벼운 iframe 코드를 복사해 붙여넣으면 방문자가 바로 계산기를 사용할 수 있습니다.',
+    copyBtn: '임베드 코드 복사',
+    copiedBtn: '복사됨!',
+  },
+};
+
+const ui = copyByLang[lang] ?? copyByLang.en!;
+const snippet = `<iframe src="${embedUrl}" title="${widgetName} — Stargazing Hub" width="100%" height="${height}" style="border:1px solid #1e2d3a;border-radius:12px;max-width:680px;" loading="lazy"></iframe>\n<p style="font-size:12px;margin:6px 0 0;"><a href="${fullToolUrl}" target="_blank" rel="noopener">Open full ${widgetName} on Stargazing Hub ↗</a></p>`;
+---
+
+<aside class="gh-card" style="margin-top:1.75rem;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1rem;">
+    <div style="max-width:62ch;">
+      <h3 style="margin:0 0 0.35rem;font-size:1.12rem;">{ui.title}</h3>
+      <p style="margin:0;color:var(--night-muted);font-size:0.9rem;line-height:1.55;">{ui.subtitle}</p>
+    </div>
+    <button
+      type="button"
+      class="gh-btn gh-btn-secondary"
+      data-copy-embed
+      data-copy-label={ui.copyBtn}
+      data-copied-label={ui.copiedBtn}
+    >
+      {ui.copyBtn}
+    </button>
+  </div>
+  <pre style="margin:0.95rem 0 0;padding:0.85rem;border:1px solid #ffffff1a;border-radius:8px;background:#071017;color:#c9dfc8;font-size:0.78rem;overflow-x:auto;white-space:pre-wrap;word-break:break-all;"><code data-embed-snippet>{snippet}</code></pre>
+</aside>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-embed]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const box = btn.closest('aside');
+      const code = box?.querySelector('[data-embed-snippet]')?.textContent;
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.dataset.copyLabel || 'Copy';
+        btn.textContent = btn.dataset.copiedLabel || 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      } catch {
+        // Clipboard unavailable
+      }
+    });
+  });
+</script>

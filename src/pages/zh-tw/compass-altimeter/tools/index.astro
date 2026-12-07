@@ -4,19 +4,11 @@ import Footer from '../../../../components/Footer.astro';
 import CompassFieldTools from '../../../../components/CompassFieldTools.astro';
 import { translations } from '../../../../i18n/ui';
 import { siteUrl } from '../../../../data/appKnowledge';
+import { compassToolsAlternateLinks } from '../../../../data/compassExtras';
 
 const lang = 'zh-tw';
 const t = translations[lang];
 const pageUrl = `${siteUrl}/zh-tw/compass-altimeter/tools/`;
-
-const alternateLinks = [
-  { hreflang: 'x-default', path: '/compass-altimeter/tools/' },
-  { hreflang: 'en', path: '/compass-altimeter/tools/' },
-  { hreflang: 'zh-Hans', path: '/zh/compass-altimeter/tools/' },
-  { hreflang: 'zh-Hant', path: '/zh-tw/compass-altimeter/tools/' },
-  { hreflang: 'ja', path: '/ja/compass-altimeter/tools/' },
-  { hreflang: 'de', path: '/de/compass-altimeter/tools/' },
-];
 
 const structuredData = [
   {
@@ -49,7 +41,7 @@ const structuredData = [
   image="/compass/og-compass.jpg"
   lang={lang}
   appEntity="compass"
-  alternateLinks={alternateLinks}
+  alternateLinks={compassToolsAlternateLinks}
   structuredData={structuredData}
 >
   <CompassFieldTools lang={lang} />

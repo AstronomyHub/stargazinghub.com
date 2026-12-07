@@ -1,0 +1,69 @@
+---
+import { computeFovAndExposure } from '../../../utils/astronomy-engine';
+const init = computeFovAndExposure(36, 24, 50, 1.8, 5.9, 0);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <title>FOV &amp; NPF Shutter Widget | Stargazing Hub</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #08131c; color: #f5f6f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .card { border: 1px solid #ffffff24; border-radius: 12px; background: #0d1c26; padding: 18px; max-width: 640px; margin: 0 auto; }
+      .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+      label span { display: block; font-size: 11px; color: #9eafb9; margin-bottom: 4px; }
+      select, input { width: 100%; box-sizing: border-box; min-height: 36px; border-radius: 6px; border: 1px solid #ffffff26; background: #08131c; color: #f5f6f4; padding: 5px 8px; font-size: 13px; }
+      .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+      .stat { background: #08131c; border: 1px solid #ffffff1a; border-radius: 8px; padding: 10px 12px; }
+      .stat small { display: block; color: #9eafb9; font-size: 11px; }
+      .stat strong { display: block; margin-top: 3px; font-size: 15px; }
+      .foot { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9eafb9; }
+      a { color: #c9dfc8; text-decoration: none; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#c9dfc8;font-weight:700;">FOV &amp; NPF Shutter Quick Calc</div>
+      <div class="row">
+        <label><span>Sensor</span>
+          <select id="ef-s">
+            <option value="36,24,5.9" selected>Full Frame</option>
+            <option value="23.5,15.6,3.9">APS-C</option>
+            <option value="17.3,13,3.3">Micro 4/3</option>
+            <option value="23.5,15.7,3.76">ASI2600MC</option>
+          </select>
+        </label>
+        <label><span>Focal (mm)</span><input id="ef-f" type="number" value="50" min="8" max="3000" /></label>
+        <label><span>Aperture (f/)</span><input id="ef-a" type="number" value="1.8" min="1" max="16" step="0.1" /></label>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Field of View</small><strong id="ef-fov">{init.fovWidthDeg}° × {init.fovHeightDeg}°</strong></div>
+        <div class="stat"><small>NPF Pinpoint / 500-Rule</small><strong id="ef-shutter" style="color:#c9dfc8;">{init.npfSec}s / {init.rule500Sec}s</strong></div>
+      </div>
+      <div class="foot">
+        <span id="ef-scale">{init.arcsecPerPixel}″/px</span>
+        <a href="https://stargazinghub.com/tools/fov-calculator/" target="_blank" rel="noopener">Open Full FOV &amp; Target Framing ↗</a>
+      </div>
+    </main>
+    <script>
+      import { computeFovAndExposure } from '../../../utils/astronomy-engine';
+      const s = document.getElementById('ef-s') as HTMLSelectElement | null;
+      const f = document.getElementById('ef-f') as HTMLInputElement | null;
+      const a = document.getElementById('ef-a') as HTMLInputElement | null;
+      const fovOut = document.getElementById('ef-fov');
+      const shOut = document.getElementById('ef-shutter');
+      const scOut = document.getElementById('ef-scale');
+      function update() {
+        const [w, h, px] = (s?.value || '36,24,5.9').split(',').map(Number);
+        const res = computeFovAndExposure(w, h, Number(f?.value || 50), Number(a?.value || 1.8), px, 0);
+        if (fovOut) fovOut.textContent = `${res.fovWidthDeg}° × ${res.fovHeightDeg}°`;
+        if (shOut) shOut.textContent = `${res.npfSec}s / ${res.rule500Sec}s`;
+        if (scOut) scOut.textContent = `${res.arcsecPerPixel}″/px`;
+      }
+      [s, f, a].forEach((el) => el?.addEventListener('input', update));
+      update();
+    </script>
+  </body>
+</html>

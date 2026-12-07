@@ -10,6 +10,7 @@ import {
   getLocalizedFeatureBundle,
   localizedFeatureLocales,
 } from '../../../data/localizedFeatures';
+import { getFeatureContextualHeading, getFeatureContextualLinks } from '../../../data/featureToolLinks';
 import { translations } from '../../../i18n/ui';
 
 export function getStaticPaths() {
@@ -25,6 +26,8 @@ const { lang, feature } = Astro.props;
 const t = translations[lang as keyof typeof translations] || translations.en;
 const bundle = getLocalizedFeatureBundle(lang);
 const copy = bundle.features[feature.slug];
+const contextualHeading = getFeatureContextualHeading(lang);
+const contextualLinks = getFeatureContextualLinks(feature.slug, lang);
 const localeInfo = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
 const contentReviewedAt = '2026-11-27';
 const pageUrl = new URL(featurePath(lang, feature.slug), siteUrl).toString();
@@ -197,6 +200,23 @@ const structuredData = [
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <div class="mb-6">
+          <h2 class="text-2xl sm:text-3xl">{contextualHeading.title}</h2>
+          <p class="mt-2 text-[var(--text-secondary)]">{contextualHeading.subtitle}</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          {contextualLinks.map((item) => (
+            <a href={item.href} class="group rounded-lg border border-white/15 bg-[#0c1923] p-5 transition-colors hover:border-[var(--night-accent)] hover:bg-[#101e29] no-underline">
+              <span class="block text-xs font-semibold uppercase tracking-wider text-[var(--night-accent)]">{item.badge}</span>
+              <span class="mt-2 block text-lg font-semibold text-white group-hover:text-[var(--night-accent)]">{item.label} →</span>
+            </a>
+          ))}
         </div>
       </div>
     </section>

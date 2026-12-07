@@ -1,0 +1,79 @@
+---
+import { getLunarDetails, findNextLunarPhases } from '../../../utils/astronomy-engine';
+
+const buildNow = new Date();
+const info = getLunarDetails(buildNow);
+const next = findNextLunarPhases(buildNow);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Moon Phase Tonight Widget | Stargazing Hub</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #08131c; color: #f5f6f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .card { border: 1px solid #ffffff24; border-radius: 12px; background: #0d1c26; padding: 18px; max-width: 640px; margin: 0 auto; }
+      .top { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+      .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+      .stat { background: #08131c; border: 1px solid #ffffff1a; border-radius: 8px; padding: 10px 12px; }
+      .stat small { display: block; color: #9eafb9; font-size: 11px; }
+      .stat strong { display: block; margin-top: 3px; font-size: 15px; }
+      .foot { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9eafb9; }
+      a { color: #c9dfc8; text-decoration: none; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="top">
+        <svg viewBox="0 0 180 180" width="92" height="92" aria-label="Live Moon Phase">
+          <circle cx="90" cy="90" r="68" fill="#131f2a" stroke="#ffffff33" stroke-width="1.5" />
+          <path id="em-lit" d="M 90 22 A 68 68 0 1 1 90 158 A 34 68 0 1 0 90 22 Z" fill="#f5e9c8" />
+        </svg>
+        <div>
+          <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#c9dfc8;font-weight:700;">Live Moon Phase</div>
+          <h1 id="em-phase" style="margin:4px 0;font-size:22px;">{info.phaseKey} · {Math.round(info.illuminationPercent)}%</h1>
+          <div id="em-age" style="color:#b4c1c9;font-size:13px;">Age {info.ageDays} days · {info.distanceKm.toLocaleString()} km</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Next New Moon (Darkest Sky)</small><strong id="em-new">{next.newMoon.toISOString().slice(0, 10)}</strong></div>
+        <div class="stat"><small>Next Full Moon</small><strong id="em-full">{next.fullMoon.toISOString().slice(0, 10)}</strong></div>
+      </div>
+      <div class="foot">
+        <span>Updated live in browser</span>
+        <a href="https://stargazinghub.com/tools/moon-phase/" target="_blank" rel="noopener">Powered by Stargazing Hub ↗</a>
+      </div>
+    </main>
+    <script>
+      import { findNextLunarPhases, getLunarDetails } from '../../../utils/astronomy-engine';
+      const now = new Date();
+      const info = getLunarDetails(now);
+      const next = findNextLunarPhases(now);
+      const labels: Record<string, string> = {
+        new: 'New Moon', 'waxing-crescent': 'Waxing Crescent', 'first-quarter': 'First Quarter',
+        'waxing-gibbous': 'Waxing Gibbous', full: 'Full Moon', 'waning-gibbous': 'Waning Gibbous',
+        'last-quarter': 'Last Quarter', 'waning-crescent': 'Waning Crescent',
+      };
+      const ph = document.getElementById('em-phase');
+      const ag = document.getElementById('em-age');
+      const nw = document.getElementById('em-new');
+      const fl = document.getElementById('em-full');
+      const lit = document.getElementById('em-lit');
+      if (ph) ph.textContent = `${labels[info.phaseKey] || info.phaseKey} · ${Math.round(info.illuminationPercent)}%`;
+      if (ag) ag.textContent = `Age ${info.ageDays} days · ${info.distanceKm.toLocaleString()} km`;
+      if (nw) nw.textContent = next.newMoon.toLocaleDateString();
+      if (fl) fl.textContent = next.fullMoon.toLocaleDateString();
+      if (lit) {
+        const r = 68, cx = 90, cy = 90;
+        const rx = Math.max(0.5, Math.abs(Math.cos((info.phaseAngleDeg * Math.PI) / 180) * r));
+        if (info.phaseAngleDeg <= 180) {
+          lit.setAttribute('d', `M ${cx} 22 A ${r} ${r} 0 0 1 ${cx} 158 A ${rx.toFixed(1)} ${r} 0 0 ${info.phaseAngleDeg < 90 ? 0 : 1} ${cx} 22 Z`);
+        } else {
+          lit.setAttribute('d', `M ${cx} 22 A ${r} ${r} 0 0 0 ${cx} 158 A ${rx.toFixed(1)} ${r} 0 0 ${info.phaseAngleDeg < 270 ? 0 : 1} ${cx} 22 Z`);
+        }
+      }
+    </script>
+  </body>
+</html>

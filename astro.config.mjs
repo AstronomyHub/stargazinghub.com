@@ -1,7 +1,7 @@
 import tailwind from '@astrojs/tailwind';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 
-const LASTMOD = '2026-12-07T00:00:00.000Z';
+const LASTMOD = new Date().toISOString();
 const locales = ['zh', 'zh-tw', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'ru'];
 const localePrefixRegex = new RegExp(`^/(?:${locales.join('|')})(?=/|$)`);
 
@@ -16,7 +16,7 @@ export default {
       applyBaseStyles: false,
     }),
     sitemap({
-      filter: (page) => !/\/404\/?$/.test(page),
+      filter: (page) => !/\/404\/?$/.test(page) && !/\/embed\//.test(page),
       serialize(item) {
         const pathname = stripLocale(new URL(item.url).pathname);
         if (pathname === '/') {

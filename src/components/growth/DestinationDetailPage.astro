@@ -30,11 +30,13 @@ const compass = getCompass(loc);
 const monthNames = getMonthNames(loc);
 
 // Build-time telemetry & 12-month calendar
-const profile = computeAnnualLocationProfile(2027, dest.lat, dest.lng, dest.utcOffsetHours, dest.elevationM);
+const buildNow = new Date();
+const buildYear = buildNow.getUTCFullYear();
+const profile = computeAnnualLocationProfile(Math.max(2026, buildYear), dest.lat, dest.lng, dest.utcOffsetHours, dest.elevationM);
 const dmsStr = formatCoordinatesDms(dest.lat, dest.lng);
-const benchSolar = computeDailySolarEvents(2026, 12, 7, dest.lat, dest.lng, dest.utcOffsetHours);
-const benchMw = computeTargetNightSummary(2026, 12, 7, dest.lat, dest.lng, dest.utcOffsetHours, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
-const benchMoon = getLunarDetails(new Date('2026-12-07T14:00:00Z'));
+const benchSolar = computeDailySolarEvents(buildYear, buildNow.getUTCMonth() + 1, buildNow.getUTCDate(), dest.lat, dest.lng, dest.utcOffsetHours);
+const benchMw = computeTargetNightSummary(buildYear, buildNow.getUTCMonth() + 1, buildNow.getUTCDate(), dest.lat, dest.lng, dest.utcOffsetHours, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+const benchMoon = getLunarDetails(buildNow);
 
 const peerDestinations = destinations
   .filter((d) => d.region === dest.region && d.slug !== dest.slug)

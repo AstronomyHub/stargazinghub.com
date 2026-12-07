@@ -2,7 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import MoonPhaseTool from '../../../components/growth/MoonPhaseTool.astro';
 import { siteUrl } from '../../../data/appKnowledge';
-import { growthHreflangAlternates } from '../../../data/growthHub';
+import { toolHreflangAlternates } from '../../../data/growthHub';
 
 const pageUrl = `${siteUrl}/tools/moon-phase/`;
 const structuredData = [
@@ -22,7 +22,7 @@ const structuredData = [
   title="Moon Phase Tonight & 2026–2027 New Moon Calendar | Stargazing Hub"
   description="Check tonight’s exact Moon illumination, lunar age, distance, next New Moon & Full Moon dates, and 30-day dark-sky visibility windows."
   lang="en"
-  alternateLinks={growthHreflangAlternates('/tools/moon-phase/')}
+  alternateLinks={toolHreflangAlternates('/tools/moon-phase/')}
   structuredData={structuredData}
 >
   <MoonPhaseTool lang="en" />

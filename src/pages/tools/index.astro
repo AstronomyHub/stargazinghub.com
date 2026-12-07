@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import ToolsHubPage from '../../components/growth/ToolsHubPage.astro';
 import { siteUrl } from '../../data/appKnowledge';
-import { growthHreflangAlternates } from '../../data/growthHub';
+import { toolHreflangAlternates } from '../../data/growthHub';
 
 const lang = 'en';
 const pageUrl = `${siteUrl}/tools/`;
@@ -20,7 +20,7 @@ const structuredData = [
   title="Free Astronomy, Milky Way, Moon & FOV Calculators | Stargazing Hub"
   description="Plan Milky Way core windows, check moon phases and dark-sky dates, calculate telescope FOV and NPF shutter limits, or convert barometric altitude right in your browser."
   lang={lang}
-  alternateLinks={growthHreflangAlternates('/tools/')}
+  alternateLinks={toolHreflangAlternates('/tools/')}
   structuredData={structuredData}
 >
   <ToolsHubPage lang={lang} />

@@ -15,6 +15,9 @@ export function getStaticPaths() {
 const { dest } = Astro.props as { dest: DestinationItem };
 const c = dest.locales.en;
 const pageUrl = new URL(growthPath('en', `/destinations/${dest.slug}/`), siteUrl).toString();
+const compactTitle = `${c.name} Stargazing & Alpenglow (2026–2027) | Stargazing Hub`.length <= 66
+  ? `${c.name} Stargazing & Alpenglow (2026–2027) | Stargazing Hub`
+  : `${c.name}: Stargazing & Alpenglow (2026–2027)`;
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -57,7 +60,7 @@ const structuredData = [
 ];
 ---
 <Layout
-  title={`${c.name} Stargazing, Milky Way & Alpenglow Calendar | Stargazing Hub`}
+  title={compactTitle}
   description={`Live sunrise/sunset azimuths, 12-month darkness & Galactic Core calendar, and ${dest.elevationM} m elevation telemetry for ${c.name} (${dest.bortle}).`}
   lang="en"
   alternateLinks={growthHreflangAlternates(`/destinations/${dest.slug}/`)}

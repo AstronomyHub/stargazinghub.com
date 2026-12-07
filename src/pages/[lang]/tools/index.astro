@@ -2,32 +2,40 @@
 import Layout from '../../../layouts/Layout.astro';
 import ToolsHubPage from '../../../components/growth/ToolsHubPage.astro';
 import { siteUrl } from '../../../data/appKnowledge';
-import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../data/growthHub';
+import { GROWTH_HREFLANG, toolHreflangAlternates, toolPath, type ToolLocale } from '../../../data/growthHub';
 
 export function getStaticPaths() {
-  return (['zh', 'zh-tw', 'ja'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
+  return (['zh', 'zh-tw', 'ja', 'de', 'fr', 'es', 'ko'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
 }
 
-const { lang } = Astro.props as { lang: GrowthLocale };
-const titles: Record<GrowthLocale, string> = {
+const { lang } = Astro.props as { lang: ToolLocale };
+const titles: Record<ToolLocale, string> = {
   en: 'Free Astronomy Calculators | Stargazing Hub',
   zh: '观星与天文摄影在线计算工具箱 | 天文通',
   'zh-tw': '觀星與天文攝影線上計算工具箱 | 天文通',
   ja: '無料オンライン天体・星景写真計算ツール | Stargazing Hub',
+  de: 'Kostenlose Astronomie- & Astrofotografie-Rechner | Stargazing Hub',
+  fr: 'Calculateurs Astronomie & Astrophotographie Gratuits | Stargazing Hub',
+  es: 'Calculadoras de Astronomía y Astrofotografía Gratis | Stargazing Hub',
+  ko: '무료 온라인 천문 및 천체사진 계산기 | Stargazing Hub',
 };
-const descs: Record<GrowthLocale, string> = {
+const descs: Record<ToolLocale, string> = {
   en: '',
   zh: '免费在线计算银河银心可见时间、今晚月相与新月暗夜日历、相机视场 FOV 与 NPF 防拖尾快门以及气压海拔与日月方位。',
   'zh-tw': '免費線上計算銀河銀心升落日曆、今晚月相與觀星新月日曆、FOV 視場與 NPF 快門秒數以及氣壓海拔工具。',
   ja: '天の川出現カレンダー、月齢・新月カレンダー、カメラ視野角(FOV)＆NPF露出計算、高度気圧＆方位コンパスをブラウザで無料利用できます。',
+  de: 'Milchstraßen-Kalender, Mondphase & Neumond-Nächte, Kamera-FOV & NPF-Belichtungsrechner sowie Höhenmesser direkt im Browser.',
+  fr: 'Calendrier Voie Lactée, phase de Lune, champ FOV & temps de pose NPF et boussole altimètre gratuits sans inscription.',
+  es: 'Calendario Vía Láctea, fase lunar y noches oscuras, campo FOV con regla NPF y altímetro barométrico gratis en tu navegador.',
+  ko: '은하수 출몰 달력, 달 위상 및 신월 달력, 카메라 화각(FOV)·NPF 노출 한계, 기압 고도 나침반을 무료로 이용해 보세요.',
 };
-const pageUrl = new URL(growthPath(lang, '/tools/'), siteUrl).toString();
+const pageUrl = new URL(toolPath(lang, '/tools/'), siteUrl).toString();
 ---
 <Layout
   title={titles[lang]}
   description={descs[lang]}
   lang={lang}
-  alternateLinks={growthHreflangAlternates('/tools/')}
+  alternateLinks={toolHreflangAlternates('/tools/')}
   structuredData={[{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: titles[lang], url: pageUrl, inLanguage: GROWTH_HREFLANG[lang] }]}
 >
   <ToolsHubPage lang={lang} />

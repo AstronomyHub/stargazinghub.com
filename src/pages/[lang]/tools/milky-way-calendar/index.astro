@@ -2,32 +2,40 @@
 import Layout from '../../../../layouts/Layout.astro';
 import MilkyWayCalendarTool from '../../../../components/growth/MilkyWayCalendarTool.astro';
 import { siteUrl } from '../../../../data/appKnowledge';
-import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../../data/growthHub';
+import { GROWTH_HREFLANG, toolHreflangAlternates, toolPath, type ToolLocale } from '../../../../data/growthHub';
 
 export function getStaticPaths() {
-  return (['zh', 'zh-tw', 'ja'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
+  return (['zh', 'zh-tw', 'ja', 'de', 'fr', 'es', 'ko'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
 }
 
-const { lang } = Astro.props as { lang: GrowthLocale };
-const titles: Record<GrowthLocale, string> = {
+const { lang } = Astro.props as { lang: ToolLocale };
+const titles: Record<ToolLocale, string> = {
   en: '2026–2027 Milky Way Core Visibility Calendar | Stargazing Hub',
   zh: '2026–2027 银河系中心升落与无月暗夜日历 | 天文通',
   'zh-tw': '2026–2027 銀河銀心可見時間與暗夜日曆 | 天文通',
   ja: '2026〜2027年 天の川（銀河中心部）出現カレンダー | Stargazing Hub',
+  de: 'Milchstraßen-Kalender 2026–2027: Beste Nächte & Uhrzeiten | Stargazing Hub',
+  fr: 'Calendrier Voie Lactée 2026–2027 : Heures & Nuits Sans Lune | Stargazing Hub',
+  es: 'Calendario Vía Láctea 2026–2027: Horas y Noches Oscuras | Stargazing Hub',
+  ko: '2026–2027 은하수 중심부 출몰 시간 & 암야 달력 | Stargazing Hub',
 };
-const descs: Record<GrowthLocale, string> = {
+const descs: Record<ToolLocale, string> = {
   en: '',
   zh: '按城市或 GPS 坐标查询每月每天银河银心升起与过中天时间、月光干扰度及最佳无月黑夜窗口。',
   'zh-tw': '依城市或 GPS 座標計算每月銀河核心升降時刻、無月暗夜時數與最佳拍攝日期。',
   ja: '都市やGPS座標ごとに月の天の川中心部が出現する時間帯と月明かりの影響を日別計算します。',
+  de: 'Finde für jeden Ort exakte Nächte im Monat ohne störendes Mondlicht für die Milchstraße und das Galaktische Zentrum.',
+  fr: 'Découvrez jour par jour les créneaux sans lune où le Cœur de la Voie Lactée est visible depuis votre ville.',
+  es: 'Consulta día a día cuándo sale el Núcleo Galáctico sin luz de la Luna desde tu ciudad o GPS.',
+  ko: '도시와 GPS 좌표별로 달빛 없는 날 은하수 중심부가 뜨고 남중하는 정확한 시간표를 확인하세요.',
 };
-const pageUrl = new URL(growthPath(lang, '/tools/milky-way-calendar/'), siteUrl).toString();
+const pageUrl = new URL(toolPath(lang, '/tools/milky-way-calendar/'), siteUrl).toString();
 ---
 <Layout
   title={titles[lang]}
   description={descs[lang]}
   lang={lang}
-  alternateLinks={growthHreflangAlternates('/tools/milky-way-calendar/')}
+  alternateLinks={toolHreflangAlternates('/tools/milky-way-calendar/')}
   structuredData={[{ '@context': 'https://schema.org', '@type': 'WebApplication', name: titles[lang], url: pageUrl, inLanguage: GROWTH_HREFLANG[lang], applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }]}
 >
   <MilkyWayCalendarTool lang={lang} />

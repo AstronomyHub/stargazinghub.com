@@ -2,33 +2,63 @@
 import Layout from '../../../../layouts/Layout.astro';
 import FovCalculatorTool from '../../../../components/growth/FovCalculatorTool.astro';
 import { siteUrl } from '../../../../data/appKnowledge';
-import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../../data/growthHub';
+import { fovFaqsByLang, GROWTH_HREFLANG, toolHreflangAlternates, toolPath, type ToolLocale } from '../../../../data/growthHub';
 
 export function getStaticPaths() {
-  return (['zh', 'zh-tw', 'ja'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
+  return (['zh', 'zh-tw', 'ja', 'de', 'fr', 'es', 'ko'] as const).map((lang) => ({ params: { lang }, props: { lang } }));
 }
 
-const { lang } = Astro.props as { lang: GrowthLocale };
-const titles: Record<GrowthLocale, string> = {
+const { lang } = Astro.props as { lang: ToolLocale };
+const titles: Record<ToolLocale, string> = {
   en: 'Astrophotography FOV & NPF Shutter Calculator | Stargazing Hub',
   zh: '相机望远镜视场角 (FOV) 与 NPF 防拖尾快门计算器 | 天文通',
   'zh-tw': '望遠鏡與鏡頭視場角 (FOV) 及 NPF 不拖線快門計算器 | 天文通',
   ja: '天体写真 視野角 (FOV) ＆ NPFルール露光時間計算機 | Stargazing Hub',
+  de: 'Astrofotografie FOV- & NPF-Belichtungsrechner | Stargazing Hub',
+  fr: 'Calculateur FOV & Règle NPF Astrophotographie | Stargazing Hub',
+  es: 'Calculadora FOV y Regla NPF Astrofotografía | Stargazing Hub',
+  ko: '천체사진 화각(FOV) & NPF 셔터 속도 계산기 | Stargazing Hub',
 };
-const descs: Record<GrowthLocale, string> = {
+const descs: Record<ToolLocale, string> = {
   en: '',
   zh: '对比全画幅、APS-C 与 ZWO 相机的天体构图框，并按像元与赤纬精准计算 NPF 与 500 法则最长快门。',
   'zh-tw': '模擬全片幅、APS-C、手機與 ZWO 相機深空構圖比例，算出不拖線 NPF 與 500 法則快門秒數。',
   ja: 'フルサイズ・APS-C・ZWOカメラと焦点距離から天体の画角を視覚化し、NPFルールで限界シャッター速度を算出します。',
+  de: 'Berechne Sensor-Sichtfeld (FOV) gegen M31 & M42 sowie exakte maximale Belichtungszeiten nach NPF-Regel und 500er-Regel.',
+  fr: 'Calculez le champ angulaire (FOV) et le temps de pose maximal sans filé d’étoiles via la règle NPF.',
+  es: 'Simula el encuadre de tu sensor frente a M31 o M42 y calcula la exposición exacta sin trazas con la regla NPF.',
+  ko: '풀프레임·APS-C·ZWO 카메라 화각(FOV)을 M31/M42와 비교하고 NPF 및 500 법칙 최대 셔터 속도를 계산하세요.',
 };
-const pageUrl = new URL(growthPath(lang, '/tools/fov-calculator/'), siteUrl).toString();
+const pageUrl = new URL(toolPath(lang, '/tools/fov-calculator/'), siteUrl).toString();
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: titles[lang],
+    url: pageUrl,
+    inLanguage: GROWTH_HREFLANG[lang],
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: fovFaqsByLang[lang].map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
+];
 ---
 <Layout
   title={titles[lang]}
   description={descs[lang]}
   lang={lang}
-  alternateLinks={growthHreflangAlternates('/tools/fov-calculator/')}
-  structuredData={[{ '@context': 'https://schema.org', '@type': 'WebApplication', name: titles[lang], url: pageUrl, inLanguage: GROWTH_HREFLANG[lang], applicationCategory: 'UtilitiesApplication', operatingSystem: 'Web', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }]}
+  alternateLinks={toolHreflangAlternates('/tools/fov-calculator/')}
+  structuredData={structuredData}
 >
   <FovCalculatorTool lang={lang} />
 </Layout>

@@ -2,7 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import MilkyWayCalendarTool from '../../../components/growth/MilkyWayCalendarTool.astro';
 import { siteUrl } from '../../../data/appKnowledge';
-import { growthHreflangAlternates } from '../../../data/growthHub';
+import { toolHreflangAlternates } from '../../../data/growthHub';
 
 const pageUrl = `${siteUrl}/tools/milky-way-calendar/`;
 const structuredData = [
@@ -22,7 +22,7 @@ const structuredData = [
   title="2026–2027 Milky Way Core Visibility Calendar | Stargazing Hub"
   description="Find exact dates each month when the Milky Way Galactic Core rises during dark moonless hours for any city or GPS coordinate."
   lang="en"
-  alternateLinks={growthHreflangAlternates('/tools/milky-way-calendar/')}
+  alternateLinks={toolHreflangAlternates('/tools/milky-way-calendar/')}
   structuredData={structuredData}
 >
   <MilkyWayCalendarTool lang="en" />

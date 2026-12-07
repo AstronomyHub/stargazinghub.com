@@ -1,8 +1,9 @@
 ---
 import ContentDownload from '../ContentDownload.astro';
+import EmbedCodeBox from './EmbedCodeBox.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
-import { getMoonPhaseLabel, growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import { getMoonPhaseLabel, normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
 import { findNextLunarPhases, getLunarDetails } from '../../utils/astronomy-engine';
 import '../../styles/growth-hub.css';
 
@@ -11,11 +12,12 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const loc: ToolLocale = normalizeToolLocale(lang);
 const t = translations[lang as keyof typeof translations] || translations.en;
 
-// Build-time baseline snapshot
-const baseDate = new Date('2026-12-07T14:00:00Z');
+// Dynamic build-time snapshot
+const baseDate = new Date();
+const baseDateStr = baseDate.toISOString().slice(0, 10);
 const baseLunar = getLunarDetails(baseDate);
 const baseNext = findNextLunarPhases(baseDate);
 
@@ -30,113 +32,96 @@ const phaseLabels = {
   'waning-crescent': getMoonPhaseLabel('waning-crescent', loc),
 };
 
-const copy = {
+const dict: Record<ToolLocale, {
+  eyebrow: string; title: string; lead: string; toolsHub: string; dateLabel: string; todayBtn: string;
+  phaseLbl: string; illumLbl: string; ageLbl: string; distLbl: string;
+  nextPhasesTitle: string; newMoonLbl: string; firstQuarterLbl: string; fullMoonLbl: string; lastQuarterLbl: string;
+  windowTitle: string; colDate: string; colPhase: string; colIllum: string; colSuitability: string;
+  bestDark: string; moderateDark: string; brightMoon: string; daysUnit: string;
+}> = {
   en: {
-    eyebrow: 'Lunar & Dark-Sky Planner',
-    title: 'Moon Phase Tonight & 2026–2027 Dark-Sky Calendar',
+    eyebrow: 'Lunar & Dark-Sky Planner', title: 'Moon Phase Tonight & 2026–2027 Dark-Sky Calendar',
     lead: 'Check real-time lunar illumination, moon age, Earth–Moon distance, upcoming New/Full Moon timestamps, and pick any date to inspect dark-sky moonlight interference.',
-    toolsHub: 'Tools',
-    dateLabel: 'Inspect any date',
-    todayBtn: 'Jump to Today',
-    phaseLbl: 'Current Phase',
-    illumLbl: 'Illumination',
-    ageLbl: 'Lunar Age',
-    distLbl: 'Moon Distance',
-    nextPhasesTitle: 'Next Major Lunar Phases (From Selected Date)',
-    newMoonLbl: 'New Moon (Darkest Sky)',
-    firstQuarterLbl: 'First Quarter',
-    fullMoonLbl: 'Full Moon',
-    lastQuarterLbl: 'Last Quarter',
-    windowTitle: '30-Day Dark-Sky Stargazing Window Preview',
-    colDate: 'Date',
-    colPhase: 'Phase',
-    colIllum: 'Illumination',
-    colSuitability: 'Deep-Sky & Milky Way Rating',
-    bestDark: 'Dark-Sky Ideal (≤20%)',
-    moderateDark: 'Partial Moon (21–55%)',
-    brightMoon: 'Bright Moon (>55%)',
-    daysUnit: 'days',
+    toolsHub: 'Tools', dateLabel: 'Inspect any date', todayBtn: 'Jump to Today',
+    phaseLbl: 'Current Phase', illumLbl: 'Illumination', ageLbl: 'Lunar Age', distLbl: 'Moon Distance',
+    nextPhasesTitle: 'Next Major Lunar Phases (Local Time)', newMoonLbl: 'New Moon (Darkest Sky)',
+    firstQuarterLbl: 'First Quarter', fullMoonLbl: 'Full Moon', lastQuarterLbl: 'Last Quarter',
+    windowTitle: '30-Day Dark-Sky Stargazing Window Preview', colDate: 'Date', colPhase: 'Phase', colIllum: 'Illumination', colSuitability: 'Deep-Sky & Milky Way Rating',
+    bestDark: 'Dark-Sky Ideal (≤20%)', moderateDark: 'Partial Moon (21–55%)', brightMoon: 'Bright Moon (>55%)', daysUnit: 'days',
   },
   zh: {
-    eyebrow: '月相与暗夜观星工具',
-    title: '今晚月相与 2026–2027 无月观星日历',
-    lead: '查看实时月面照明比例、农历月龄估算、地月实时距离与接下来四次朔/上弦/望/下弦精确时刻，快速筛选深空和银河拍摄窗口。',
-    toolsHub: '在线工具',
-    dateLabel: '选择查询日期',
-    todayBtn: '回到今天',
-    phaseLbl: '当前月相',
-    illumLbl: '月面照度',
-    ageLbl: '月龄',
-    distLbl: '地月距离',
-    nextPhasesTitle: '接下来四大月相节点时刻（本地时间）',
-    newMoonLbl: '新月（最黑观星夜）',
-    firstQuarterLbl: '上弦月',
-    fullMoonLbl: '满月（最亮）',
-    lastQuarterLbl: '下弦月',
-    windowTitle: '未来 30 天暗空月光干扰度一览',
-    colDate: '日期',
-    colPhase: '月相名称',
-    colIllum: '照明比例',
-    colSuitability: '深空 / 银河适合度',
-    bestDark: '极佳暗空 (≤20%)',
-    moderateDark: '半月可拍 (21–55%)',
-    brightMoon: '月光较强 (>55%)',
-    daysUnit: '天',
+    eyebrow: '月相与暗夜观星工具', title: '今晚月相与 2026–2027 无月观星日历',
+    lead: '查看实时月面照明比例、月龄估算、地月实时距离与接下来四次朔/上弦/望/下弦精确时刻，快速筛选深空和银河拍摄窗口。',
+    toolsHub: '在线工具', dateLabel: '选择查询日期', todayBtn: '回到今天',
+    phaseLbl: '当前月相', illumLbl: '月面照度', ageLbl: '月龄', distLbl: '地月距离',
+    nextPhasesTitle: '接下来四大月相节点时刻（本地时间）', newMoonLbl: '新月（最黑观星夜）',
+    firstQuarterLbl: '上弦月', fullMoonLbl: '满月（最亮）', lastQuarterLbl: '下弦月',
+    windowTitle: '未来 30 天暗空月光干扰度一览', colDate: '日期', colPhase: '月相名称', colIllum: '照明比例', colSuitability: '深空 / 银河适合度',
+    bestDark: '极佳暗空 (≤20%)', moderateDark: '半月可拍 (21–55%)', brightMoon: '月光较强 (>55%)', daysUnit: '天',
   },
   'zh-tw': {
-    eyebrow: '月相與暗夜觀星工具',
-    title: '今晚月相與 2026–2027 無月觀星日曆',
-    lead: '即時計算月面照明比例、月齡、地月距離與下一個新月/滿月準確時刻，協助安排合歡山、阿里山深空拍攝日期。',
-    toolsHub: '線上工具',
-    dateLabel: '選擇日期',
-    todayBtn: '回到今天',
-    phaseLbl: '目前月相',
-    illumLbl: '月面照明比例',
-    ageLbl: '月齡',
-    distLbl: '地月距離',
-    nextPhasesTitle: '即將到來的重要月相時刻（本地時間）',
-    newMoonLbl: '新月（暗夜首選）',
-    firstQuarterLbl: '上弦月',
-    fullMoonLbl: '滿月',
-    lastQuarterLbl: '下弦月',
-    windowTitle: '未來 30 天觀星月光表',
-    colDate: '日期',
-    colPhase: '月相',
-    colIllum: '照明度',
-    colSuitability: '銀河深空適合度',
-    bestDark: '絕佳無月暗空 (≤20%)',
-    moderateDark: '部分月光 (21–55%)',
-    brightMoon: '月光明亮 (>55%)',
-    daysUnit: '天',
+    eyebrow: '月相與暗夜觀星工具', title: '今晚月相與 2026–2027 無月觀星日曆',
+    lead: '即時計算月面照明比例、月齡、地月距離與下一個新月/滿月準確時刻，協助安排深空拍攝日期。',
+    toolsHub: '線上工具', dateLabel: '選擇日期', todayBtn: '回到今天',
+    phaseLbl: '目前月相', illumLbl: '月面照明比例', ageLbl: '月齡', distLbl: '地月距離',
+    nextPhasesTitle: '即將到來的重要月相時刻（本地時間）', newMoonLbl: '新月（暗夜首選）',
+    firstQuarterLbl: '上弦月', fullMoonLbl: '滿月', lastQuarterLbl: '下弦月',
+    windowTitle: '未來 30 天觀星月光表', colDate: '日期', colPhase: '月相', colIllum: '照明度', colSuitability: '銀河深空適合度',
+    bestDark: '絕佳無月暗空 (≤20%)', moderateDark: '部分月光 (21–55%)', brightMoon: '月光明亮 (>55%)', daysUnit: '天',
   },
   ja: {
-    eyebrow: '月齢・暗夜プランナー',
-    title: '今夜の月齢・2026〜2027年 新月満月カレンダー',
+    eyebrow: '月齢・暗夜プランナー', title: '今夜の月齢・2026〜2027年 新月満月カレンダー',
     lead: '月の輝面比、月齢、月までの距離、次の新月・満月の正確な時刻と30日間の星空適性をブラウザ上でリアルタイム表示します。',
-    toolsHub: '計算ツール',
-    dateLabel: '日付を選択',
-    todayBtn: '今日に戻す',
-    phaseLbl: '現在の月相',
-    illumLbl: '輝面比（明るさ）',
-    ageLbl: '月齢',
-    distLbl: '地球からの距離',
-    nextPhasesTitle: '次の主要な月相時刻（現地時刻）',
-    newMoonLbl: '新月（最良の星空）',
-    firstQuarterLbl: '上弦の月',
-    fullMoonLbl: '満月',
-    lastQuarterLbl: '下弦の月',
-    windowTitle: '今後30日間の星空観察適性',
-    colDate: '日付',
-    colPhase: '月相',
-    colIllum: '輝面比',
-    colSuitability: '天の川・星雲適性',
-    bestDark: '絶好の暗夜 (≤20%)',
-    moderateDark: '薄月・部分影響 (21–55%)',
-    brightMoon: '明るい月夜 (>55%)',
-    daysUnit: '日',
+    toolsHub: '計算ツール', dateLabel: '日付を選択', todayBtn: '今日に戻す',
+    phaseLbl: '現在の月相', illumLbl: '輝面比（明るさ）', ageLbl: '月齢', distLbl: '地球からの距離',
+    nextPhasesTitle: '次の主要な月相時刻（現地時刻）', newMoonLbl: '新月（最良の星空）',
+    firstQuarterLbl: '上弦の月', fullMoonLbl: '満月', lastQuarterLbl: '下弦の月',
+    windowTitle: '今後30日間の星空観察適性', colDate: '日付', colPhase: '月相', colIllum: '輝面比', colSuitability: '天の川・星雲適性',
+    bestDark: '絶好の暗夜 (≤20%)', moderateDark: '薄月・部分影響 (21–55%)', brightMoon: '明るい月夜 (>55%)', daysUnit: '日',
   },
-}[loc];
+  de: {
+    eyebrow: 'Mond- & Neumond-Kalender', title: 'Aktuelle Mondphase & Dark-Sky-Kalender 2026–2027',
+    lead: 'Berechne live Mondbeleuchtung, Mondalter, Entfernung zur Erde sowie die nächsten Neumond- und Vollmond-Zeiten für dunkle Astro-Nächte.',
+    toolsHub: 'Rechner', dateLabel: 'Datum wählen', todayBtn: 'Heute',
+    phaseLbl: 'Aktuelle Phase', illumLbl: 'Beleuchtung', ageLbl: 'Mondalter', distLbl: 'Entfernung',
+    nextPhasesTitle: 'Nächste Hauptmondphasen (Lokalzeit)', newMoonLbl: 'Neumond (Dunkelster Himmel)',
+    firstQuarterLbl: 'Erstes Viertel', fullMoonLbl: 'Vollmond', lastQuarterLbl: 'Letztes Viertel',
+    windowTitle: '30-Tage Dark-Sky-Vorschau', colDate: 'Datum', colPhase: 'Phase', colIllum: 'Licht', colSuitability: 'Deep-Sky-Bewertung',
+    bestDark: 'Ideal (≤20%)', moderateDark: 'Teilmond (21–55%)', brightMoon: 'Heller Mond (>55%)', daysUnit: 'Tage',
+  },
+  fr: {
+    eyebrow: 'Phase Lunaire & Nuits Noires', title: 'Phase de la Lune ce Soir & Calendrier 2026–2027',
+    lead: 'Consultez en temps réel l’illumination lunaire, l’âge de la Lune, la distance et les prochaines Nouvelles et Pleines Lunes.',
+    toolsHub: 'Outils', dateLabel: 'Choisir une date', todayBtn: 'Aujourd’hui',
+    phaseLbl: 'Phase actuelle', illumLbl: 'Illumination', ageLbl: 'Âge lunaire', distLbl: 'Distance',
+    nextPhasesTitle: 'Prochaines phases majeures (heure locale)', newMoonLbl: 'Nouvelle Lune (Nuit noire)',
+    firstQuarterLbl: 'Premier Quartier', fullMoonLbl: 'Pleine Lune', lastQuarterLbl: 'Dernier Quartier',
+    windowTitle: 'Prévision ciel noir sur 30 jours', colDate: 'Date', colPhase: 'Phase', colIllum: 'Illumination', colSuitability: 'Indice Ciel Profond',
+    bestDark: 'Ciel noir idéal (≤20%)', moderateDark: 'Lune partielle (21–55%)', brightMoon: 'Lune brillante (>55%)', daysUnit: 'jours',
+  },
+  es: {
+    eyebrow: 'Calendario Lunar y Cielo Oscuro', title: 'Fase Lunar Hoy y Calendario de Lunas Nuevas 2026–2027',
+    lead: 'Consulta iluminación lunar en tiempo real, edad, distancia Tierra-Luna y fechas exactas de las próximas Lunas Nuevas y Llenas.',
+    toolsHub: 'Herramientas', dateLabel: 'Elegir fecha', todayBtn: 'Hoy',
+    phaseLbl: 'Fase actual', illumLbl: 'Iluminación', ageLbl: 'Edad lunar', distLbl: 'Distancia',
+    nextPhasesTitle: 'Próximas fases lunares (hora local)', newMoonLbl: 'Luna Nueva (Cielo oscuro)',
+    firstQuarterLbl: 'Cuarto Creciente', fullMoonLbl: 'Luna Llena', lastQuarterLbl: 'Cuarto Menguante',
+    windowTitle: 'Ventana de cielo oscuro (30 días)', colDate: 'Fecha', colPhase: 'Fase', colIllum: 'Iluminación', colSuitability: 'Cielo Profundo',
+    bestDark: 'Cielo oscuro ideal (≤20%)', moderateDark: 'Luna parcial (21–55%)', brightMoon: 'Luna brillante (>55%)', daysUnit: 'días',
+  },
+  ko: {
+    eyebrow: '달 위상 & 암야 달력', title: '오늘 밤 달 위상 & 2026–2027 신월(암야) 달력',
+    lead: '실시간 달 조도, 월령, 지구-달 거리, 다음 삭(신월)·망(보름) 정확한 시각과 향후 30일 관측 적합도를 확인하세요.',
+    toolsHub: '도구', dateLabel: '날짜 선택', todayBtn: '오늘로 이동',
+    phaseLbl: '현재 달 위상', illumLbl: '달 밝기', ageLbl: '월령', distLbl: '거리',
+    nextPhasesTitle: '다가오는 주요 달 위상 시각 (현지 시간)', newMoonLbl: '삭 / 신월 (최적 밤하늘)',
+    firstQuarterLbl: '상현달', fullMoonLbl: '보름달', lastQuarterLbl: '하현달',
+    windowTitle: '향후 30일 딥스카이 관측 적정표', colDate: '날짜', colPhase: '위상', colIllum: '밝기', colSuitability: '은하수·성운 적합도',
+    bestDark: '최적 암야 (≤20%)', moderateDark: '부분 월광 (21–55%)', brightMoon: '밝은 달 (>55%)', daysUnit: '일',
+  },
+};
 
+const copy = dict[loc];
 const previewRows = Array.from({ length: 14 }, (_, idx) => {
   const dt = new Date(baseDate.getTime() + idx * 86400000);
   const info = getLunarDetails(dt);
@@ -163,7 +148,7 @@ const clientI18n = {
         <ol>
           <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href={growthPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
+          <li><a href={toolPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
           <li aria-hidden="true">/</li>
           <li aria-current="page">{copy.eyebrow}</li>
         </ol>
@@ -180,7 +165,7 @@ const clientI18n = {
         <div class="gh-controls-row" style="max-width:460px;">
           <label class="gh-field">
             <span>{copy.dateLabel}</span>
-            <input id="mp-date" type="date" value="2026-12-07" />
+            <input id="mp-date" type="date" value={baseDateStr} />
           </label>
           <div class="gh-field" style="justify-content:flex-end;">
             <button type="button" id="mp-today" class="gh-btn">{copy.todayBtn}</button>
@@ -245,7 +230,7 @@ const clientI18n = {
     <div class="gh-shell">
       <div class="gh-section-head">
         <h2>{copy.windowTitle}</h2>
-        <a href={growthPath(loc, '/features/3d-moon/')} class="gh-card-cta" style="margin:0;">Stargazing Hub 3D Moon →</a>
+        <a href={toolPath(loc, '/features/3d-moon/')} class="gh-card-cta" style="margin:0;">Stargazing Hub 3D Moon →</a>
       </div>
       <div class="gh-table-wrap">
         <table class="gh-table">
@@ -273,6 +258,14 @@ const clientI18n = {
           </tbody>
         </table>
       </div>
+
+      <EmbedCodeBox
+        lang={loc}
+        embedPath="/embed/moon-phase/"
+        targetToolSubpath="/tools/moon-phase/"
+        widgetName="Live Moon Phase Widget"
+        height={290}
+      />
     </div>
   </section>
 
@@ -311,7 +304,6 @@ const clientI18n = {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }
 
-  // Build SVG crescent/gibbous path from phaseAngleDeg (0=new, 90=firstQ, 180=full, 270=lastQ)
   function moonSvgPath(phaseDeg: number): string {
     const r = 68;
     const cx = 90;
@@ -322,11 +314,9 @@ const clientI18n = {
     const botY = cy + r;
 
     if (phaseDeg <= 180) {
-      // Waxing: right limb lit (sweep=1)
       const innerSweep = phaseDeg < 90 ? 0 : 1;
       return `M ${cx} ${topY} A ${r} ${r} 0 0 1 ${cx} ${botY} A ${rx.toFixed(1)} ${r} 0 0 ${innerSweep} ${cx} ${topY} Z`;
     } else {
-      // Waning: left limb lit (sweep=0)
       const innerSweep = phaseDeg < 270 ? 0 : 1;
       return `M ${cx} ${topY} A ${r} ${r} 0 0 0 ${cx} ${botY} A ${rx.toFixed(1)} ${r} 0 0 ${innerSweep} ${cx} ${topY} Z`;
     }

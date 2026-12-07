@@ -1,0 +1,72 @@
+---
+import { destinations } from '../../../data/destinationsData';
+import { computeTargetNightSummary, GALACTIC_CORE_DEC_DEG, GALACTIC_CORE_RA_HOURS } from '../../../utils/astronomy-engine';
+
+const defaultCity = destinations[1]!;
+const buildNow = new Date();
+const bench = computeTargetNightSummary(
+  buildNow.getUTCFullYear(),
+  buildNow.getUTCMonth() + 1,
+  buildNow.getUTCDate(),
+  defaultCity.lat,
+  defaultCity.lng,
+  defaultCity.utcOffsetHours,
+  GALACTIC_CORE_RA_HOURS,
+  GALACTIC_CORE_DEC_DEG
+);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Milky Way Galactic Core Widget | Stargazing Hub</title>
+    <style>
+      body { margin: 0; padding: 16px; background: #08131c; color: #f5f6f4; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .card { border: 1px solid #ffffff24; border-radius: 12px; background: #0d1c26; padding: 18px; max-width: 640px; margin: 0 auto; }
+      select { width: 100%; min-height: 38px; margin-top: 8px; border-radius: 6px; border: 1px solid #ffffff26; background: #08131c; color: #f5f6f4; padding: 6px 10px; font-size: 14px; }
+      .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+      .stat { background: #08131c; border: 1px solid #ffffff1a; border-radius: 8px; padding: 10px 12px; }
+      .stat small { display: block; color: #9eafb9; font-size: 11px; }
+      .stat strong { display: block; margin-top: 3px; font-size: 15px; }
+      .foot { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #9eafb9; }
+      a { color: #c9dfc8; text-decoration: none; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#c9dfc8;font-weight:700;">Milky Way Core Tonight</div>
+      <select id="emw-city" aria-label="Choose city">
+        {destinations.map((d) => (
+          <option value={`${d.lat},${d.lng},${d.utcOffsetHours}`} selected={d.slug === 'mount-fuji'}>{d.locales.en.name}</option>
+        ))}
+      </select>
+      <div class="stats">
+        <div class="stat"><small>Rise → Transit → Set</small><strong id="emw-times">{bench.riseTime ?? '--'} → {bench.transitTime ?? '--'} → {bench.setTime ?? '--'}</strong></div>
+        <div class="stat"><small>Peak Alt / Dark Hours</small><strong id="emw-alt">{bench.maxAltitudeDeg}° · {bench.darkVisibleHours}h</strong></div>
+      </div>
+      <div class="foot">
+        <span id="emw-moon">Moon illumination: {bench.moonIlluminationPercent}%</span>
+        <a href="https://stargazinghub.com/tools/milky-way-calendar/" target="_blank" rel="noopener">Full 2026–2027 Calendar ↗</a>
+      </div>
+    </main>
+    <script>
+      import { computeTargetNightSummary, GALACTIC_CORE_DEC_DEG, GALACTIC_CORE_RA_HOURS } from '../../../utils/astronomy-engine';
+      const sel = document.getElementById('emw-city') as HTMLSelectElement | null;
+      const timesEl = document.getElementById('emw-times');
+      const altEl = document.getElementById('emw-alt');
+      const moonEl = document.getElementById('emw-moon');
+      function update() {
+        const [lat, lng, offset] = (sel?.value || '35.3606,138.7274,9').split(',').map(Number);
+        const now = new Date();
+        const res = computeTargetNightSummary(now.getFullYear(), now.getMonth() + 1, now.getDate(), lat, lng, offset, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+        if (timesEl) timesEl.textContent = `${res.riseTime ?? '--'} → ${res.transitTime ?? '--'} → ${res.setTime ?? '--'}`;
+        if (altEl) altEl.textContent = `${res.maxAltitudeDeg}° · ${res.darkVisibleHours}h`;
+        if (moonEl) moonEl.textContent = `Moon illumination: ${res.moonIlluminationPercent}%`;
+      }
+      sel?.addEventListener('change', update);
+      update();
+    </script>
+  </body>
+</html>

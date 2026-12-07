@@ -1,6 +1,6 @@
 ---
 import StoreLinks from './home/StoreLinks.astro';
-import { compassLinks, getCompass } from '../data/compassContent';
+import { compassLinks, compassPath, getCompass } from '../data/compassContent';
 import { translations } from '../i18n/ui';
 
 interface Props {
@@ -183,18 +183,112 @@ const copyByLang = {
     goldenLink: 'Monatsplaner Goldene Stunde öffnen ↗',
     backLanding: '← Zurück zu Compass Altimeter',
   },
+  fr: {
+    eyebrow: 'Calculateurs de Terrain Gratuits',
+    title: 'Altitude, Baromètre & Boussole Soleil/Lune',
+    subtitle: 'Convertissez la pression atmosphérique en altitude, vérifiez l’azimut du Soleil et de la Lune avec l’ombre sur une boussole interactive ou convertissez vos coordonnées GPS en DMS.',
+    baroTitle: '1. Baromètre ↔ Altitude & Conditions en Montagne',
+    baroSub: 'Basé sur l’atmosphère normalisée OACI (ISA) avec réglage QNH.',
+    pressureLabel: 'Pression atmosphérique (hPa)',
+    qnhLabel: 'Pression niveau de la mer QNH (hPa)',
+    altitudeLabel: 'Altitude estimée (m)',
+    feetUnit: 'ft',
+    boilLabel: 'Point d’ébullition de l’eau',
+    oxygenLabel: 'Oxygène relatif vs niveau mer',
+    sunMoonTitle: '2. Azimut Soleil/Lune, Élévation & Boussole d’Ombre',
+    sunMoonSub: 'Planifiez la lumière dorée, les sommets illuminés (alpenglow) et l’orientation de la lune.',
+    presetLabel: 'Lieu prédéfini',
+    latLabel: 'Latitude',
+    lngLabel: 'Longitude',
+    timeLabel: 'Date & heure',
+    useGpsBtn: 'Utiliser ma position',
+    sunLabel: 'Position du Soleil',
+    moonLabel: 'Position de la Lune',
+    shadowLabel: 'Direction de l’ombre',
+    shadowRatioLabel: 'Longueur d’ombre (objet 1 m)',
+    illumLabel: 'Illumination lunaire',
+    coordTitle: '3. Altitude GPS & Convertisseur DMS',
+    coordSub: 'Respect de la vie privée : lecture locale sur clic uniquement. Emportez Boussole Altimètre hors réseau en montagne.',
+    dmsOutput: 'Format DMS',
+    copyBtn: 'Copier DMS',
+    copiedBtn: 'Copié !',
+    gpsBtn: 'Lire l’altitude GPS',
+    gpsIdle: 'Cliquez pour lire vos coordonnées et l’altitude via votre navigateur.',
+    goldenLink: 'Ouvrir l’outil Heure Dorée ↗',
+    backLanding: '← Retour à Boussole Altimètre',
+  },
+  es: {
+    eyebrow: 'Calculadoras de Campo Gratis',
+    title: 'Altímetro Barométrico, Brújula y Posición Solar/Lunar',
+    subtitle: 'Convierte presión atmosférica en altitud, consulta el azimut del Sol y la Luna con dirección de sombra en brújula o transforma coordenadas GPS a DMS.',
+    baroTitle: '1. Barómetro ↔ Altitud y Condiciones de Montaña',
+    baroSub: 'Modelo de Atmósfera Estándar Internacional (ISA) con calibración QNH.',
+    pressureLabel: 'Presión barométrica (hPa)',
+    qnhLabel: 'Referencia QNH nivel del mar (hPa)',
+    altitudeLabel: 'Altitud estimada (m)',
+    feetUnit: 'ft',
+    boilLabel: 'Punto de ebullición',
+    oxygenLabel: 'Oxígeno relativo',
+    sunMoonTitle: '2. Azimut de Sol y Luna, Elevación y Brújula de Sombra',
+    sunMoonSub: 'Planifica luz dorada, siluetas y dirección exacta de amaneceres o lunas llenas.',
+    presetLabel: 'Ubicación de ejemplo',
+    latLabel: 'Latitud',
+    lngLabel: 'Longitud',
+    timeLabel: 'Fecha y hora',
+    useGpsBtn: 'Usar mi ubicación',
+    sunLabel: 'Posición del Sol',
+    moonLabel: 'Posición de la Luna',
+    shadowLabel: 'Dirección de la sombra',
+    shadowRatioLabel: 'Longitud de sombra (objeto 1 m)',
+    illumLabel: 'Iluminación lunar',
+    coordTitle: '3. Altitud GPS y Conversor a DMS',
+    coordSub: 'Privacidad primero: se ejecuta solo al hacer clic. Usa la app Brújula Altímetro sin cobertura en montaña.',
+    dmsOutput: 'Formato DMS',
+    copyBtn: 'Copiar DMS',
+    copiedBtn: '¡Copiado!',
+    gpsBtn: 'Leer altitud GPS',
+    gpsIdle: 'Pulsa para leer coordenadas y elevación GPS desde tu dispositivo.',
+    goldenLink: 'Abrir planificador de Hora Dorada ↗',
+    backLanding: '← Volver a Brújula Altímetro',
+  },
+  ko: {
+    eyebrow: '무료 아웃도어 계산기',
+    title: '고도·기압 변환 및 태양/달 방위 나침반 도구',
+    subtitle: '기압(hPa)을 고도로 변환하고 고산 물 끓는점과 산소 비율, 태양·달 방위각 및 그림자 방향, DMS 좌표 변환을 브라우저에서 바로 계산하세요.',
+    baroTitle: '1. 기압 ↔ 고도 및 고산 환경 추정',
+    baroSub: '국제표준대기(ISA) 모델과 해면기압 QNH 보정 기준입니다.',
+    pressureLabel: '측정 기압 (hPa)',
+    qnhLabel: '해면 기준 기압 QNH (hPa)',
+    altitudeLabel: '추정 고도 (m)',
+    feetUnit: 'ft',
+    boilLabel: '물 끓는점',
+    oxygenLabel: '해수면 대비 산소 비율',
+    sunMoonTitle: '2. 태양·달 방위각, 고도 및 그림자 나침반',
+    sunMoonSub: '풍경 사진 골든아워, 능선 역광, 월출 정렬 구도를 사전에 계산하세요.',
+    presetLabel: '추천 장소 선택',
+    latLabel: '위도',
+    lngLabel: '경도',
+    timeLabel: '관측 날짜 및 시각',
+    useGpsBtn: '내 GPS 위치 사용',
+    sunLabel: '태양 위치',
+    moonLabel: '달 위치',
+    shadowLabel: '그림자 방향',
+    shadowRatioLabel: '그림자 길이 (1m 기준)',
+    illumLabel: '달 밝기 비율',
+    coordTitle: '3. 실시간 GPS 고도 & DMS 좌표 변환',
+    coordSub: '개인정보 보호: 버튼 클릭 시에만 로컬에서 좌표를 읽습니다. 등산 오프라인 환경에서는 고도계 나침반 앱을 함께 사용하세요.',
+    dmsOutput: '도분초 (DMS) 형식',
+    copyBtn: 'DMS 복사',
+    copiedBtn: '복사됨!',
+    gpsBtn: '기기 GPS 고도 읽기',
+    gpsIdle: '버튼을 눌러 브라우저 GPS 좌표와 고도를 읽어옵니다.',
+    goldenLink: '골든아워 빛 방향 플래너 열기 ↗',
+    backLanding: '← 고도계 나침반 소개로 돌아가기',
+  },
 };
 
 const ui = copyByLang[lang as keyof typeof copyByLang] || copyByLang.en;
-const backHref = lang === 'zh'
-  ? '/zh/compass-altimeter/'
-  : lang === 'zh-tw'
-    ? '/zh-tw/compass-altimeter/'
-    : lang === 'ja'
-      ? '/ja/compass-altimeter/'
-      : lang === 'de'
-        ? '/de/compass-altimeter/'
-        : '/compass-altimeter/';
+const backHref = compassPath(lang);
 
 const presets = [
   { name: 'Mount Fuji (3,776 m)', lat: 35.3606, lng: 138.7274 },

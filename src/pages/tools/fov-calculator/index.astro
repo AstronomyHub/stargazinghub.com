@@ -2,7 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import FovCalculatorTool from '../../../components/growth/FovCalculatorTool.astro';
 import { siteUrl } from '../../../data/appKnowledge';
-import { growthHreflangAlternates } from '../../../data/growthHub';
+import { fovFaqsByLang, toolHreflangAlternates } from '../../../data/growthHub';
 
 const pageUrl = `${siteUrl}/tools/fov-calculator/`;
 const structuredData = [
@@ -16,13 +16,22 @@ const structuredData = [
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: fovFaqsByLang.en.map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
 ];
 ---
 <Layout
   title="Astrophotography FOV & NPF Shutter Calculator | Stargazing Hub"
-  description="Simulate camera & telescope field of view (FOV) against M31, M42, and M45, and compute sharper NPF vs. 500-Rule exposure limits."
+  description="Simulate camera & telescope field of view (FOV) against M31, M42, and M45, compare 500-Rule vs. NPF Rule limits, and plan astrophotography framing."
   lang="en"
-  alternateLinks={growthHreflangAlternates('/tools/fov-calculator/')}
+  alternateLinks={toolHreflangAlternates('/tools/fov-calculator/')}
   structuredData={structuredData}
 >
   <FovCalculatorTool lang="en" />

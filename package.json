@@ -9,6 +9,7 @@
     "test": "node --experimental-strip-types --test src/utils/*.test.ts",
     "check:site": "node scripts/check-site.mjs",
     "verify": "npm test && npm run build && npm run check:site",
+    "indexnow": "node scripts/submit-indexnow.mjs",
     "sync:promo-screenshots": "node scripts/sync-localized-promo-screenshots.mjs",
     "astro": "astro"
   },

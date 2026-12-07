@@ -1,0 +1,49 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import Footer from '../../../../components/Footer.astro';
+import CompassFieldTools from '../../../../components/CompassFieldTools.astro';
+import { translations } from '../../../../i18n/ui';
+import { siteUrl } from '../../../../data/appKnowledge';
+import { compassToolsAlternateLinks } from '../../../../data/compassExtras';
+
+const lang = 'es';
+const t = translations[lang];
+const pageUrl = `${siteUrl}/es/compass-altimeter/tools/`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Calculadora de Altitud Barométrica y Brújula Solar/Lunar',
+    url: pageUrl,
+    inLanguage: 'es',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: 'Convierte presión hPa en altitud, calcula el punto de ebullición en montaña y visualiza el azimut de Sol y Luna en una brújula interactiva.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: `${siteUrl}/es/` },
+      { '@type': 'ListItem', position: 2, name: 'Brújula Altímetro', item: `${siteUrl}/es/compass-altimeter/` },
+      { '@type': 'ListItem', position: 3, name: 'Herramientas Web', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Calculadora de Altitud, Barómetro y Azimut Solar/Lunar | Brújula Altímetro"
+  description="Convierte presión barométrica en altitud, revisa el oxígeno relativo y calcula dirección de luz solar, lunar y sombra desde tu navegador."
+  image="/compass/og-compass.jpg"
+  lang={lang}
+  appEntity="compass"
+  alternateLinks={compassToolsAlternateLinks}
+  structuredData={structuredData}
+>
+  <CompassFieldTools lang={lang} />
+  <Footer t={t} lang={lang} />
+</Layout>

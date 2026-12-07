@@ -19,10 +19,11 @@ const t = translations[lang as keyof typeof translations] || translations.en;
 const l = target.locales[loc];
 
 const defaultCity = destinations[0]!;
+const buildNow = new Date();
 const initialNight = computeTargetNightSummary(
-  2026,
-  12,
-  7,
+  buildNow.getUTCFullYear(),
+  buildNow.getUTCMonth() + 1,
+  buildNow.getUTCDate(),
   defaultCity.lat,
   defaultCity.lng,
   defaultCity.utcOffsetHours,

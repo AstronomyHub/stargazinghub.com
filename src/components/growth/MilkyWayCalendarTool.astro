@@ -1,9 +1,11 @@
 ---
 import ContentDownload from '../ContentDownload.astro';
+import EmbedCodeBox from './EmbedCodeBox.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
 import { destinations } from '../../data/destinationsData';
-import { getMonthNames, growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import { getMonthNames, normalizeGrowthLocale, normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
+import { compassPath } from '../../data/compassContent';
 import {
   computeMonthlyMilkyWaySummary,
   computeTargetNightSummary,
@@ -17,168 +19,202 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const loc: ToolLocale = normalizeToolLocale(lang);
+const destLoc = normalizeGrowthLocale(loc);
 const t = translations[lang as keyof typeof translations] || translations.en;
 const monthNames = getMonthNames(loc);
 
-// Default SSR benchmark snapshot (June 2027 at Tokyo / Mount Fuji corridor for crawlable pre-render)
+// Default SSR benchmark snapshot (June next peak + live tonight summary for Mount Fuji)
+const buildNow = new Date();
 const defaultLat = 35.3606;
 const defaultLng = 138.7274;
 const defaultOffset = 9;
 const initialSummary = computeMonthlyMilkyWaySummary(2027, 6, defaultLat, defaultLng, defaultOffset);
-const tonightBenchmark = computeTargetNightSummary(2026, 12, 7, defaultLat, defaultLng, defaultOffset, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+const tonightBenchmark = computeTargetNightSummary(
+  buildNow.getUTCFullYear(),
+  buildNow.getUTCMonth() + 1,
+  buildNow.getUTCDate(),
+  defaultLat,
+  defaultLng,
+  defaultOffset,
+  GALACTIC_CORE_RA_HOURS,
+  GALACTIC_CORE_DEC_DEG
+);
 
 const cityOptions = destinations.map((d) => ({
   slug: d.slug,
-  label: d.locales[loc].name,
+  label: d.locales[destLoc].name,
   lat: d.lat,
   lng: d.lng,
   offset: d.utcOffsetHours,
 }));
 
-const copy = {
+const dict: Record<ToolLocale, {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  toolsHub: string;
+  presetLabel: string;
+  latLabel: string;
+  lngLabel: string;
+  tzLabel: string;
+  yearLabel: string;
+  monthLabel: string;
+  gpsBtn: string;
+  tonightTitle: string;
+  riseLbl: string;
+  transitLbl: string;
+  setLbl: string;
+  maxAltLbl: string;
+  monthGridTitle: string;
+  colDate: string;
+  colDarkHours: string;
+  colMaxAlt: string;
+  colMoon: string;
+  colWindow: string;
+  colStatus: string;
+  primeLbl: string;
+  okLbl: string;
+  moonLbl: string;
+  ctaCompass: string;
+  faqTitle: string;
+  faqs: Array<{ q: string; a: string }>;
+  hrsSuffix: string;
+}> = {
   en: {
     eyebrow: 'Milky Way Planner Tool',
     title: 'Milky Way Galactic Core Visibility Calendar (2026–2027)',
     lead: 'Find exact dates each month when the bright Sagittarius Galactic Core climbs above your horizon during dark moonless hours—computed locally in your browser.',
-    toolsHub: 'Tools',
-    presetLabel: 'Location preset',
-    latLabel: 'Latitude',
-    lngLabel: 'Longitude',
-    tzLabel: 'UTC Offset (hours)',
-    yearLabel: 'Year',
-    monthLabel: 'Month',
-    gpsBtn: 'Use my GPS location',
-    tonightTitle: 'Tonight & Selected Date Snapshot',
-    riseLbl: 'Core Rise',
-    transitLbl: 'Peak Transit',
-    setLbl: 'Core Set',
-    maxAltLbl: 'Max Altitude',
+    toolsHub: 'Tools', presetLabel: 'Location preset', latLabel: 'Latitude', lngLabel: 'Longitude', tzLabel: 'UTC Offset (hours)',
+    yearLabel: 'Year', monthLabel: 'Month', gpsBtn: 'Use my GPS location',
+    tonightTitle: 'Tonight & Selected Date Snapshot', riseLbl: 'Core Rise', transitLbl: 'Peak Transit', setLbl: 'Core Set', maxAltLbl: 'Max Altitude',
     monthGridTitle: 'Daily Milky Way Core & Moon Interference Table',
-    colDate: 'Date',
-    colDarkHours: 'Dark Core Window',
-    colMaxAlt: 'Peak Alt',
-    colMoon: 'Moon Light',
-    colWindow: 'Rise → Transit → Set',
-    colStatus: 'Verdict',
-    primeLbl: 'Prime Dark Night',
-    okLbl: 'Visible',
-    moonLbl: 'Bright Moon / Low',
-    ctaCompass: 'Check Golden Hour & Ridge Azimuth in Compass Altimeter →',
+    colDate: 'Date', colDarkHours: 'Dark Core Window', colMaxAlt: 'Peak Alt', colMoon: 'Moon Light', colWindow: 'Rise → Transit → Set', colStatus: 'Verdict',
+    primeLbl: 'Prime Dark Night', okLbl: 'Visible', moonLbl: 'Bright Moon / Low',
+    ctaCompass: 'Check Ridge Azimuth in Compass Altimeter →',
     faqTitle: 'Frequently Asked Questions',
     faqs: [
-      { q: 'When is the Milky Way Galactic Core visible in 2026–2027?', a: 'In Northern Hemisphere mid-latitudes, the bright Sagittarius Galactic Core is visible before dawn from late February through April, spans midnight in May–July, shines in the evening sky August–October, and hides behind the Sun in December–January.' },
-      { q: 'What defines a "Prime Dark Night" in this calendar?', a: 'A night with at least 1.5 hours where the Galactic Core sits above 15° elevation in full astronomical/nautical twilight (Sun <= -12°) while Moon illumination stays at or below 30%.' },
+      { q: 'When is the Milky Way Galactic Core visible in 2026–2027?', a: 'In Northern mid-latitudes, the bright Galactic Core shines pre-dawn late Feb–April, spans midnight May–July, sits in the evening sky Aug–Oct, and sits behind the Sun Dec–Jan.' },
+      { q: 'What defines a "Prime Dark Night"?', a: 'At least 1.5 hours with the Galactic Core above 15° in twilight <= -12° while Moon illumination stays <= 30%.' },
     ],
+    hrsSuffix: 'h',
   },
   zh: {
     eyebrow: '银河摄影在线计算器',
     title: '2026–2027 银河系中心（银心）升落与暗夜日历',
     lead: '输入任何经纬度或点击使用当前定位，即可实时查看全年每月哪几天既有银心高悬、又避开月光干扰，直接筛选出「绝佳无月银河夜」。',
-    toolsHub: '在线工具',
-    presetLabel: '快速选择观星地 / 城市',
-    latLabel: '纬度 (Latitude)',
-    lngLabel: '经度 (Longitude)',
-    tzLabel: '时区偏移 (UTC+小时)',
-    yearLabel: '年份',
-    monthLabel: '月份',
-    gpsBtn: '使用当前位置',
-    tonightTitle: '当晚银心运行核心参数',
-    riseLbl: '银心升起',
-    transitLbl: '过中天（最高）',
-    setLbl: '银心落下',
-    maxAltLbl: '最高仰角',
+    toolsHub: '在线工具', presetLabel: '快速选择观星地 / 城市', latLabel: '纬度', lngLabel: '经度', tzLabel: '时区 (UTC+小时)',
+    yearLabel: '年份', monthLabel: '月份', gpsBtn: '使用当前位置',
+    tonightTitle: '当晚银心运行核心参数', riseLbl: '银心升起', transitLbl: '过中天（最高）', setLbl: '银心落下', maxAltLbl: '最高仰角',
     monthGridTitle: '逐日银心暗夜窗口与月光对照表',
-    colDate: '日期',
-    colDarkHours: '无日光高悬时长',
-    colMaxAlt: '最高仰角',
-    colMoon: '月面亮度',
-    colWindow: '升起 → 中天 → 落下',
-    colStatus: '推荐评级',
-    primeLbl: '绝佳暗夜',
-    okLbl: '可拍银河',
-    moonLbl: '月光强或偏低',
+    colDate: '日期', colDarkHours: '有效黑夜时长', colMaxAlt: '最高仰角', colMoon: '月面照度', colWindow: '升起 → 中天 → 落下', colStatus: '评级',
+    primeLbl: '绝佳暗夜', okLbl: '可拍银河', moonLbl: '月光强或偏低',
     ctaCompass: '用海拔指南针确认山脊方位与日照时刻 →',
     faqTitle: '常见问题',
     faqs: [
       { q: '北半球每年什么时候能拍到银河银心？', a: '2 月下旬至 4 月需凌晨下半夜拍，5–7 月午夜全夜高悬，8–10 月入夜前半夜即可直接拍摄；12 月到次年 1 月银心位于太阳背后白天升落，夜晚不可见。' },
       { q: '表格里的「绝佳暗夜」是怎么判断的？', a: '当晚银心处于 ≥15° 仰角且太阳深度 ≤-12° 的有效可拍时间不少于 1.5 小时，同时月面照度 ≤30% 的低月害夜晚。' },
     ],
+    hrsSuffix: ' 小时',
   },
   'zh-tw': {
     eyebrow: '銀河攝影線上計算器',
     title: '2026–2027 銀河系中心（銀心）升落與暗夜日曆',
-    lead: '選擇台灣合歡山、阿里山或自訂 GPS 座標，立即列出當月每日銀心升起時間、最高仰角與月光照明比例，精準鎖定最佳無月銀河夜。',
-    toolsHub: '線上工具',
-    presetLabel: '快速選擇地點',
-    latLabel: '緯度',
-    lngLabel: '經度',
-    tzLabel: '時區偏移 (UTC)',
-    yearLabel: '年份',
-    monthLabel: '月份',
-    gpsBtn: '使用目前位置',
-    tonightTitle: '今晚銀心關鍵數據',
-    riseLbl: '銀心升起',
-    transitLbl: '中天最高時刻',
-    setLbl: '銀心落下',
-    maxAltLbl: '最高仰角',
+    lead: '選擇合歡山、阿里山或自訂 GPS 座標，立即列出當月每日銀心升起時間、最高仰角與月光比例，精準鎖定最佳無月銀河夜。',
+    toolsHub: '線上工具', presetLabel: '快速選擇地點', latLabel: '緯度', lngLabel: '經度', tzLabel: '時區偏移 (UTC)',
+    yearLabel: '年份', monthLabel: '月份', gpsBtn: '使用目前位置',
+    tonightTitle: '今晚銀心關鍵數據', riseLbl: '銀心升起', transitLbl: '中天最高時刻', setLbl: '銀心落下', maxAltLbl: '最高仰角',
     monthGridTitle: '逐日銀心暗夜時數與月相表',
-    colDate: '日期',
-    colDarkHours: '有效黑夜時數',
-    colMaxAlt: '最高仰角',
-    colMoon: '月面亮度',
-    colWindow: '升起 → 中天 → 落下',
-    colStatus: '評級',
-    primeLbl: '絕佳暗夜',
-    okLbl: '可拍攝',
-    moonLbl: '月光強或過低',
+    colDate: '日期', colDarkHours: '有效黑夜時數', colMaxAlt: '最高仰角', colMoon: '月面亮度', colWindow: '升起 → 中天 → 落下', colStatus: '評級',
+    primeLbl: '絕佳暗夜', okLbl: '可拍攝', moonLbl: '月光強或過低',
     ctaCompass: '前往海拔指南針現場工具確認方位 →',
     faqTitle: '常見問題',
-    faqs: [
-      { q: '合歡山幾月最容易拍到夏季銀河？', a: '4–5 月凌晨最適合拍銀河拱橋橫跨合歡主峰；6–8 月入夜不久銀心即高掛南方，搭配新月前後暗空效果最震撼。' },
-    ],
+    faqs: [{ q: '合歡山幾月最適合拍夏季銀河？', a: '4–5 月凌晨適合銀河拱橋；6–8 月入夜不久銀心即高掛南方，搭配新月前後暗空效果最震撼。' }],
+    hrsSuffix: ' 小時',
   },
   ja: {
     eyebrow: '天の川出現プランナー',
     title: '2026〜2027年 天の川（銀河中心部）出現＆暗夜カレンダー',
     lead: '都市やGPS座標を指定するだけで、天の川の濃い中心部が月の出の影響を受けずに見られるベストな日程と昇没時刻を日別に計算します。',
-    toolsHub: '計算ツール',
-    presetLabel: 'スポットを選択',
-    latLabel: '緯度',
-    lngLabel: '経度',
-    tzLabel: '時差 (UTC+時間)',
-    yearLabel: '年',
-    monthLabel: '月',
-    gpsBtn: '現在地を使用',
-    tonightTitle: '今夜の銀河中心データ',
-    riseLbl: '銀河中心の出',
-    transitLbl: '南中時刻',
-    setLbl: '銀河中心の没',
-    maxAltLbl: '最大高度',
+    toolsHub: '計算ツール', presetLabel: 'スポットを選択', latLabel: '緯度', lngLabel: '経度', tzLabel: '時差 (UTC+時間)',
+    yearLabel: '年', monthLabel: '月', gpsBtn: '現在地を使用',
+    tonightTitle: '今夜の銀河中心データ', riseLbl: '銀河中心の出', transitLbl: '南中時刻', setLbl: '銀河中心の没', maxAltLbl: '最大高度',
     monthGridTitle: '日別 天の川・月明かり一覧',
-    colDate: '日付',
-    colDarkHours: '暗い観察時間',
-    colMaxAlt: '最大高度',
-    colMoon: '月齢照度',
-    colWindow: '出 → 南中 → 没',
-    colStatus: '判定',
-    primeLbl: 'ベスト暗夜',
-    okLbl: '観察可能',
-    moonLbl: '月明/低空',
+    colDate: '日付', colDarkHours: '暗い観察時間', colMaxAlt: '最大高度', colMoon: '月齢照度', colWindow: '出 → 南中 → 没', colStatus: '判定',
+    primeLbl: 'ベスト暗夜', okLbl: '観察可能', moonLbl: '月明/低空',
     ctaCompass: '高度計コンパスで山稜の方角を確認 →',
     faqTitle: 'よくある質問',
-    faqs: [
-      { q: '日本で天の川が撮りやすい時期はいつですか？', a: '3〜5月は未明の東〜南東に低いアーチ状で現れ、6〜8月は夜半頃に高く昇ります。9〜10月は宵のうちに南西へ傾きます。' },
-    ],
+    faqs: [{ q: '日本で天の川が撮りやすい時期はいつですか？', a: '3〜5月は未明の東〜南東に低いアーチ状で現れ、6〜8月は夜半頃に高く昇ります。' }],
+    hrsSuffix: '時間',
   },
-}[loc];
+  de: {
+    eyebrow: 'Milchstraßen-Planer',
+    title: 'Milchstraßen-Sichtbarkeitskalender (2026–2027)',
+    lead: 'Berechne für jeden Ort exakt die Tage, an denen das Galaktische Zentrum hoch genug steht und kein helles Mondlicht stört.',
+    toolsHub: 'Rechner', presetLabel: 'Ort / Stadt wählen', latLabel: 'Breitengrad', lngLabel: 'Längengrad', tzLabel: 'UTC-Versatz (Std.)',
+    yearLabel: 'Jahr', monthLabel: 'Monat', gpsBtn: 'GPS-Standort nutzen',
+    tonightTitle: 'Heutige Werte (Galaktisches Zentrum)', riseLbl: 'Aufgang', transitLbl: 'Kulmination', setLbl: 'Untergang', maxAltLbl: 'Max. Höhe',
+    monthGridTitle: 'Tageskalender: Dunkelstunden & Mondlicht',
+    colDate: 'Datum', colDarkHours: 'Dunkle Sichtbarkeit', colMaxAlt: 'Max. Höhe', colMoon: 'Mondlicht', colWindow: 'Auf → Peak → Unter', colStatus: 'Bewertung',
+    primeLbl: 'Top Dark-Sky-Nacht', okLbl: 'Sichtbar', moonLbl: 'Mond / Zu tief',
+    ctaCompass: 'Bergrücken-Azimut mit Kompass prüfen →',
+    faqTitle: 'Häufige Fragen',
+    faqs: [{ q: 'Wann ist die Milchstraße in Deutschland sichtbar?', a: 'Das helle Zentrum zeigt sich von Ende Februar bis April vor Sonnenaufgang, Mai bis Juli um Mitternacht und August bis Oktober am Abend.' }],
+    hrsSuffix: ' Std.',
+  },
+  fr: {
+    eyebrow: 'Planificateur Voie Lactée',
+    title: 'Calendrier de Visibilité de la Voie Lactée (2026–2027)',
+    lead: 'Trouvez jour par jour les meilleures nuits sans lune où le Cœur Galactique monte au-dessus de votre horizon.',
+    toolsHub: 'Outils', presetLabel: 'Ville ou spot', latLabel: 'Latitude', lngLabel: 'Longitude', tzLabel: 'Décalage UTC (h)',
+    yearLabel: 'Année', monthLabel: 'Mois', gpsBtn: 'Utiliser ma position GPS',
+    tonightTitle: 'Éphémérides du Cœur Galactique ce soir', riseLbl: 'Lever', transitLbl: 'Transit max', setLbl: 'Coucher', maxAltLbl: 'Hauteur max',
+    monthGridTitle: 'Calendrier quotidien : nuit noire & Lune',
+    colDate: 'Date', colDarkHours: 'Fenêtre sombre', colMaxAlt: 'Hauteur max', colMoon: 'Lune', colWindow: 'Lever → Transit → Coucher', colStatus: 'Verdict',
+    primeLbl: 'Nuit idéale', okLbl: 'Visible', moonLbl: 'Lune forte / bas',
+    ctaCompass: 'Vérifier l’azimut avec Boussole Altimètre →',
+    faqTitle: 'Questions fréquentes',
+    faqs: [{ q: 'Quand photographier la Voie Lactée en France ?', a: 'De fin février à avril avant l’aube, de mai à juillet en milieu de nuit, et d’août à octobre dès la fin du crépuscule.' }],
+    hrsSuffix: 'h',
+  },
+  es: {
+    eyebrow: 'Planificador Vía Láctea',
+    title: 'Calendario del Núcleo de la Vía Láctea (2026–2027)',
+    lead: 'Encuentra los días exactos de cada mes con el centro galáctico alto en cielo oscuro y sin interferencia lunar.',
+    toolsHub: 'Herramientas', presetLabel: 'Ciudad o destino', latLabel: 'Latitud', lngLabel: 'Longitud', tzLabel: 'Zona UTC (h)',
+    yearLabel: 'Año', monthLabel: 'Mes', gpsBtn: 'Usar mi GPS',
+    tonightTitle: 'Datos del Núcleo Galáctico esta noche', riseLbl: 'Salida', transitLbl: 'Tránsito', setLbl: 'Puesta', maxAltLbl: 'Altura Máx.',
+    monthGridTitle: 'Tabla diaria de oscuridad y luz lunar',
+    colDate: 'Fecha', colDarkHours: 'Ventana oscura', colMaxAlt: 'Alt. Máx.', colMoon: 'Luz Lunar', colWindow: 'Salida → Tránsito → Puesta', colStatus: 'Estado',
+    primeLbl: 'Noche Prime', okLbl: 'Visible', moonLbl: 'Luna alta / bajo',
+    ctaCompass: 'Comprobar azimut en Brújula Altímetro →',
+    faqTitle: 'Preguntas frecuentes',
+    faqs: [{ q: '¿Qué meses son mejores para ver el centro galáctico?', a: 'En el hemisferio norte, de marzo a abril antes del amanecer, mayo a julio en medianoche y agosto a octubre al anochecer.' }],
+    hrsSuffix: 'h',
+  },
+  ko: {
+    eyebrow: '은하수 촬영 달력',
+    title: '2026–2027 은하수 중심부 출몰 및 암야 달력',
+    lead: '도시나 GPS 좌표를 선택하면 달빛 방해 없이 은하수가 선명하게 떠오르는 최적 날짜와 고도를 일별로 계산합니다.',
+    toolsHub: '도구', presetLabel: '관측지 / 도시 선택', latLabel: '위도', lngLabel: '경도', tzLabel: 'UTC 시차 (시간)',
+    yearLabel: '연도', monthLabel: '월', gpsBtn: '내 GPS 위치 사용',
+    tonightTitle: '오늘 밤 은하수 핵심 데이터', riseLbl: '은하수 뜨는 시각', transitLbl: '남중 (최고 고도)', setLbl: '지는 시각', maxAltLbl: '최고 고도',
+    monthGridTitle: '일별 은하수 관측 창 & 달빛 테이블',
+    colDate: '날짜', colDarkHours: '어두운 관측 시간', colMaxAlt: '최고 고도', colMoon: '달 밝기', colWindow: '출 → 남중 → 몰', colStatus: '추천도',
+    primeLbl: '최적 암야', okLbl: '관측 가능', moonLbl: '달빛/고도 낮음',
+    ctaCompass: '고도계 나침반으로 산 능선 방위 확인 →',
+    faqTitle: '자주 묻는 질문',
+    faqs: [{ q: '한국에서 은하수 촬영하기 가장 좋은 시기는 언제인가요?', a: '3~5월은 새벽 동남쪽 하늘, 6~8월은 자정 전후 남쪽 하늘, 9~10월은 초저녁 서남쪽에서 가장 잘 보입니다.' }],
+    hrsSuffix: '시간',
+  },
+};
 
+const copy = dict[loc];
 const clientI18n = {
   primeLbl: copy.primeLbl,
   okLbl: copy.okLbl,
   moonLbl: copy.moonLbl,
-  belowLbl: '—',
-  hrsSuffix: loc === 'en' ? 'h' : loc === 'ja' ? '時間' : loc === 'zh-tw' ? ' 小時' : ' 小时',
+  hrsSuffix: copy.hrsSuffix,
 };
 ---
 
@@ -189,7 +225,7 @@ const clientI18n = {
         <ol>
           <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href={growthPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
+          <li><a href={toolPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
           <li aria-hidden="true">/</li>
           <li aria-current="page">{copy.eyebrow}</li>
         </ol>
@@ -243,7 +279,7 @@ const clientI18n = {
 
         <div class="gh-actions">
           <button type="button" id="mw-gps-btn" class="gh-btn">{copy.gpsBtn}</button>
-          <a href={growthPath(loc, '/compass-altimeter/')} class="gh-btn gh-btn-secondary">{copy.ctaCompass}</a>
+          <a href={compassPath(loc)} class="gh-btn gh-btn-secondary">{copy.ctaCompass}</a>
         </div>
 
         <h2 class="gh-h2" style="font-size:1.15rem;margin-bottom:0.85rem;">{copy.tonightTitle}</h2>
@@ -290,7 +326,7 @@ const clientI18n = {
             {initialSummary.map((row) => (
               <tr class={row.bestNight ? 'is-prime' : undefined}>
                 <td>{row.dateStr}</td>
-                <td>{row.darkVisibleHours}{clientI18n.hrsSuffix}</td>
+                <td>{row.darkVisibleHours}{copy.hrsSuffix}</td>
                 <td>{row.maxAltitudeDeg}°</td>
                 <td>{row.moonIlluminationPercent}%</td>
                 <td>{`${row.riseTime ?? '--'} → ${row.transitTime ?? '--'} → ${row.setTime ?? '--'}`}</td>
@@ -318,6 +354,14 @@ const clientI18n = {
           </article>
         ))}
       </div>
+
+      <EmbedCodeBox
+        lang={loc}
+        embedPath="/embed/milky-way/"
+        targetToolSubpath="/tools/milky-way-calendar/"
+        widgetName="Milky Way Core Calculator"
+        height={240}
+      />
     </div>
   </section>
 

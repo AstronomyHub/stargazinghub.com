@@ -1,6 +1,7 @@
 ---
 import { astronomyEvents, astronomyEventsReviewedAt } from '../data/astronomyEvents';
 import { getAstronomyEventCopy } from '../i18n/astronomyEvents';
+import { getGrowthNavLabels, toolPath } from '../data/growthHub';
 
 interface Props {
   lang?: string;
@@ -8,6 +9,7 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const copy = getAstronomyEventCopy(lang);
+const growthNav = getGrowthNavLabels(lang);
 const recentCutoff = Date.now() - 6 * 60 * 60 * 1000;
 const upcomingEvents = astronomyEvents.filter((event) => new Date(event.startsAt).getTime() >= recentCutoff);
 
@@ -41,10 +43,16 @@ const sourceSeparator = lang === 'zh' || lang === 'zh-tw' || lang === 'ja' ? '�
       <header class="astronomy-events-intro home-section-header" data-motion-header>
         <h2 id="astronomy-events-title">{copy.title}</h2>
         <p>{copy.subtitle}</p>
-        <a class="home-events-link" href="#download" data-feature="astronomy-events" data-placement="events">
-          {copy.featureLink}
-          <span aria-hidden="true">↓</span>
-        </a>
+        <div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:baseline;">
+          <a class="home-events-link" href="#download" data-feature="astronomy-events" data-placement="events">
+            {copy.featureLink}
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="home-events-link" href={toolPath(lang, '/events/')}>
+            {growthNav.events}
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </header>
 
       <div class="astronomy-events-list" role="list" data-motion-panel>

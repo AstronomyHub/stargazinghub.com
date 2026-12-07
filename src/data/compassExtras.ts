@@ -11,10 +11,9 @@ export interface CompassExtra {
 }
 
 export function compassToolsPath(lang: string): string {
-  if (lang === 'zh') return '/zh/compass-altimeter/tools/';
-  if (lang === 'zh-tw') return '/zh-tw/compass-altimeter/tools/';
-  if (lang === 'ja') return '/ja/compass-altimeter/tools/';
-  if (lang === 'de') return '/de/compass-altimeter/tools/';
+  if (['zh', 'zh-tw', 'ja', 'de', 'fr', 'es', 'ko'].includes(lang)) {
+    return `/${lang}/compass-altimeter/tools/`;
+  }
   return '/compass-altimeter/tools/';
 }
 
@@ -25,6 +24,9 @@ export const compassToolsAlternateLinks: Array<{ hreflang: string; path: string 
   { hreflang: 'zh-Hant', path: '/zh-tw/compass-altimeter/tools/' },
   { hreflang: 'ja', path: '/ja/compass-altimeter/tools/' },
   { hreflang: 'de', path: '/de/compass-altimeter/tools/' },
+  { hreflang: 'fr', path: '/fr/compass-altimeter/tools/' },
+  { hreflang: 'es', path: '/es/compass-altimeter/tools/' },
+  { hreflang: 'ko', path: '/ko/compass-altimeter/tools/' },
 ];
 
 const en: CompassExtra = {

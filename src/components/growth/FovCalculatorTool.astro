@@ -1,9 +1,10 @@
 ---
 import ContentDownload from '../ContentDownload.astro';
+import EmbedCodeBox from './EmbedCodeBox.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
 import { skyTargets } from '../../data/skyTargetsData';
-import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import { fovFaqsByLang, normalizeGrowthLocale, normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
 import { computeFovAndExposure } from '../../utils/astronomy-engine';
 import '../../styles/growth-hub.css';
 
@@ -12,7 +13,8 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const loc: ToolLocale = normalizeToolLocale(lang);
+const targetLoc = normalizeGrowthLocale(loc);
 const t = translations[lang as keyof typeof translations] || translations.en;
 
 const sensors = [
@@ -28,7 +30,7 @@ const sensors = [
 
 const targetOptions = skyTargets.map((st) => ({
   slug: st.slug,
-  label: `${st.locales[loc].name} (${st.angularSizeLabel})`,
+  label: `${st.locales[targetLoc].name} (${st.angularSizeLabel})`,
   sizeDeg: st.angularSizeArcmin / 60,
   decDeg: st.decDeg,
   recFocal: st.recommendedFocalMm,
@@ -36,92 +38,152 @@ const targetOptions = skyTargets.map((st) => ({
 
 const initialCalc = computeFovAndExposure(36, 24, 200, 2.8, 5.9, 41.27);
 
-const copy = {
+const focalBenchmarks = [14, 20, 24, 35, 50, 85, 135, 200].map((fl) => ({
+  focal: fl,
+  ff: computeFovAndExposure(36, 24, fl, 2.0, 5.9, 0),
+  apsc: computeFovAndExposure(23.5, 15.6, fl, 2.0, 3.9, 0),
+}));
+
+const dict: Record<ToolLocale, {
+  eyebrow: string; title: string; lead: string; toolsHub: string;
+  sensorLbl: string; focalLbl: string; apertureLbl: string; pixelLbl: string; targetLbl: string; decLbl: string;
+  fovBoxLbl: string; diagLbl: string; rule500Lbl: string; npfLbl: string; svgTitle: string;
+  fitNoteOk: string; fitNoteTight: string; fitNoteSmall: string; appCta: string;
+  benchTitle: string; benchSub: string; colFocal: string; colFfFov: string; colFfNpf: string; colApscNpf: string; colRule500: string;
+  faqTitle: string;
+}> = {
   en: {
-    eyebrow: 'Astrophotography Framing & Exposure',
-    title: 'Telescope / Lens FOV & NPF Shutter Calculator',
+    eyebrow: 'Astrophotography Framing & Exposure', title: 'Telescope / Lens FOV & NPF Shutter Calculator',
     lead: 'Preview exact camera framing against famous nebulae and galaxies, and compute sharper pinpoint shutter limits using both the 500-Rule and pixel-accurate NPF Rule.',
-    toolsHub: 'Tools',
-    sensorLbl: 'Camera Sensor Preset',
-    focalLbl: 'Focal Length (mm)',
-    apertureLbl: 'Aperture (f/)',
-    pixelLbl: 'Pixel Pitch (µm)',
-    targetLbl: 'Compare Against Target',
-    decLbl: 'Target Declination (°)',
-    fovBoxLbl: 'Sensor Field of View (W × H)',
-    diagLbl: 'Diagonal FOV & Pixel Scale',
-    rule500Lbl: '500-Rule Max Shutter (Approx)',
-    npfLbl: 'NPF Pinpoint Shutter (Untracked)',
-    svgTitle: 'Framing Preview (Sensor Box vs Target Diameter)',
+    toolsHub: 'Tools', sensorLbl: 'Camera Sensor Preset', focalLbl: 'Focal Length (mm)', apertureLbl: 'Aperture (f/)',
+    pixelLbl: 'Pixel Pitch (µm)', targetLbl: 'Compare Against Target', decLbl: 'Target Declination (°)',
+    fovBoxLbl: 'Sensor Field of View (W × H)', diagLbl: 'Diagonal FOV & Pixel Scale', rule500Lbl: '500-Rule Max Shutter (Approx)',
+    npfLbl: 'NPF Pinpoint Shutter (Untracked)', svgTitle: 'Framing Preview (Sensor Box vs Target Diameter)',
     fitNoteOk: 'Target fits comfortably inside frame with composition margin.',
     fitNoteTight: 'Tight framing—consider shorter focal length or multi-panel mosaic.',
     fitNoteSmall: 'Target occupies a small fraction of frame—longer focal length resolves more detail.',
     appCta: 'Preview Real-Sky Viewfinder & Mosaic Grids inside Stargazing Hub →',
+    benchTitle: '500-Rule vs. NPF Rule Shutter Reference (f/2.0, Celestial Equator Dec 0°)',
+    benchSub: 'Comparison across common astrophotography focal lengths for Full Frame (5.9 µm) and APS-C (3.9 µm) sensors.',
+    colFocal: 'Focal', colFfFov: 'Full Frame FOV', colFfNpf: 'FF NPF Shutter', colApscNpf: 'APS-C NPF Shutter', colRule500: '500-Rule Ref',
+    faqTitle: 'FOV & NPF Exposure FAQ',
   },
   zh: {
-    eyebrow: '深空与星空摄影计算器',
-    title: '相机/望远镜视场角 (FOV) 与 NPF 防拖尾快门计算器',
+    eyebrow: '深空与星空摄影计算器', title: '相机/望远镜视场角 (FOV) 与 NPF 防拖尾快门计算器',
     lead: '对比全画幅、APS-C、手机主摄及 ZWO 相机在各焦距下的真实取景框大小，同时精准计算 NPF 法则与 500 法则下的最长不拖尾快门秒数。',
-    toolsHub: '在线工具',
-    sensorLbl: '传感器 / 相机型号',
-    focalLbl: '镜头或望远镜焦距 (mm)',
-    apertureLbl: '光圈值 (f/)',
-    pixelLbl: '像元尺寸 (µm)',
-    targetLbl: '对比天体目标大小',
-    decLbl: '目标赤纬 (°)',
-    fovBoxLbl: '水平 × 垂直视场角',
-    diagLbl: '对角线视场 & 像元分辨率',
-    rule500Lbl: '传统 500 法则建议快门',
-    npfLbl: '高精度 NPF 法则快门（不拖线）',
-    svgTitle: '取景框对比预览（外框=传感器画面 · 虚线圆=目标视尺寸）',
+    toolsHub: '在线工具', sensorLbl: '传感器 / 相机型号', focalLbl: '焦距 (mm)', apertureLbl: '光圈值 (f/)',
+    pixelLbl: '像元尺寸 (µm)', targetLbl: '对比天体目标大小', decLbl: '目标赤纬 (°)',
+    fovBoxLbl: '水平 × 垂直视场角', diagLbl: '对角线视场 & 像元分辨率', rule500Lbl: '传统 500 法则参考快门',
+    npfLbl: '高精度 NPF 法则快门（不拖线）', svgTitle: '取景框对比预览',
     fitNoteOk: '目标完整落在画框黄金比例范围内，可直接单张拍摄。',
     fitNoteTight: '目标接近撑满或超出视场，建议缩短焦距或用天文通拍多张马赛克拼接。',
     fitNoteSmall: '目标占画面比例较小，适合大广角带地景或尝试更长焦距特写。',
     appCta: '打开天文通「取景框模拟 / 马赛克规划」功能介绍 →',
+    benchTitle: '常用焦段快门速度速查表：500 法则 vs NPF 法则（f/2.0 · 天赤道）',
+    benchSub: '以全画幅（5.9 µm）与 APS-C（3.9 µm）在最严苛赤纬 0° 下不拖尾极限为例。',
+    colFocal: '焦距', colFfFov: '全画幅视场角', colFfNpf: '全画幅 NPF', colApscNpf: 'APS-C NPF', colRule500: '500 法则参考',
+    faqTitle: '视场角与星空快门常见问题',
   },
   'zh-tw': {
-    eyebrow: '天文攝影視場與曝光工具',
-    title: '鏡頭/望遠鏡視場角 (FOV) 與 NPF 不拖線快門計算器',
+    eyebrow: '天文攝影視場與曝光工具', title: '鏡頭/望遠鏡視場角 (FOV) 與 NPF 不拖線快門計算器',
     lead: '立即模擬全片幅、APS-C、手機與 ZWO 相機的深空構圖比例，並依照像素間距與赤緯算出比 500 法則更準確的 NPF 快門上限。',
-    toolsHub: '線上工具',
-    sensorLbl: '感光元件預設',
-    focalLbl: '焦距 (mm)',
-    apertureLbl: '光圈 (f/)',
-    pixelLbl: '畫素間距 (µm)',
-    targetLbl: '對比天體目標',
-    decLbl: '目標赤緯 (°)',
-    fovBoxLbl: '水平 × 垂直視場角',
-    diagLbl: '對角線視場 & 解析度',
-    rule500Lbl: '傳統 500 法則參考秒數',
-    npfLbl: '精準 NPF 法則（定點不拖線）',
-    svgTitle: '視場構圖對比圖（框線=相機視角 · 虛線圓=天體大小）',
+    toolsHub: '線上工具', sensorLbl: '感光元件預設', focalLbl: '焦距 (mm)', apertureLbl: '光圈 (f/)',
+    pixelLbl: '畫素間距 (µm)', targetLbl: '對比天體目標', decLbl: '目標赤緯 (°)',
+    fovBoxLbl: '水平 × 垂直視場角', diagLbl: '對角線視場 & 解析度', rule500Lbl: '傳統 500 法則參考秒數',
+    npfLbl: '精準 NPF 法則（定點不拖線）', svgTitle: '視場構圖對比圖',
     fitNoteOk: '天體恰好位於畫面最佳構圖區間。',
     fitNoteTight: '目標可能超出邊界，建議改用短焦距或馬賽克多格拼圖。',
     fitNoteSmall: '目標佔比較小，適合廣角帶地景或換用更長焦段。',
     appCta: '在天文通 App 中開啟即時取景框與馬賽克模擬 →',
+    benchTitle: '常用焦段快門速查表：500 法則 vs NPF（f/2.0）',
+    benchSub: '以全片幅（5.9 µm）與 APS-C（3.9 µm）在赤緯 0° 條件為基準。',
+    colFocal: '焦距', colFfFov: '全片幅視場', colFfNpf: '全片幅 NPF', colApscNpf: 'APS-C NPF', colRule500: '500 法則',
+    faqTitle: '常見問題',
   },
   ja: {
-    eyebrow: '天体撮影 FOV＆露出計算ツール',
-    title: 'カメラ・望遠鏡 視野角 (FOV) ＆ NPFルール限界露光計算機',
+    eyebrow: '天体撮影 FOV＆露出計算ツール', title: 'カメラ・望遠鏡 視野角 (FOV) ＆ NPFルール限界露光計算機',
     lead: 'フルサイズ・APS-C・スマホ・ZWO天体カメラの画角を実際の星雲サイズと比較し、500ルールと高精度NPFルールによる限界シャッター速度を算出します。',
-    toolsHub: '計算ツール',
-    sensorLbl: 'カメラセンサー選択',
-    focalLbl: '焦点距離 (mm)',
-    apertureLbl: 'F値 (絞り)',
-    pixelLbl: 'ピクセルピッチ (µm)',
-    targetLbl: '比較する天体',
-    decLbl: '天体の赤緯 (°)',
-    fovBoxLbl: '実視野角（横 × 縦）',
-    diagLbl: '対角視野角 / ピクセル分解能',
-    rule500Lbl: '500ルール目安（簡易）',
-    npfLbl: 'NPFルール（点像限界・固定撮影）',
-    svgTitle: '画角シミュレーション（枠=カメラ視野 / 円=天体の見かけサイズ）',
+    toolsHub: '計算ツール', sensorLbl: 'カメラセンサー選択', focalLbl: '焦点距離 (mm)', apertureLbl: 'F値 (絞り)',
+    pixelLbl: 'ピクセルピッチ (µm)', targetLbl: '比較する天体', decLbl: '天体の赤緯 (°)',
+    fovBoxLbl: '実視野角（横 × 縦）', diagLbl: '対角視野角 / ピクセル分解能', rule500Lbl: '500ルール目安（簡易）',
+    npfLbl: 'NPFルール（点像限界・固定撮影）', svgTitle: '画角シミュレーション',
     fitNoteOk: '天体が余裕を持って画角に収まる好バランスです。',
     fitNoteTight: '画角ギリギリまたははみ出します。短焦点化やモザイク撮影をご検討ください。',
     fitNoteSmall: '広角寄りです。星景構図またはより長い焦点距離でのクローズアップに向きます。',
     appCta: 'Stargazing Hub の撮影フレーム＆モザイク計画機能を見る →',
+    benchTitle: '焦点距離別 500ルール vs NPFルール早見表（f/2.0・赤緯0°）',
+    benchSub: 'フルサイズ（5.9 µm）と APS-C（3.9 µm）での固定撮影点像限界秒数の比較。',
+    colFocal: '焦点距離', colFfFov: 'フルサイズ画角', colFfNpf: 'フルサイズ NPF', colApscNpf: 'APS-C NPF', colRule500: '500ルール',
+    faqTitle: 'よくある質問',
   },
-}[loc];
+  de: {
+    eyebrow: 'Astrofotografie-Rechner', title: 'Kamera-/Teleskop-FOV & NPF-Belichtungsrechner',
+    lead: 'Vergleiche den Bildausschnitt deines Sensors mit bekannten Galaxien/Nebeln und berechne exakte maximale Belichtungszeiten nach NPF- und 500er-Regel.',
+    toolsHub: 'Rechner', sensorLbl: 'Kamera-Sensor', focalLbl: 'Brennweite (mm)', apertureLbl: 'Blende (f/)',
+    pixelLbl: 'Pixelgröße (µm)', targetLbl: 'Himmelsziel zum Vergleich', decLbl: 'Deklination (°)',
+    fovBoxLbl: 'Sichtfeld (B × H)', diagLbl: 'Diagonales FOV & Skala', rule500Lbl: '500er-Regel (Richtwert)',
+    npfLbl: 'NPF-Regel (ohne Nachführung)', svgTitle: 'Bildausschnitt-Vorschau',
+    fitNoteOk: 'Das Objekt passt sauber mit Randabstand ins Bildfeld.',
+    fitNoteTight: 'Sehr enges Framing – kürzere Brennweite oder Mosaik wählen.',
+    fitNoteSmall: 'Objekt ist klein im Feld – ideal für Weitwinkel-Landschaft oder mehr Brennweite.',
+    appCta: 'Live-Sucher & Mosaikplaner in Stargazing Hub entdecken →',
+    benchTitle: '500er-Regel vs. NPF-Regel Referenzwerte (f/2.0, Deklination 0°)',
+    benchSub: 'Maximale Belichtungszeit ohne Sternspuren für Vollformat (5,9 µm) und APS-C (3,9 µm).',
+    colFocal: 'Brennweite', colFfFov: 'Vollformat FOV', colFfNpf: 'Vollformat NPF', colApscNpf: 'APS-C NPF', colRule500: '500er-Regel',
+    faqTitle: 'Häufige Fragen zu FOV & NPF',
+  },
+  fr: {
+    eyebrow: 'Cadrage & Temps de Pose Astrophysique', title: 'Calculateur FOV & Règle NPF pour l’Astrophotographie',
+    lead: 'Simulez le cadrage de votre capteur face aux nébuleuses et galaxies, et calculez le temps de pose maximal sans filé via la règle NPF et la règle des 500.',
+    toolsHub: 'Outils', sensorLbl: 'Capteur / Caméra', focalLbl: 'Focale (mm)', apertureLbl: 'Ouverture (f/)',
+    pixelLbl: 'Taille des pixels (µm)', targetLbl: 'Objet cible', decLbl: 'Déclinaison (°)',
+    fovBoxLbl: 'Champ angulaire (L × H)', diagLbl: 'Diagonale & Échantillonnage', rule500Lbl: 'Règle des 500 (approx.)',
+    npfLbl: 'Règle NPF (étoiles ponctuelles)', svgTitle: 'Aperçu du cadrage',
+    fitNoteOk: 'La cible tient confortablement dans le cadre.',
+    fitNoteTight: 'Cadrage serré : réduisez la focale ou passez en mosaïque.',
+    fitNoteSmall: 'Objet compact dans le champ : idéal en grand champ ou augmentez la focale.',
+    appCta: 'Prévisualiser le viseur réel dans Stargazing Hub →',
+    benchTitle: 'Comparatif Règle des 500 vs Règle NPF (f/2.0, Déclinaison 0°)',
+    benchSub: 'Temps de pose limite sans suivi pour Plein Format (5,9 µm) et APS-C (3,9 µm).',
+    colFocal: 'Focale', colFfFov: 'Champ 24×36', colFfNpf: 'NPF Plein Format', colApscNpf: 'NPF APS-C', colRule500: 'Règle des 500',
+    faqTitle: 'Questions sur le FOV et la règle NPF',
+  },
+  es: {
+    eyebrow: 'Encuadre y Exposición Astrofotográfica', title: 'Calculadora de Campo FOV y Regla NPF sin Trazas',
+    lead: 'Visualiza el encuadre real de tu sensor frente a galaxias y nebulosas y calcula el tiempo máximo de exposición sin estrellas movidas usando NPF y la regla del 500.',
+    toolsHub: 'Herramientas', sensorLbl: 'Sensor de Cámara', focalLbl: 'Distancia Focal (mm)', apertureLbl: 'Apertura (f/)',
+    pixelLbl: 'Tamaño de píxel (µm)', targetLbl: 'Objeto astronómico', decLbl: 'Declinación (°)',
+    fovBoxLbl: 'Campo de Visión (An × Al)', diagLbl: 'FOV Diagonal y Escala', rule500Lbl: 'Regla del 500 (aprox.)',
+    npfLbl: 'Regla NPF (estrellas puntuales)', svgTitle: 'Vista previa de encuadre',
+    fitNoteOk: 'El objeto cabe con margen ideal dentro del encuadre.',
+    fitNoteTight: 'Encuadre muy justo: usa menor focal o mosaico de varios paneles.',
+    fitNoteSmall: 'Objeto pequeño en el campo: ideal con paisaje o mayor distancia focal.',
+    appCta: 'Planifica encuadres y mosaicos en Stargazing Hub →',
+    benchTitle: 'Tabla comparativa Regla del 500 vs NPF (f/2.0, Dec 0°)',
+    benchSub: 'Comparativa entre sensores Full Frame (5,9 µm) y APS-C (3,9 µm) sin seguidor.',
+    colFocal: 'Focal', colFfFov: 'FOV Full Frame', colFfNpf: 'NPF Full Frame', colApscNpf: 'NPF APS-C', colRule500: 'Regla 500',
+    faqTitle: 'Preguntas frecuentes sobre FOV y NPF',
+  },
+  ko: {
+    eyebrow: '천체사진 화각 & 노출 계산기', title: '카메라/망원경 FOV 화각 & NPF 무추적 셔터 계산기',
+    lead: '풀프레임·APS-C·스마트폰·ZWO 천체카메라 화각을 성운·은하 크기와 비교하고, NPF 법칙 및 500 법칙으로 별이 흐르지 않는 최대 셔터 속도를 계산하세요.',
+    toolsHub: '도구', sensorLbl: '카메라 센서 선택', focalLbl: '초점거리 (mm)', apertureLbl: '조리개 (f/)',
+    pixelLbl: '픽셀 피치 (µm)', targetLbl: '비교 대상 천체', decLbl: '천체 적위 (°)',
+    fovBoxLbl: '화각 (가로 × 세로)', diagLbl: '대각 화각 & 픽셀 스케일', rule500Lbl: '500 법칙 참고 셔터',
+    npfLbl: 'NPF 법칙 (점상 최대 노출)', svgTitle: '화각 프레이밍 미리보기',
+    fitNoteOk: '대상이 프레임 안에 여유롭게 잘 들어옵니다.',
+    fitNoteTight: '화각이 꽉 차거나 잘립니다. 초점거리를 줄이거나 모자이크 촬영을 권장합니다.',
+    fitNoteSmall: '대상이 작게 나옵니다. 광각 풍경 합성이나 더 긴 망원 렌즈가 어울립니다.',
+    appCta: 'Stargazing Hub 앱에서 실제 하늘 화각 미리보기 →',
+    benchTitle: '초점거리별 500 법칙 vs NPF 법칙 비교표 (f/2.0 · 천구 적도 기준)',
+    benchSub: '풀프레임(5.9 µm)과 APS-C(3.9 µm) 센서의 무추적 최대 셔터 속도 예시입니다.',
+    colFocal: '초점', colFfFov: '풀프레임 FOV', colFfNpf: '풀프레임 NPF', colApscNpf: 'APS-C NPF', colRule500: '500 법칙',
+    faqTitle: 'FOV 및 NPF 노출 자주 묻는 질문',
+  },
+};
+
+const copy = dict[loc];
+const faqs = fovFaqsByLang[loc];
 
 const clientData = {
   sensors,
@@ -139,7 +201,7 @@ const clientData = {
         <ol>
           <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href={growthPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
+          <li><a href={toolPath(loc, '/tools/')}>{copy.toolsHub}</a></li>
           <li aria-hidden="true">/</li>
           <li aria-current="page">FOV & NPF</li>
         </ol>
@@ -222,9 +284,66 @@ const clientData = {
         </div>
 
         <div class="gh-actions" style="margin:1.35rem 0 0;">
-          <a href={growthPath(loc, '/features/astrophotography-tools/')} class="gh-btn">{copy.appCta}</a>
+          <a href={toolPath(loc, '/features/astrophotography-tools/')} class="gh-btn">{copy.appCta}</a>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <div>
+          <h2>{copy.benchTitle}</h2>
+          <p class="gh-subcopy">{copy.benchSub}</p>
+        </div>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>{copy.colFocal}</th>
+              <th>{copy.colFfFov}</th>
+              <th>{copy.colFfNpf}</th>
+              <th>{copy.colApscNpf}</th>
+              <th>{copy.colRule500}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {focalBenchmarks.map((row) => (
+              <tr>
+                <td>{row.focal} mm</td>
+                <td>{row.ff.fovWidthDeg}° × {row.ff.fovHeightDeg}°</td>
+                <td><span class="gh-badge gh-badge-prime">{row.ff.npfSec}s</span></td>
+                <td>{row.apsc.npfSec}s</td>
+                <td>{row.ff.rule500Sec}s</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <h2 class="gh-h2" style="margin-bottom:1.1rem;">{copy.faqTitle}</h2>
+      <div class="gh-grid-3">
+        {faqs.map((item) => (
+          <article class="gh-card">
+            <h3 style="margin:0 0 0.55rem;font-size:1.05rem;">{item.q}</h3>
+            <p style="margin:0;color:var(--night-muted);line-height:1.65;font-size:0.92rem;">{item.a}</p>
+          </article>
+        ))}
+      </div>
+
+      <EmbedCodeBox
+        lang={loc}
+        embedPath="/embed/fov/"
+        targetToolSubpath="/tools/fov-calculator/"
+        widgetName="FOV & NPF Exposure Calculator"
+        height={270}
+      />
     </div>
   </section>
 
@@ -259,7 +378,6 @@ const clientData = {
     return cfg.targetOptions.find((t: any) => t.slug === targetEl?.value) || cfg.targetOptions[0];
   }
 
-  // Hydrate URL params if coming from /sky/[slug]/
   const params = new URLSearchParams(window.location.search);
   const qTarget = params.get('target');
   const qFocal = params.get('focal');

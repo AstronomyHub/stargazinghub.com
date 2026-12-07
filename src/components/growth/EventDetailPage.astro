@@ -4,7 +4,7 @@ import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
 import { destinations } from '../../data/destinationsData';
 import type { AstroEventItem } from '../../data/eventsData';
-import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import { normalizeGrowthLocale, normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
 import { getEquatorialHorizontalPosition, getLunarDetails } from '../../utils/astronomy-engine';
 import '../../styles/growth-hub.css';
 
@@ -14,9 +14,10 @@ interface Props {
 }
 
 const { lang, event } = Astro.props;
-const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const loc: ToolLocale = normalizeToolLocale(lang);
+const destLoc = normalizeGrowthLocale(loc);
 const t = translations[lang as keyof typeof translations] || translations.en;
-const copyItem = event.locales[loc];
+const copyItem = event.locales[loc] ?? event.locales.en;
 const peakLunar = getLunarDetails(new Date(event.peakUtc));
 
 const defaultCity = destinations[0]!;
@@ -24,83 +25,84 @@ const initialAlt = event.radiantRaHours !== undefined && event.radiantDecDeg !==
   ? getEquatorialHorizontalPosition(new Date(event.peakUtc), defaultCity.lat, defaultCity.lng, event.radiantRaHours, event.radiantDecDeg)
   : null;
 
-const copy = {
+const dict: Record<ToolLocale, {
+  eventsHub: string; peakLbl: string; windowLbl: string; regionLbl: string; moonLbl: string;
+  calcTitle: string; cityLbl: string; gpsBtn: string; countdownLbl: string; localTimeLbl: string; radiantAltLbl: string;
+  tipsTitle: string; faqTitle: string; moonCalLink: string; fovLink: string; passedTxt: string; horizonBelow: string;
+}> = {
   en: {
-    eventsHub: 'Events Calendar',
-    peakLbl: 'Peak Date / UTC',
-    windowLbl: 'Best Local Window',
-    regionLbl: 'Best Visibility Regions',
-    moonLbl: 'Moonlight at Peak',
-    calcTitle: 'Local Peak & Radiant Altitude Calculator',
-    cityLbl: 'Check from city',
-    gpsBtn: 'Use my GPS',
-    countdownLbl: 'Status / Countdown',
-    localTimeLbl: 'Peak in Your Local Time',
-    radiantAltLbl: 'Radiant Elevation at Peak',
-    tipsTitle: 'Observing & Photography Checklist',
-    faqTitle: 'Frequently Asked Questions',
-    moonCalLink: 'Open Moon Phase Dark-Sky Calendar →',
-    fovLink: 'Calculate Wide-Angle Exposure (FOV / NPF) →',
+    eventsHub: 'Events Calendar', peakLbl: 'Peak Date / UTC', windowLbl: 'Best Local Window', regionLbl: 'Best Visibility Regions',
+    moonLbl: 'Moonlight at Peak', calcTitle: 'Local Peak & Radiant Altitude Calculator', cityLbl: 'Check from city',
+    gpsBtn: 'Use my GPS', countdownLbl: 'Status / Countdown', localTimeLbl: 'Peak in Your Local Time',
+    radiantAltLbl: 'Radiant Elevation at Peak', tipsTitle: 'Observing & Photography Checklist', faqTitle: 'Frequently Asked Questions',
+    moonCalLink: 'Open Moon Phase Dark-Sky Calendar →', fovLink: 'Calculate Wide-Angle Exposure (FOV / NPF) →',
+    passedTxt: 'Peak passed', horizonBelow: 'Below horizon',
   },
   zh: {
-    eventsHub: '天象日历',
-    peakLbl: '极大时刻 (UTC)',
-    windowLbl: '最佳观测时段',
-    regionLbl: '最佳可见区域',
-    moonLbl: '当夜月相照度',
-    calcTitle: '本地辐射点高度与极大倒计时计算',
-    cityLbl: '选择观测城市 / 景区',
-    gpsBtn: '使用当前位置',
-    countdownLbl: '距极大倒计时',
-    localTimeLbl: '折合你的本地时间',
-    radiantAltLbl: '极大时刻辐射点仰角与方位',
-    tipsTitle: '实战观测与拍摄要点',
-    faqTitle: '常见问题',
-    moonCalLink: '对比当月新月/月相日历 →',
-    fovLink: '计算广角防拖尾快门 (FOV / NPF) →',
+    eventsHub: '天象日历', peakLbl: '极大时刻 (UTC)', windowLbl: '最佳观测时段', regionLbl: '最佳可见区域',
+    moonLbl: '当夜月相照度', calcTitle: '本地辐射点高度与极大倒计时计算', cityLbl: '选择观测城市 / 景区',
+    gpsBtn: '使用当前位置', countdownLbl: '距极大倒计时', localTimeLbl: '折合你的本地时间',
+    radiantAltLbl: '极大时刻辐射点仰角与方位', tipsTitle: '实战观测与拍摄要点', faqTitle: '常见问题',
+    moonCalLink: '对比当月新月/月相日历 →', fovLink: '计算广角防拖尾快门 (FOV / NPF) →',
+    passedTxt: '极盛已过 / 已完成', horizonBelow: '地平线以下',
   },
   'zh-tw': {
-    eventsHub: '天象行事曆',
-    peakLbl: '極大時刻 (UTC)',
-    windowLbl: '最佳觀測時段',
-    regionLbl: '可見範圍',
-    moonLbl: '極大期月面照明度',
-    calcTitle: '所在地輻射點仰角與倒數計算器',
-    cityLbl: '選擇城市或暗空點',
-    gpsBtn: '使用目前位置',
-    countdownLbl: '距離極大倒數',
-    localTimeLbl: '換算您的當地時間',
-    radiantAltLbl: '極大時刻輻射點高度與方向',
-    tipsTitle: '觀測與拍攝建議',
-    faqTitle: '常見問題',
-    moonCalLink: '檢視前後月相無月夜 →',
-    fovLink: '計算廣角攝影快門參數 →',
+    eventsHub: '天象行事曆', peakLbl: '極大時刻 (UTC)', windowLbl: '最佳觀測時段', regionLbl: '可見範圍',
+    moonLbl: '極大期月面照明度', calcTitle: '所在地輻射點仰角與倒數計算器', cityLbl: '選擇城市或暗空點',
+    gpsBtn: '使用目前位置', countdownLbl: '距離極大倒數', localTimeLbl: '換算您的當地時間',
+    radiantAltLbl: '極大時刻輻射點高度與方向', tipsTitle: '觀測與拍攝建議', faqTitle: '常見問題',
+    moonCalLink: '檢視前後月相無月夜 →', fovLink: '計算廣角攝影快門參數 →',
+    passedTxt: '極大期已過', horizonBelow: '地平線以下',
   },
   ja: {
-    eventsHub: '天象カレンダー',
-    peakLbl: '極大時刻 (UTC)',
-    windowLbl: 'おすすめ観察時間帯',
-    regionLbl: '主な観察可能地域',
-    moonLbl: '極大時の月面輝面比',
-    calcTitle: '現地ピーク時刻・放射点高度シミュレーター',
-    cityLbl: '地点を選択',
-    gpsBtn: '現在地を使用',
-    countdownLbl: '極大まであと',
-    localTimeLbl: '現地時刻でのピーク',
-    radiantAltLbl: '極大時の放射点高度・方位',
-    tipsTitle: '観察＆撮影のポイント',
-    faqTitle: 'よくある質問',
-    moonCalLink: '前後の月齢・暗夜をチェック →',
-    fovLink: '広角レンズ露光時間(FOV/NPF)を計算 →',
+    eventsHub: '天象カレンダー', peakLbl: '極大時刻 (UTC)', windowLbl: 'おすすめ観察時間帯', regionLbl: '主な観察可能地域',
+    moonLbl: '極大時の月面輝面比', calcTitle: '現地ピーク時刻・放射点高度シミュレーター', cityLbl: '地点を選択',
+    gpsBtn: '現在地を使用', countdownLbl: '極大まであと', localTimeLbl: '現地時刻でのピーク',
+    radiantAltLbl: '極大時の放射点高度・方位', tipsTitle: '観察＆撮影のポイント', faqTitle: 'よくある質問',
+    moonCalLink: '前後の月齢・暗夜をチェック →', fovLink: '広角レンズ露光時間(FOV/NPF)を計算 →',
+    passedTxt: '極大通過済み', horizonBelow: '地平線下',
   },
-}[loc];
+  de: {
+    eventsHub: 'Himmelskalender', peakLbl: 'Maximum (UTC)', windowLbl: 'Beste Beobachtungszeit', regionLbl: 'Sichtbarkeitsgebiete',
+    moonLbl: 'Mondlicht am Maximum', calcTitle: 'Lokaler Höhen- & Countdown-Rechner', cityLbl: 'Stadt / Ort wählen',
+    gpsBtn: 'Mein GPS nutzen', countdownLbl: 'Countdown zum Maximum', localTimeLbl: 'Deine Lokalzeit',
+    radiantAltLbl: 'Radiantenhöhe am Peak', tipsTitle: 'Beobachtungs- & Fototipps', faqTitle: 'Häufige Fragen',
+    moonCalLink: 'Mondphasen-Kalender prüfen →', fovLink: 'Weitwinkel-Belichtung (FOV / NPF) berechnen →',
+    passedTxt: 'Maximum vorbei', horizonBelow: 'Unter dem Horizont',
+  },
+  fr: {
+    eventsHub: 'Événements', peakLbl: 'Pic maximal (UTC)', windowLbl: 'Meilleur créneau local', regionLbl: 'Zones de visibilité',
+    moonLbl: 'Éclairage lunaire', calcTitle: 'Calculateur d’Élévation Locale & Compte à rebours', cityLbl: 'Choisir une ville',
+    gpsBtn: 'Ma position GPS', countdownLbl: 'Compte à rebours', localTimeLbl: 'Heure locale du pic',
+    radiantAltLbl: 'Hauteur du radiant au pic', tipsTitle: 'Conseils d’observation et photo', faqTitle: 'Questions fréquentes',
+    moonCalLink: 'Voir le calendrier lunaire →', fovLink: 'Calculer temps de pose NPF (grand angle) →',
+    passedTxt: 'Pic passé', horizonBelow: 'Sous l’horizon',
+  },
+  es: {
+    eventsHub: 'Eventos', peakLbl: 'Hora pico (UTC)', windowLbl: 'Mejor ventana local', regionLbl: 'Regiones visibles',
+    moonLbl: 'Luz lunar en el pico', calcTitle: 'Calculadora Local de Elevación y Cuenta Atrás', cityLbl: 'Elegir ciudad',
+    gpsBtn: 'Usar mi GPS', countdownLbl: 'Cuenta atrás al máximo', localTimeLbl: 'Tu hora local',
+    radiantAltLbl: 'Elevación del radiante', tipsTitle: 'Guía práctica de observación', faqTitle: 'Preguntas frecuentes',
+    moonCalLink: 'Ver calendario de fases lunares →', fovLink: 'Calcular exposición gran angular (FOV / NPF) →',
+    passedTxt: 'Máximo finalizado', horizonBelow: 'Bajo el horizonte',
+  },
+  ko: {
+    eventsHub: '천문 일정', peakLbl: '극대 시각 (UTC)', windowLbl: '최적 관측 시간대', regionLbl: '관측 가능 지역',
+    moonLbl: '극대기 달 밝기', calcTitle: '내 위치 방사점 고도 & 카운트다운 계산', cityLbl: '도시 / 명소 선택',
+    gpsBtn: '내 GPS 사용', countdownLbl: '극대까지 남은 시간', localTimeLbl: '현지 시각 기준 피크',
+    radiantAltLbl: '극대 시점 방사점 고도·방위', tipsTitle: '관측 및 촬영 체크리스트', faqTitle: '자주 묻는 질문',
+    moonCalLink: '달 위상 & 암야 달력 보기 →', fovLink: '광각 노출(FOV / NPF) 계산하기 →',
+    passedTxt: '극대기 지남', horizonBelow: '지평선 아래',
+  },
+};
 
+const copy = dict[loc];
 const clientData = {
   peakUtc: event.peakUtc,
   raHours: event.radiantRaHours ?? null,
   decDeg: event.radiantDecDeg ?? null,
-  passedTxt: loc === 'en' ? 'Peak passed' : loc === 'ja' ? '極大通過済み' : '极盛已过 / 已完成',
-  horizonBelow: loc === 'en' ? 'Below horizon' : loc === 'ja' ? '地平線下' : '地平线以下',
+  passedTxt: copy.passedTxt,
+  horizonBelow: copy.horizonBelow,
 };
 ---
 
@@ -111,7 +113,7 @@ const clientData = {
         <ol>
           <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href={growthPath(loc, '/events/')}>{copy.eventsHub}</a></li>
+          <li><a href={toolPath(loc, '/events/')}>{copy.eventsHub}</a></li>
           <li aria-hidden="true">/</li>
           <li aria-current="page">{copyItem.shortName}</li>
         </ol>
@@ -150,7 +152,7 @@ const clientData = {
             <span>{copy.cityLbl}</span>
             <select id="ev-city">
               {destinations.map((d) => (
-                <option value={`${d.lat},${d.lng}`}>{d.locales[loc].name}</option>
+                <option value={`${d.lat},${d.lng}`}>{d.locales[destLoc].name}</option>
               ))}
             </select>
           </label>
@@ -189,8 +191,8 @@ const clientData = {
             ))}
           </ul>
           <div style="display:flex;flex-wrap:wrap;gap:0.9rem;margin-top:1.25rem;">
-            <a href={growthPath(loc, '/tools/moon-phase/')} class="gh-card-cta" style="margin:0;">{copy.moonCalLink}</a>
-            <a href={growthPath(loc, '/tools/fov-calculator/?focal=16')} class="gh-card-cta" style="margin:0;">{copy.fovLink}</a>
+            <a href={toolPath(loc, '/tools/moon-phase/')} class="gh-card-cta" style="margin:0;">{copy.moonCalLink}</a>
+            <a href={toolPath(loc, '/tools/fov-calculator/?focal=16')} class="gh-card-cta" style="margin:0;">{copy.fovLink}</a>
           </div>
         </article>
 

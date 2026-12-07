@@ -1,9 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import EventDetailPage from '../../components/growth/EventDetailPage.astro';
-import { astroEvents, type AstroEventItem } from '../../data/eventsData';
+import { astroEvents, eventAlternateLinks, type AstroEventItem } from '../../data/eventsData';
 import { siteUrl } from '../../data/appKnowledge';
-import { growthHreflangAlternates, growthPath } from '../../data/growthHub';
+import { toolPath } from '../../data/growthHub';
 
 export function getStaticPaths() {
   return astroEvents.map((event) => ({
@@ -14,7 +14,7 @@ export function getStaticPaths() {
 
 const { event } = Astro.props as { event: AstroEventItem };
 const copy = event.locales.en;
-const pageUrl = new URL(growthPath('en', `/events/${event.slug}/`), siteUrl).toString();
+const pageUrl = new URL(toolPath('en', `/events/${event.slug}/`), siteUrl).toString();
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -47,7 +47,7 @@ const structuredData = [
   title={copy.title}
   description={copy.metaDescription}
   lang="en"
-  alternateLinks={growthHreflangAlternates(`/events/${event.slug}/`)}
+  alternateLinks={eventAlternateLinks(event)}
   structuredData={structuredData}
 >
   <EventDetailPage lang="en" event={event} />

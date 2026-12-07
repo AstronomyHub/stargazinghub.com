@@ -1,23 +1,25 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import EventDetailPage from '../../../components/growth/EventDetailPage.astro';
-import { astroEvents, type AstroEventItem } from '../../../data/eventsData';
+import { astroEvents, eventAlternateLinks, type AstroEventItem } from '../../../data/eventsData';
 import { siteUrl } from '../../../data/appKnowledge';
-import { GROWTH_HREFLANG, growthHreflangAlternates, growthPath, type GrowthLocale } from '../../../data/growthHub';
+import { GROWTH_HREFLANG, toolPath, TOOL_LOCALES, type ToolLocale } from '../../../data/growthHub';
 
 export function getStaticPaths() {
-  const langs: GrowthLocale[] = ['zh', 'zh-tw', 'ja'];
-  return langs.flatMap((lang) =>
-    astroEvents.map((event) => ({
-      params: { lang, slug: event.slug },
-      props: { lang, event },
-    }))
+  const nonEnLocales = TOOL_LOCALES.filter((l): l is Exclude<ToolLocale, 'en'> => l !== 'en');
+  return nonEnLocales.flatMap((lang) =>
+    astroEvents
+      .filter((event) => Boolean(event.locales[lang]))
+      .map((event) => ({
+        params: { lang, slug: event.slug },
+        props: { lang, event },
+      }))
   );
 }
 
-const { lang, event } = Astro.props as { lang: GrowthLocale; event: AstroEventItem };
-const copy = event.locales[lang];
-const pageUrl = new URL(growthPath(lang, `/events/${event.slug}/`), siteUrl).toString();
+const { lang, event } = Astro.props as { lang: Exclude<ToolLocale, 'en'>; event: AstroEventItem };
+const copy = event.locales[lang]!;
+const pageUrl = new URL(toolPath(lang, `/events/${event.slug}/`), siteUrl).toString();
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -50,7 +52,7 @@ const structuredData = [
   title={copy.title}
   description={copy.metaDescription}
   lang={lang}
-  alternateLinks={growthHreflangAlternates(`/events/${event.slug}/`)}
+  alternateLinks={eventAlternateLinks(event)}
   structuredData={structuredData}
 >
   <EventDetailPage lang={lang} event={event} />

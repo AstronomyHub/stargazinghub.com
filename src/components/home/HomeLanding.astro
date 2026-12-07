@@ -9,6 +9,8 @@ import Testimonials from '../Testimonials.astro';
 import { websiteLocales, adoption } from '../../data/appKnowledge';
 import { getCompass, compassPath } from '../../data/compassContent';
 import { featurePath, faqPath, navCompareLabel } from '../../data/localizedFeatures';
+import { getGrowthNavLabels, growthPath, toolPath } from '../../data/growthHub';
+import { compassToolsPath } from '../../data/compassExtras';
 import { getHomeCopy } from '../../i18n/home';
 import { getMarketingUi, getAccessibilityUi } from '../../i18n/marketing';
 import screenshotsConfig from '../../googleplay-screenshots.config.json';
@@ -39,6 +41,82 @@ const moreFeatures = [
   { key: 'meteor', slug: 'meteor-shower-calendar' },
   { key: 'tools', slug: 'astrophotography-tools' },
 ];
+const growthNav = getGrowthNavLabels(lang);
+const homeGrowthCards = {
+  en: {
+    eyebrow: 'Free Web Calculators & 2026–2027 Guides',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Milky Way, Moon & FOV Calculators', desc: 'Check Galactic Core windows, New Moon dates, and NPF shutter limits in your browser.' },
+      { href: toolPath(lang, '/events/'), title: '2026–2027 Meteor Showers & Eclipses', desc: 'Geminids Dec 13–14 peak, Quadrantids, Perseids, and the Aug 2027 Total Solar Eclipse.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 Dark-Sky & Alpenglow Destinations', desc: '12-month astronomical darkness calendars and sunrise azimuths from Fuji to Atacama.' },
+      { href: growthPath(lang, '/sky/'), title: 'Is It Visible Tonight? Sky Target Guide', desc: 'Calculate tonight’s rise, transit & set times for M31, M42, M45, and Milky Way Core.' },
+    ],
+  },
+  zh: {
+    eyebrow: '免费在线天文计算器 & 2026–2027 观星指南',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: '银河日历、月相与 FOV 快门计算器', desc: '免登录在线计算银心可见期、无月暗夜日历及相机/望远镜防拖尾参数。' },
+      { href: toolPath(lang, '/events/'), title: '2026–2027 流星雨与世纪日全食日历', desc: '涵盖 12/13 双子座流星雨、象限仪座、英仙座及 2027 年 8 月 6 分 23 秒日全食。' },
+      { href: growthPath(lang, '/destinations/'), title: '全球 40 大观星地与日照金山方位库', desc: '含川西稻城、高美古、合欢山、富士山、马特洪峰等全年黑夜与日出日落方位表。' },
+      { href: growthPath(lang, '/sky/'), title: '16 大经典深空目标今晚几点看得到？', desc: '实时计算仙女座星系 M31、猎户座大星云 M42、银心及南十字座本地升落时间。' },
+    ],
+  },
+  'zh-tw': {
+    eyebrow: '免費線上計算器 & 2026–2027 星空日曆',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: '銀河日曆、月相與 FOV 曝光計算機', desc: '瀏覽器直算銀心可見期、新月無月夜與不拖線 NPF 快門上限。' },
+      { href: toolPath(lang, '/events/'), title: '2026–2027 流星雨與日月食總覽', desc: '掌握 12/13 雙子座、象限儀座、英仙座與 2027 世紀日全食在地仰角。' },
+      { href: growthPath(lang, '/destinations/'), title: '全球 40 大暗空與名峰日出方位庫', desc: '涵蓋合歡山、阿里山、富士山、策馬特與蒂卡波湖全年 12 個月觀星資料。' },
+      { href: growthPath(lang, '/sky/'), title: '16 個必看星座與深空今晚升落測算', desc: '快速查詢 M31、M42、M45 與南十字今晚在你所在城市幾點升起。' },
+    ],
+  },
+  ja: {
+    eyebrow: '無料 Web 計算ツール＆2026〜2027年ガイド',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: '天の川・月齢・FOV 露出計算ツール', desc: '銀河中心の出現日、新月カレンダー、NPFルール露光時間をブラウザで算出。' },
+      { href: toolPath(lang, '/events/'), title: '2026〜2027年 流星群・皆既日食ガイド', desc: '12/13 ふたご座流星群、しぶんぎ座、ペルセウス座、2027年皆既日食の極大計算。' },
+      { href: growthPath(lang, '/destinations/'), title: '世界・日本の星空スポット40選', desc: '富士山・美瑛・合歓山・テカポ湖などの年間12ヶ月データ＆日の出方位角。' },
+      { href: growthPath(lang, '/sky/'), title: '今夜見える？主要16天体ガイド', desc: 'アンドロメダ銀河(M31)やオリオン大星雲(M42)の今夜の出没時刻を現地計算。' },
+    ],
+  },
+  de: {
+    eyebrow: 'Kostenlose Web-Rechner & 2026–2027 Kalender',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Milchstraße-, Mond- & FOV-Rechner', desc: 'Galaktisches Zentrum, Neumond-Nächte & NPF-Belichtungszeit direkt im Browser.' },
+      { href: toolPath(lang, '/events/'), title: 'Meteorschauer & Sonnenfinsternis 2026–2027', desc: 'Geminiden im Dezember, Quadrantiden, Perseiden und totale Finsternis 2027.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 Dark-Sky-Orte & Alpenglow-Kalender', desc: '12-Monats-Dunkelheitskalender von den Alpen bis Atacama.' },
+      { href: growthPath(lang, '/sky/'), title: 'Sichtbarkeit heute Nacht: 16 Deep-Sky-Ziele', desc: 'Aufgang, Kulmination und ideale Brennweite für M31, M42 & Milchstraße.' },
+    ],
+  },
+  fr: {
+    eyebrow: 'Outils Web Gratuits & Calendrier 2026–2027',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Calendrier Voie Lactée, Lune & FOV', desc: 'Calculez les nuits sans lune et le temps de pose NPF dans votre navigateur.' },
+      { href: toolPath(lang, '/events/'), title: 'Pluies d’étoiles filantes & Éclipses', desc: 'Géminides 13 déc., Quadrantides, Perséides et Éclipse Totale d’août 2027.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 Destinations Ciel Étoilé & Alpenglow', desc: 'Calendriers annuels d’obscurité astronomique et azimuts solaires.' },
+      { href: growthPath(lang, '/sky/'), title: 'Guide du Ciel ce soir : 16 cibles clés', desc: 'Horaires de lever et cadrage pour M31, M42, M45 et le Cœur Galactique.' },
+    ],
+  },
+  es: {
+    eyebrow: 'Calculadoras Web Gratis & Guía 2026–2027',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Calendario Vía Láctea, Luna y FOV', desc: 'Calcula noches oscuras y tiempos NPF para astrofotografía sin registrarte.' },
+      { href: toolPath(lang, '/events/'), title: 'Lluvias de Meteoros y Eclipse 2027', desc: 'Gemínidas 13 dic., Cuadrántidas, Perseidas y Eclipse Total en España 2027.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 Destinos Dark-Sky y Amaneceres', desc: 'Horas de oscuridad y acimut solar mes a mes para planificar tus viajes.' },
+      { href: growthPath(lang, '/sky/'), title: '¿Visible esta noche? 16 objetos clave', desc: 'Elevación local para M31, Orión M42, Pléyades y Núcleo Galáctico.' },
+    ],
+  },
+  ko: {
+    eyebrow: '무료 온라인 천문 계산기 & 2026–2027 가이드',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: '은하수·달 위상·FOV 셔터 계산기', desc: '월별 은하수 관측일, 신월 달력, NPF 노출 한계를 브라우저에서 계산하세요.' },
+      { href: toolPath(lang, '/events/'), title: '2026–2027 유성우 및 개기일식 달력', desc: '12월 쌍둥이자리 유성우, 사분의자리, 페르세우스자리 및 2027 개기일식.' },
+      { href: growthPath(lang, '/destinations/'), title: '전 세계 40대 별보기 명소 달력', desc: '서울·후지산·합환산·테카포 등 12개월 어둠 시간과 일출 방위각 제공.' },
+      { href: growthPath(lang, '/sky/'), title: '오늘 밤 관측 가능? 16대 천체 가이드', desc: '안드로메다(M31), 오리온 대성운(M42)의 오늘 밤 출몰 시각을 확인하세요.' },
+    ],
+  },
+};
+const activeHomeGrowth = homeGrowthCards[lang as keyof typeof homeGrowthCards] ?? homeGrowthCards.en;
 const socials = [
   { name: 'X', href: 'https://x.com/lpm_app' },
   { name: 'Bluesky', href: 'https://bsky.app/profile/lightpollutionmap.app' },
@@ -131,6 +209,15 @@ const socials = [
   <AstronomyEvents lang={lang} />
   <Testimonials t={t} lang={lang} />
 
+  <section class="night-more night-container" aria-label={activeHomeGrowth.eyebrow}>
+    <p class="night-eyebrow" style="margin-bottom:22px;">{activeHomeGrowth.eyebrow}</p>
+    <div class="night-more-grid">
+      {activeHomeGrowth.cards.map((card) => (
+        <a href={card.href}><h3>{card.title}<span aria-hidden="true">↗</span></h3><p>{card.desc}</p></a>
+      ))}
+    </div>
+  </section>
+
   <section id="download" class="night-download" aria-labelledby="night-download-title">
     <div class="night-container">
       <Image src={icon} alt="" class="night-download-icon" width={64} height={64} />
@@ -161,7 +248,7 @@ const socials = [
     <div class="night-footer-top">
       <div><a class="night-brand" href={language.path}><Image src={icon} alt="" width={34} height={34} />{t.brand.name}</a><p>{t.footer.description}</p><nav class="night-socials" aria-label={a11y.socialLinks}>{socials.map((social) => <a href={social.href} target="_blank" rel="noopener noreferrer">{social.name}<span aria-hidden="true">↗</span></a>)}</nav></div>
       <nav class="night-footer-links" aria-label={a11y.footerNavigation}>
-        <a href={featurePath(lang)}>{t.navbar.features}</a><a href={faqPath(lang)}>FAQ</a><a href="/compare/">{navCompareLabel(lang)}</a><a href={compassPath(lang)}>{compassLabel}</a><a href="https://lightpollutionmap.app/" target="_blank" rel="noopener noreferrer">LightPollutionMap.app</a>
+        <a href={featurePath(lang)}>{t.navbar.features}</a><a href={toolPath(lang, '/tools/')}>{growthNav.tools}</a><a href={toolPath(lang, '/events/')}>{growthNav.events}</a><a href={growthPath(lang, '/destinations/')}>{growthNav.destinations}</a><a href={growthPath(lang, '/sky/')}>{growthNav.sky}</a><a href={faqPath(lang)}>FAQ</a><a href="/compare/">{navCompareLabel(lang)}</a><a href={compassPath(lang)}>{compassLabel}</a><a href={compassToolsPath(lang)}>Compass Tools</a><a href="https://lightpollutionmap.app/" target="_blank" rel="noopener noreferrer">LightPollutionMap.app</a>
         {lang === 'en' && <a href="/press/">Press</a>}<a href="mailto:support@stargazinghub.com">{ui.support}</a><a href="/privacy/">{t.footer.privacy}</a><a href="/terms/">{t.footer.terms}</a>
       </nav>
       <button type="button" class="night-language-trigger" data-language-open aria-haspopup="dialog" aria-controls="language-picker">{language.name}<span aria-hidden="true">⌄</span></button>

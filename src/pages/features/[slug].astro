@@ -10,6 +10,7 @@ import {
   siteUrl,
 } from '../../data/appKnowledge';
 import { featureAlternateLinksFor } from '../../data/localizedFeatures';
+import { getFeatureContextualHeading, getFeatureContextualLinks } from '../../data/featureToolLinks';
 import { translations } from '../../i18n/ui';
 
 export function getStaticPaths() {
@@ -31,6 +32,11 @@ const formattedUpdatedAt = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 }).format(new Date(`${contentReviewedAt}T00:00:00Z`));
 const featureAlternateLinks = featureAlternateLinksFor(feature.slug);
+const pageTitle = feature.slug === 'sky-recognition'
+  ? 'Identify Stars & Constellations From a Photo | Stargazing Hub'
+  : `${feature.title} | Stargazing Hub`;
+const contextualHeading = getFeatureContextualHeading('en');
+const contextualLinks = getFeatureContextualLinks(feature.slug, 'en');
 
 type FeatureMedia = {
   src: string;
@@ -229,7 +235,7 @@ const structuredData = [
 ---
 
 <Layout
-  title={`${feature.title} | Stargazing Hub`}
+  title={pageTitle}
   description={feature.metaDescription}
   image={media.src}
   lang="en"
@@ -321,6 +327,23 @@ const structuredData = [
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <div class="mb-6">
+          <h2 class="text-2xl sm:text-3xl">{contextualHeading.title}</h2>
+          <p class="mt-2 text-[var(--text-secondary)]">{contextualHeading.subtitle}</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-3">
+          {contextualLinks.map((item) => (
+            <a href={item.href} class="group rounded-lg border border-white/15 bg-[#0c1923] p-5 transition-colors hover:border-[var(--night-accent)] hover:bg-[#101e29] no-underline">
+              <span class="block text-xs font-semibold uppercase tracking-wider text-[var(--night-accent)]">{item.badge}</span>
+              <span class="mt-2 block text-lg font-semibold text-white group-hover:text-[var(--night-accent)]">{item.label} →</span>
+            </a>
+          ))}
         </div>
       </div>
     </section>

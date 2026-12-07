@@ -135,3 +135,27 @@ Live App Store Connect audit (`2026-12-07`) showed:
 1. Ship **all 7 localized App Store updates from Section 1.B** (`en-US`, `es-MX`, `zh-Hans` keeping `天文通`, `zh-Hant`, `ja`, `de-DE`, `fr-FR`).
 2. Add **2 localized tools pages** (`/ja/compass-altimeter/tools/` and `/de/compass-altimeter/tools/`) — **DONE in repo**.
 3. Fix the **5.1% storefront conversion bottleneck**: make Screenshot 1–3 show live elevation + sunrise/alpenglow azimuth + free widget clearly, ensure pricing expectations match web CTAs, and add a non-intrusive `SKStoreReviewController` prompt when users set a base elevation point or add a widget.
+
+---
+
+## 5. Cross-Site Link Equity, Geminids Launch Blitz & Weekly Freshness
+
+### 5.1 Semantic Anchor Map (`lpm.io` → `stargazinghub.com`)
+When updating `lightpollutionmap.app`, always use **clean canonical URLs with zero `?utm_` query strings** on SEO cross-links:
+- **Meteor Shower Visibility pages** (`lpm.io`) → `https://stargazinghub.com/events/geminids-meteor-shower-2026/` (or locale match `/zh/`, `/ja/`, `/de/`, `/fr/`, `/es/`, `/ko/`) — anchor: *Check local radiant altitude & moonset window*
+- **Astrophotography Exposure Calculator** (`lpm.io`) → `https://stargazinghub.com/tools/fov-calculator/` — anchor: *Simulate camera FOV & compare 500-Rule vs NPF shutter*
+- **Dark-Sky Places & Clear Sky Map** (`lpm.io`) → `https://stargazinghub.com/tools/milky-way-calendar/` + `https://stargazinghub.com/destinations/` — anchor: *Check 2026–2027 moonless Milky Way nights & 12-month dark hours*
+- **Golden Hour pages** (`lpm.io`) → `https://stargazinghub.com/compass-altimeter/tools/` (clean URL, no `?utm_`) — anchor: *Check barometric elevation & Sun/Moon azimuth dial*
+
+### 5.2 Geminids 2026 Launch Blitz (Dec 8–13, Ahead of Peak)
+To drive real clicks, dwell time, and branded searches (Navboost):
+- **Reddit (`r/stargazing`, `r/astronomy`, `r/astrophotography`) / Cloudy Nights**:
+  - Title: `Built a free no-login calculator to check exact Geminids Dec 13–14 radiant elevation for your city (+ moonless Milky Way & FOV tools)`
+  - Body: Link directly to `https://stargazinghub.com/events/geminids-meteor-shower-2026/` (never push app download first; put one short closing note mentioning the Stargazing Hub app if they want hourly cloud-cover alerts).
+- **小红书 / 知乎 / V2EX**:
+  - 标题建议：`12月13号双子座流星雨今年完全无月害！做了个免登录网页：选城市秒算几点辐射点最高 + 广角快门参数`
+  - 链接直给 `https://stargazinghub.com/zh/events/geminids-meteor-shower-2026/`（繁体社区给 `/zh-tw/events/geminids-meteor-shower-2026/`）。
+
+### 5.3 Weekly Freshness & IndexNow Setup
+- **IndexNow**: Key file is live at `/8f4c2a9d1e7b4036a5c8f12e9d6b3401.txt`. After Cloudflare Pages finishes deploying, run `npm run indexnow` once to push all sitemap URLs directly to Bing & ChatGPT Search.
+- **Weekly Cron**: Add `CF_DEPLOY_HOOK_URL` (Cloudflare Pages → Settings → Builds & deployments → Deploy hooks) as a GitHub repository secret so `.github/workflows/weekly-freshness.yml` refreshes static dates/sitemaps every Monday and pings IndexNow automatically.

@@ -3,7 +3,7 @@ import ContentDownload from '../ContentDownload.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
 import { astroEvents } from '../../data/eventsData';
-import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
+import { normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
 import '../../styles/growth-hub.css';
 
 interface Props {
@@ -11,10 +11,19 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const loc: GrowthLocale = normalizeGrowthLocale(lang);
+const loc: ToolLocale = normalizeToolLocale(lang);
 const t = translations[lang as keyof typeof translations] || translations.en;
 
-const copy = {
+const visibleEvents = astroEvents.filter((ev) => Boolean(ev.locales[loc]));
+
+const dict: Record<ToolLocale, {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  typeLabels: Record<'meteor-shower' | 'solar-eclipse' | 'lunar-eclipse', string>;
+  moonLabels: Record<'favorable' | 'moderate' | 'bright', string>;
+  openLbl: string;
+}> = {
   en: {
     eyebrow: '2026–2027 Celestial Events Calendar',
     title: 'Meteor Showers, Total Solar Eclipses & Lunar Events (2026–2027)',
@@ -25,7 +34,7 @@ const copy = {
   },
   zh: {
     eyebrow: '2026–2027 全球重要天象日历',
-    title: '2026–2027 流星雨、日食与月食时间表与观测指南',
+    title: '2026–2027 流星雨、日全食与月食时间表与观测指南',
     lead: '收录 2026–2027 年全部主流流星雨极大期（含 12/13 双子座、1/3 象限仪座、8/12 英仙座）及 2027 年 8 月 2 日最长 6 分 23 秒世纪日全食，点击即可计算本地辐射点高度与倒计时。',
     typeLabels: { 'meteor-shower': '流星雨', 'solar-eclipse': '日食', 'lunar-eclipse': '月食' },
     moonLabels: { favorable: '无月害 · 绝佳', moderate: '后半夜可避月', bright: '受亮月光影响' },
@@ -47,7 +56,41 @@ const copy = {
     moonLabels: { favorable: '好条件（暗夜）', moderate: '時間帯により可', bright: '月明かり強' },
     openLbl: '現地高度・カウントダウンへ →',
   },
-}[loc];
+  de: {
+    eyebrow: 'Himmelskalender 2026–2027',
+    title: 'Wichtige Meteorschauer & Totale Sonnenfinsternis 2026–2027',
+    lead: 'Geminiden im Dezember, Quadrantiden im Januar, Perseiden im August und die 6-Minuten-Sonnenfinsternis 2027 mit lokalem Höhenrechner & Countdown.',
+    typeLabels: { 'meteor-shower': 'Meteorschauer', 'solar-eclipse': 'Sonnenfinsternis', 'lunar-eclipse': 'Mondfinsternis' },
+    moonLabels: { favorable: 'Dunkel & Ideal', moderate: 'Teilweise Mond', bright: 'Heller Mond' },
+    openLbl: 'Zum Maximum-Rechner →',
+  },
+  fr: {
+    eyebrow: 'Calendrier Astronomique 2026–2027',
+    title: 'Pluies d’Étoiles Filantes & Éclipse Solaire Totale 2026–2027',
+    lead: 'Suivez les Géminides (13 déc.), Quadrantides, Perséides et la grande Éclipse Totale d’août 2027 avec calculateur local et compte à rebours.',
+    typeLabels: { 'meteor-shower': 'Pluie de météores', 'solar-eclipse': 'Éclipse solaire', 'lunar-eclipse': 'Éclipse lunaire' },
+    moonLabels: { favorable: 'Ciel Noir · Idéal', moderate: 'Nuit favorable tardive', bright: 'Lune gênante' },
+    openLbl: 'Calculer pour ma ville →',
+  },
+  es: {
+    eyebrow: 'Calendario Astronómico 2026–2027',
+    title: 'Lluvias de Meteoros y Gran Eclipse Solar Total en España 2027',
+    lead: 'Consulta horas pico, interferencia lunar y elevación del radiante para Gemínidas, Cuadrántidas, Perseidas y el Eclipse Total de agosto 2027.',
+    typeLabels: { 'meteor-shower': 'Lluvia de meteoros', 'solar-eclipse': 'Eclipse solar', 'lunar-eclipse': 'Eclipse lunar' },
+    moonLabels: { favorable: 'Cielo Oscuro · Óptimo', moderate: 'Noche tardía oscura', bright: 'Luna brillante' },
+    openLbl: 'Abrir calculadora local →',
+  },
+  ko: {
+    eyebrow: '2026–2027 주요 천문 일정',
+    title: '대형 유성우 & 세기의 개기일식 캘린더 (2026–2027)',
+    lead: '12월 쌍둥이자리 유성우, 1월 사분의자리, 8월 페르세우스자리 유성우와 2027년 6분 23초 개기일식 극대 시간 및 현지 고도를 계산하세요.',
+    typeLabels: { 'meteor-shower': '유성우', 'solar-eclipse': '일식', 'lunar-eclipse': '월식' },
+    moonLabels: { favorable: '달빛 없음 · 최상', moderate: '새벽 월몰 후 양호', bright: '밝은 달 간섭' },
+    openLbl: '현지 고도 & 카운트다운 보기 →',
+  },
+};
+
+const copy = dict[loc];
 ---
 
 <main class="gh-main">
@@ -69,11 +112,11 @@ const copy = {
   <section class="gh-section">
     <div class="gh-shell">
       <div class="gh-grid-2">
-        {astroEvents.map((ev) => {
-          const item = ev.locales[loc];
+        {visibleEvents.map((ev) => {
+          const item = ev.locales[loc]!;
           const moonCls = ev.moonImpact === 'favorable' ? 'gh-badge-prime' : ev.moonImpact === 'moderate' ? 'gh-badge-muted' : 'gh-badge-warn';
           return (
-            <a class="gh-link-card" href={growthPath(loc, `/events/${ev.slug}/`)}>
+            <a class="gh-link-card" href={toolPath(loc, `/events/${ev.slug}/`)}>
               <div>
                 <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.55rem;">
                   <span class="gh-badge gh-badge-muted">{copy.typeLabels[ev.type]}</span>

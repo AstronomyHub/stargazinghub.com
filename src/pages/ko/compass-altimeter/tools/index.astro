@@ -1,0 +1,49 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import Footer from '../../../../components/Footer.astro';
+import CompassFieldTools from '../../../../components/CompassFieldTools.astro';
+import { translations } from '../../../../i18n/ui';
+import { siteUrl } from '../../../../data/appKnowledge';
+import { compassToolsAlternateLinks } from '../../../../data/compassExtras';
+
+const lang = 'ko';
+const t = translations[lang];
+const pageUrl = `${siteUrl}/ko/compass-altimeter/tools/`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: '고도·기압 변환 및 태양/달 방위 나침반 계산기',
+    url: pageUrl,
+    inLanguage: 'ko',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: '기압(hPa)을 고도로 변환하고 고산 물 끓는점과 산소 비율, 태양·달 방위각 및 DMS 좌표 변환을 브라우저에서 바로 계산합니다.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: `${siteUrl}/ko/` },
+      { '@type': 'ListItem', position: 2, name: '고도계 나침반', item: `${siteUrl}/ko/compass-altimeter/` },
+      { '@type': 'ListItem', position: 3, name: '온라인 도구', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title="고도·기압 계산기 & 태양/달 방위 나침반 | 고도계 나침반"
+  description="기압으로 현재 고도를 환산하고 고산 산소 비율과 태양·달 방위각, 그림자 방향 및 DMS 좌표 변환을 무료로 확인하세요."
+  image="/compass/og-compass.jpg"
+  lang={lang}
+  appEntity="compass"
+  alternateLinks={compassToolsAlternateLinks}
+  structuredData={structuredData}
+>
+  <CompassFieldTools lang={lang} />
+  <Footer t={t} lang={lang} />
+</Layout>

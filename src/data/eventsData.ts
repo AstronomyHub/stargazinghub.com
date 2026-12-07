@@ -1,4 +1,4 @@
-import type { GrowthLocale } from './growthHub.ts';
+import { GROWTH_LOCALES, toolHreflangAlternates, type GrowthLocale, type ToolLocale } from './growthHub.ts';
 
 export type AstroEventType = 'meteor-shower' | 'solar-eclipse' | 'lunar-eclipse';
 export type MoonImpact = 'favorable' | 'moderate' | 'bright';
@@ -26,7 +26,16 @@ export interface AstroEventItem {
   radiantDecDeg?: number;
   moonImpact: MoonImpact;
   featured?: boolean;
-  locales: Record<GrowthLocale, LocalizedEventCopy>;
+  locales: Record<GrowthLocale, LocalizedEventCopy> & Partial<Record<Exclude<ToolLocale, GrowthLocale>, LocalizedEventCopy>>;
+}
+
+export function eventBuiltLocales(event: AstroEventItem): ToolLocale[] {
+  const extra: Array<Exclude<ToolLocale, GrowthLocale>> = ['de', 'fr', 'es', 'ko'];
+  return [...GROWTH_LOCALES, ...extra.filter((loc) => Boolean(event.locales[loc]))];
+}
+
+export function eventAlternateLinks(event: AstroEventItem) {
+  return toolHreflangAlternates(`/events/${event.slug}/`, eventBuiltLocales(event));
 }
 
 export const astroEvents: AstroEventItem[] = [
@@ -109,6 +118,70 @@ export const astroEvents: AstroEventItem[] = [
         ],
         faq: [
           { q: '2026年のふたご座流星群は何時頃が一番見えますか？', a: '12月13日22時頃から増え始め、14日午前1時〜4時頃に放射点が高く昇り最も多く見られます。' },
+        ],
+      },
+      de: {
+        title: 'Geminiden-Meteorschauer 2026: Maximum, Uhrzeit & Beobachtungstipps',
+        shortName: 'Geminiden 2026 (13.–14. Dez.)',
+        metaDescription: 'Alle Daten zum Geminiden-Maximum am 13.–14. Dezember 2026 (120–150 Meteore/h) ohne Mondlicht plus lokaler Radiantenhöhen-Rechner.',
+        summary: 'Der stärkste Sternschnuppenstrom des Jahres erreicht in der Nacht vom 13. auf den 14. Dezember 2026 seinen Höhepunkt mit bis zu 120–150 hellen Meteoren pro Stunde bei dunklem Himmel.',
+        bestWindow: '13. Dez. ab 22:00 Uhr bis 14. Dez. vor Morgengrauen',
+        moonNote: 'Die schmale zunehmende Mondsichel geht früh unter und lässt die Hauptnacht stockdunkel.',
+        visibilityRegion: 'Weltweit (ideal auf der Nordhalbkugel, ab 21:30 Uhr mittelhoch im Osten)',
+        viewingTips: [
+          'Gönne deinen Augen 25 Minuten Dunkeladaption ohne Handybildschirm.',
+          'Blicke etwa 45° seitlich neben die Zwillinge (Castor & Pollux), um lange Leuchtspuren einzufangen.',
+        ],
+        faq: [
+          { q: 'Wann fallen bei den Geminiden 2026 die meisten Sternschnuppen?', a: 'Zwischen 01:00 und 04:00 Uhr Ortszeit am 14. Dezember steht der Radiant am höchsten und die schmale Sichel ist längst untergegangen.' },
+        ],
+      },
+      fr: {
+        title: 'Géminides 2026 : Pic du 13–14 Décembre, Heure & Guide d’Observation',
+        shortName: 'Géminides 2026 (13–14 déc.)',
+        metaDescription: 'Planifiez la pluie d’étoiles filantes des Géminides les 13–14 décembre 2026 (120–150 météores/h) sans Lune avec hauteur du radiant en direct.',
+        summary: 'Plus généreuse pluie de météores de l’année : jusqu’à 120–150 étoiles filantes par heure dans la nuit du 13 au 14 décembre 2026 sous un ciel noir sans lune.',
+        bestWindow: '13 déc. 22h00 jusqu’à l’aube du 14 déc.',
+        moonNote: 'Le fin croissant lunaire se couche tôt, offrant des conditions noires exceptionnelles.',
+        visibilityRegion: 'Hémisphère Nord idéalement (observable aussi au Sud après minuit)',
+        viewingTips: [
+          'Laissez vos yeux s’adapter 25 minutes à l’obscurité loin des phares.',
+          'Regardez à 45° des Gémeaux pour admirer les plus longues traînées lumineuses.',
+        ],
+        faq: [
+          { q: 'À quelle heure observer le pic des Géminides 2026 ?', a: 'Entre minuit et 4h du matin heure locale dans la nuit du 13 au 14 décembre.' },
+        ],
+      },
+      es: {
+        title: 'Lluvia de Estrellas Gemínidas 2026: Hora Pico, Radiante y Guía',
+        shortName: 'Gemínidas 2026 (13–14 dic.)',
+        metaDescription: 'Guía para ver las Gemínidas del 13–14 de diciembre de 2026 (120–150 meteoros/h) sin luz de Luna y cálculo exacto de elevación local.',
+        summary: 'La mejor lluvia de estrellas del año alcanza su máximo la noche del 13 al 14 de diciembre de 2026 con cielos oscuros tras ponerse la Luna creciente.',
+        bestWindow: '13 dic. 22:00 hasta el amanecer del 14 dic.',
+        moonNote: 'La Luna creciente fina se oculta temprano dejando la madrugada totalmente oscura.',
+        visibilityRegion: 'Todo el mundo (óptimo en Hemisferio Norte y visible desde medianoche en el Sur)',
+        viewingTips: [
+          'Aléjate de luces urbanas y adapta tu vista 25 minutos en oscuridad.',
+          'Mira a 45° de Géminis para captar los trazos más largos.',
+        ],
+        faq: [
+          { q: '¿Cuál es la mejor hora para ver las Gemínidas 2026?', a: 'De 01:00 a 04:00 hora local en la madrugada del 14 de diciembre.' },
+        ],
+      },
+      ko: {
+        title: '2026 쌍둥이자리 유성우 극대 시간, 방사점 고도 & 관측 가이드',
+        shortName: '2026 쌍둥이자리 유성우 (12/13)',
+        metaDescription: '2026년 12월 13~14일 밤 시간당 120~150개가 떨어지는 쌍둥이자리 유성우! 초승달이 일찍 져 달빛 방해 없는 최적 조건입니다.',
+        summary: '연중 가장 화려한 쌍둥이자리 유성우가 12월 13일 밤부터 14일 새벽 사이 극대기를 맞습니다. 초승달이 초저녁에 져 새벽 내내 어두운 하늘에서 관측할 수 있습니다.',
+        bestWindow: '12월 13일 22:00 ~ 14일 새벽 동트기 전',
+        moonNote: '가는 초승달이 저녁 일찍 서쪽으로 져 극대기 동안 달빛 간섭이 없습니다.',
+        visibilityRegion: '한국 전역 및 북반구 최적',
+        viewingTips: [
+          '도심 불빛을 피해 25분 이상 어둠에 눈을 적응시키세요.',
+          '쌍둥이자리 방사점에서 45°가량 떨어진 넓은 하늘을 올려다보는 것이 좋습니다.',
+        ],
+        faq: [
+          { q: '2026 쌍둥이자리 유성우 피크 시간은 언제인가요?', a: '12월 14일 오전 1시~4시 사이에 방사점이 가장 높이 올라 최대 개수를 볼 수 있습니다.' },
         ],
       },
     },
@@ -243,6 +316,50 @@ export const astroEvents: AstroEventItem[] = [
         visibilityRegion: '日本全国（北東の空）',
         viewingTips: ['ピークが短時間のため、日付と時間帯の事前確認が最重要です。', '北斗七星の柄の近く、北東の開けた空を見上げましょう。'],
         faq: [{ q: '観察におすすめの時間帯は？', a: '放射点が高くなる1月4日の午前1時〜5時が最も流星数を稼げる時間帯です。' }],
+      },
+      de: {
+        title: 'Quadrantiden-Meteorschauer 2027: Scharfes Maximum & Tipps',
+        shortName: 'Quadrantiden 2027 (3.–4. Jan.)',
+        metaDescription: 'Der intensive Quadrantiden-Peak am 3.–4. Januar 2027 (110–120 Meteore/h) dauert nur ca. 6 Stunden – jetzt lokale Sichtbarkeit prüfen.',
+        summary: 'Zum Jahresstart liefern die Quadrantiden ein kurzes, starkes Maximum (ca. 6 Stunden) bei dunklem abnehmendem Sichelmond.',
+        bestWindow: '4. Jan. nach Mitternacht bis zur Morgendämmerung',
+        moonNote: 'Schmale abnehmende Mondsichel geht spät auf – klare dunkle Stunden.',
+        visibilityRegion: 'Nordhalbkugel (Radiant ab 01:00 Uhr hoch im Nordosten)',
+        viewingTips: ['Da das Maximum schmal ist, lohnt sich gezieltes Beobachten zwischen 01:00 und 05:00 Uhr Ortszeit.'],
+        faq: [{ q: 'Warum sind die Quadrantiden so kurz?', a: 'Die Erde durchquert einen sehr schmalen Trümmerstrom von 2003 EH1 in wenigen Stunden.' }],
+      },
+      fr: {
+        title: 'Quadrantides 2027 : Pic Intense du 3–4 Janvier & Calculateur Local',
+        shortName: 'Quadrantides 2027 (3–4 jan.)',
+        metaDescription: 'Suivez le pic bref et intense des Quadrantides les 3–4 janvier 2027 (110–120 météores/h) sous un ciel noir favorable.',
+        summary: 'Premier grand essaim de 2027, les Quadrantides offrent un pic court d’environ 6 heures avec 110–120 météores/heure et peu de Lune.',
+        bestWindow: '4 janv. de 01h00 jusqu’à l’aube',
+        moonNote: 'Fin croissant tardif : ciel sombre favorable au pic.',
+        visibilityRegion: 'Hémisphère Nord (Nord-Est après minuit)',
+        viewingTips: ['Surveillez le ciel vers le Bouvier et la Grande Ourse après 01h00 heure locale.'],
+        faq: [{ q: 'Pourquoi le pic ne dure-t-il que 6 heures ?', a: 'La Terre traverse un filament de poussières très étroit issu de 2003 EH1.' }],
+      },
+      es: {
+        title: 'Cuadrántidas 2027: Pico Intenso del 3–4 de Enero y Guía Local',
+        shortName: 'Cuadrántidas 2027 (3–4 ene.)',
+        metaDescription: 'Calcula la elevación del radiante para las Cuadrántidas del 3–4 de enero 2027 (110–120/h) con cielo oscuro favorable.',
+        summary: 'Abriendo 2027 con un pico breve de apenas 6 horas pero altísima actividad (110–120/h) bajo cielos oscuros de luna menguante.',
+        bestWindow: 'Madrugada del 4 de enero (01:00–05:30)',
+        moonNote: 'Luna menguante delgada y tardía: oscuridad favorable.',
+        visibilityRegion: 'Hemisferio Norte (horizonte noreste)',
+        viewingTips: ['Revisa la hora exacta porque el máximo dura unas 6 horas.'],
+        faq: [{ q: '¿Dónde mirar durante las Cuadrántidas?', a: 'Hacia el noreste, cerca del mango de la Osa Mayor y Boyero.' }],
+      },
+      ko: {
+        title: '2027 사분의자리 유성우: 6시간 집중 피크 & 방사점 고도 계산',
+        shortName: '2027 사분의자리 유성우 (1/3)',
+        metaDescription: '2027년 1월 3~4일 사분의자리 유성우(ZHR 110~120)의 짧은 6시간 피크와 그믐달 암야 조건을 확인하세요.',
+        summary: '새해 첫 3대 유성우인 사분의자리 유성우는 절정 구간이 약 6시간으로 짧지만 시간당 110~120개로 폭발력이 크며, 가는 그믐달 덕분에 관측 조건이 우수합니다.',
+        bestWindow: '1월 4일 새벽 01:00 ~ 동트기 전',
+        moonNote: '가는 그믐달이 새벽 늦게 떠올라 피크 시간대는 어둡습니다.',
+        visibilityRegion: '한국 전역 및 북반구',
+        viewingTips: ['북두칠성 손잡이 아래와 북동쪽 하늘이 트인 곳에서 01시 이후 집중 관측하세요.'],
+        faq: [{ q: '왜 사분의자리 유성우는 피크가 짧은가요?', a: '모천체 2003 EH1의 먼지 띠 폭이 매우 좁아 지구가 몇 시간 만에 통과하기 때문입니다.' }],
       },
     },
   },
@@ -612,6 +729,59 @@ export const astroEvents: AstroEventItem[] = [
         viewingTips: ['皆既食の前後（部分食）は必ず減光フィルター・日食グラスを着用し、皆既中の約6分間だけ外します。', 'エジプト・ルクソール周辺や地中海側は8月の晴天率が非常に高く、遠征先の筆頭候補です。'],
         faq: [{ q: '日本から見られますか？', a: '日本からは見られないため、スペインやエジプトなど皆既帯への海外遠征が必要です。' }],
       },
+      de: {
+        title: 'Totale Sonnenfinsternis 2. August 2027: 6m 23s Totalität & Reiseplan',
+        shortName: 'Totale Sonnenfinsternis Aug. 2027',
+        metaDescription: 'Plane die „Finsternis des Jahrhunderts“ am 2. August 2027 mit bis zu 6 Min. 23 Sek. Totalität in Südspanien, Marokko, Tunesien & Ägypten.',
+        summary: 'Die längste Land-Totalität bis 2114 (6m 23s bei Luxor): Am 2. August 2027 wandert der Kernschatten über Südspanien, Gibraltar, Nordafrika, Ägypten und Saudi-Arabien.',
+        bestWindow: '08:30–11:30 UTC (Maximum gegen 10:07 UTC in Ägypten)',
+        moonNote: 'Perigäums-Neumond sorgt für extrem breiten Schatten und über 6 Minuten Totalität.',
+        visibilityRegion: 'Spanien (Andalusien), Gibraltar, Marokko, Tunesien, Ägypten, Saudi-Arabien',
+        viewingTips: [
+          'Nur mit zertifizierten ISO 12312-2 Schutzbrillen beobachten; Filter nur während 100 % Totalität abnehmen.',
+          'Andalusien, Südtunesien und Luxor bieten im August extrem hohe Schönwetterwahrscheinlichkeit.',
+        ],
+        faq: [{ q: 'Wo ist die Totalität am längsten?', a: 'Südöstlich von Luxor in Ägypten mit beeindruckenden 6 Minuten und 23 Sekunden.' }],
+      },
+      fr: {
+        title: 'Éclipse Totale du 2 Août 2027 : 6 min 23 s de Totalité, Trajet & Guide',
+        shortName: 'Éclipse Totale 2 Août 2027 (6m23s)',
+        metaDescription: 'Préparez l’éclipse solaire totale du 2 août 2027 (jusqu’à 6m 23s de totalité) traversant l’Andalousie, le Maroc, la Tunisie, l’Égypte et l’Arabie.',
+        summary: 'La plus longue éclipse totale sur terre jusqu’en 2114 : le 2 août 2027, l’ombre traverse le sud de l’Espagne, le détroit de Gibraltar, le Maghreb et l’Égypte.',
+        bestWindow: '08h30–11h30 UTC (totalité maximale à 10h07 UTC en Égypte)',
+        moonNote: 'Nouvelle Lune au périgée offrant une bande de totalité exceptionnellement large.',
+        visibilityRegion: 'Espagne, Gibraltar, Maroc, Algérie, Tunisie, Libye, Égypte, Arabie saoudite',
+        viewingTips: [
+          'Utilisez des lunettes certifiées ISO 12312-2 durant toutes les phases partielles.',
+          'Réservez tôt pour l’Andalousie, la Tunisie ou Louxor où la météo d’août est quasi garantie dégagée.',
+        ],
+        faq: [{ q: 'Est-elle visible partiellement depuis la France ?', a: 'Oui, une grande partie sud de la France verra une éclipse partielle profonde en milieu de matinée.' }],
+      },
+      es: {
+        title: 'Eclipse Solar Total 2 de Agosto 2027 en España: 6m 23s y Ruta Exacta',
+        shortName: 'Eclipse Total 2 Ago. 2027 (España)',
+        metaDescription: 'Todo sobre el gran Eclipse Solar Total del 2 de agosto de 2027: franja de totalidad por Cádiz, Málaga, Gibraltar, Ceuta, Norte de África y Egipto (6m 23s).',
+        summary: 'Uno de los eclipses del siglo cruza el sur de España (Cádiz, Tarifa, Málaga, Marbella, Almería costa sur, Ceuta y Melilla) antes de alcanzar 6m 23s de totalidad en Egipto.',
+        bestWindow: '08:30–11:30 UTC (alrededor de las 10:45–10:55 CEST en Andalucía)',
+        moonNote: 'Luna Nueva en perigeo: sombra ancha y duración récord hasta el año 2114.',
+        visibilityRegion: 'Sur de España (Cádiz, Málaga, Ceuta, Melilla), Gibraltar, Marruecos, Túnez, Egipto',
+        viewingTips: [
+          'En España la totalidad cruza la costa andaluza y el Estrecho: Cádiz, Tarifa y Marbella superan 4 minutos.',
+          'Usa siempre gafas homologadas ISO 12312-2 durante toda la fase parcial y quítalas solo durante el 100 % de totalidad.',
+        ],
+        faq: [{ q: '¿Qué ciudades españolas verán la totalidad el 2 de agosto de 2027?', a: 'Cádiz, Tarifa, Algeciras, Marbella, Málaga (zona sur/oeste), Ceuta y Melilla están dentro de la banda de totalidad.' }],
+      },
+      ko: {
+        title: '2027년 8월 2일 세기의 개기일식: 최장 6분 23초 경로 및 원정 가이드',
+        shortName: '2027년 8월 개기일식 (6분 23초)',
+        metaDescription: '2114년까지 육상 최장 6분 23초 개기일식! 스페인 남부·모로코·이집트 룩소르를 관통하는 2027년 8월 2일 일식 가이드를 확인하세요.',
+        summary: '2027년 8월 2일, 이집트 룩소르 기준 무려 6분 23초 동안 태양이 완전히 가려지는 세기의 개기일식이 스페인 안달루시아와 북아프리카, 아라비아 반도를 지납니다.',
+        bestWindow: 'UTC 08:30~11:30 (이집트 현지 정오 무렵)',
+        moonNote: '근지점 신월로 인해 개기일식 지속 시간이 기록적으로 깁니다.',
+        visibilityRegion: '스페인 남부, 지브롤터, 모로코, 튀니지, 이집트, 사우디아라비아 (한국 불가)',
+        viewingTips: ['부분일식 구간에는 반드시 ISO 12312-2 일식 안경과 태양 필터를 착용해야 합니다.', '8월 맑은 날씨가 보장되는 스페인 남부나 이집트 룩소르 숙소는 조기 예약이 필수입니다.'],
+        faq: [{ q: '왜 6분 23초나 지속되나요?', a: '지구가 원일점 부근에 있어 태양이 작아 보이고 달이 근지점 부근에서 크게 보이는 시기가 겹치기 때문입니다.' }],
+      },
     },
   },
   {
@@ -678,6 +848,50 @@ export const astroEvents: AstroEventItem[] = [
         visibilityRegion: '日本全国',
         viewingTips: ['日付が変わる頃に月が沈むのを確認してから本格的に観察を始めましょう。', '高原や山間部は8月でも夜間冷え込むため羽織るものが必要です。'],
         faq: [{ q: '何時頃に一番多く見えますか？', a: '月が完全に沈む午前1時半以降、放射点が高く昇る明け方にかけて最も増加します。' }],
+      },
+      de: {
+        title: 'Perseiden-Meteorschauer 2027: Maximum, Monduntergang & Tipps',
+        shortName: 'Perseiden 2027 (12.–13. Aug.)',
+        metaDescription: 'Plane die Perseiden am 12.–13. August 2027 (~100 Meteore/h) in den dunklen Stunden nach Monduntergang.',
+        summary: 'Deutschlands beliebtester Sommer-Sternschnuppenschwarm gipfelt vom 12. auf den 13. August 2027. Der zunehmende Mond geht um Mitternacht unter und macht den Weg für eine klare Morgenhälfte frei.',
+        bestWindow: '13. Aug. ab Monduntergang (~01:30–04:30 Uhr)',
+        moonNote: 'Ab etwa Mitternacht stört kein Mondlicht mehr während des höchsten Radiantenstandes.',
+        visibilityRegion: 'Nordhalbkugel ideal (warme Sommernacht)',
+        viewingTips: ['Nutze die zweite Nachthälfte nach Monduntergang ab ca. 01:30 Uhr.', 'Auf Bergen im Sommer dennoch an Windschutz denken.'],
+        faq: [{ q: 'Wann ist der Himmel bei den Perseiden 2027 dunkel?', a: 'Ab etwa 01:00–01:30 Uhr Ortszeit am 13. August nach Untergang des Mondes.' }],
+      },
+      fr: {
+        title: 'Perséides 2027 : Nuit des Étoiles Filantes du 12–13 Août & Horaires',
+        shortName: 'Perséides 2027 (12–13 août)',
+        metaDescription: 'Préparez la pluie d’étoiles filantes des Perséides les 12–13 août 2027 (~100 météores/h) juste après le coucher de la Lune.',
+        summary: 'Le grand rendez-vous estival des Perséides revient du 12 au 13 août 2027 : la Lune se couche vers minuit, libérant une fin de nuit très sombre quand le radiant monte au zénith.',
+        bestWindow: '13 août après minuit jusqu’à l’aube (~01h30–04h30)',
+        moonNote: 'La Lune gibbeuse disparaît autour de minuit, laissant place aux meilleures heures.',
+        visibilityRegion: 'France métropolitaine & Hémisphère Nord',
+        viewingTips: ['Privilégiez la deuxième moitié de nuit dès 01h30 heure locale.', 'Associez la Voie Lactée d’été aux météores au grand angle.'],
+        faq: [{ q: 'Y aura-t-il de la Lune pendant les Perséides 2027 ?', a: 'Seulement en première partie de nuit ; dès 1h du matin, le ciel redevient sombre.' }],
+      },
+      es: {
+        title: 'Perseidas 2027 (Lágrimas de San Lorenzo): Máximo y Hora Sin Luna',
+        shortName: 'Perseidas 2027 (12–13 ago.)',
+        metaDescription: 'Observa las Perseidas 2027 (12–13 de agosto, ~100 meteoros/h) aprovechando las horas oscuras tras ocultarse la Luna.',
+        summary: 'Las clásicas Lágrimas de San Lorenzo alcanzan su máximo la noche del 12 al 13 de agosto de 2027 con cielo oscuro desde la medianoche tras la puesta lunar.',
+        bestWindow: 'Madrugada del 13 de agosto (~01:30–05:00)',
+        moonNote: 'La Luna se oculta cerca de la medianoche, dejando limpias las horas de mayor tasa.',
+        visibilityRegion: 'España, Norteamérica y todo el Hemisferio Norte',
+        viewingTips: ['Observa a partir de la 01:30 tras ponerse la Luna.'],
+        faq: [{ q: '¿A qué hora hay más Perseidas en 2027?', a: 'Entre las 02:00 y 05:00 de la madrugada del 13 de agosto, ya sin luz lunar.' }],
+      },
+      ko: {
+        title: '2027 페르세우스자리 유성우: 월몰 후 새벽 관측 시간 & 팁',
+        shortName: '2027 페르세우스자리 유성우 (8/12)',
+        metaDescription: '2027년 8월 12~13일 페르세우스자리 유성우(ZHR 약 100개) — 자정 무렵 달이 진 후 어두운 새벽 시간에 절정을 맞습니다.',
+        summary: '여름철 대표 유성우인 페르세우스자리 유성우가 2027년 8월 12~13일 밤 극대기를 맞습니다. 초저녁 달은 자정 무렵 서쪽으로 져 새벽 시간 어두운 밤하늘이 열립니다.',
+        bestWindow: '8월 13일 월몰 후 ~ 동트기 전 (01:30~04:30)',
+        moonNote: '자정 전후 달이 진 뒤에는 달빛 간섭 없이 관측할 수 있습니다.',
+        visibilityRegion: '한국 전역 및 북반구',
+        viewingTips: ['달이 완전히 지는 새벽 1시 반 이후 북동쪽과 천정 하늘을 넓게 바라보세요.'],
+        faq: [{ q: '2027 페르세우스 유성우 달빛 영향은 어떤가요?', a: '초저녁만 밝고 새벽 1시 이후에는 달이 져 2025년보다 훨씬 관측 조건이 좋습니다.' }],
       },
     },
   },
