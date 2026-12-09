@@ -140,17 +140,17 @@ App Store Connect already lists `Geminids Meteor Shower 2026` as published. It r
 
 ### 5.1 Semantic Anchor Map (`lpm.io` → `stargazinghub.com`)
 When updating `lightpollutionmap.app`, always use **clean canonical URLs with zero `?utm_` query strings** on SEO cross-links:
-- **Meteor Shower Visibility pages** (`lpm.io`) → `https://stargazinghub.com/events/geminids-meteor-shower-2026/` (or locale match `/zh-tw/`, `/ja/`, `/de/`, `/fr/`, `/es/`, `/ko/`) — anchor: *Check Geminids radiant altitude and viewing window*
+- **Meteor Shower Calendar & Visibility pages** (`lpm.io`) → `https://stargazinghub.com/meteor-showers/` + `https://stargazinghub.com/meteor-showers/geminids/` (or locale match `/zh/`, `/zh-tw/`, `/ja/`, `/de/`, `/fr/`, `/es/`, `/ko/`) — anchor: *2027 Complete Meteor Showers Naked-Eye OHR Guide* / *Geminids 2026 vs 2027 Quantitative OHR Analysis* (**SHIPPED in `lpm.io` commit `c37f8f5`**)
 - **Astrophotography Exposure Calculator** (`lpm.io`) → `https://stargazinghub.com/tools/fov-calculator/` — anchor: *Simulate camera FOV & compare 500-Rule vs NPF shutter*
 - **Dark-Sky Places & Clear Sky Map** (`lpm.io`) → `https://stargazinghub.com/tools/milky-way-calendar/` + `https://stargazinghub.com/destinations/` — anchor: *Check 2026–2027 moonless Milky Way nights & 12-month dark hours*
 - **Golden Hour pages** (`lpm.io`) → `https://stargazinghub.com/compass-altimeter/tools/` (clean URL, no `?utm_`) — anchor: *Check barometric elevation & Sun/Moon azimuth dial*
 
-### 5.2 Geminids 2026 Community Posts (December 13–14)
+### 5.2 Geminids 2026 Community Posts (December 10–14)
 
-The predicted peak is around 14:00 UTC on December 14. In North America, highlight the early hours of December 14. In China, highlight December 14 after moonset into the early hours of December 15. [International Meteor Organization’s 2026 calendar](https://www.imo.net/files/meteor-shower/cal2026.pdf#page=20)
+The predicted peak is around 14:00 UTC on December 14 (25% waxing crescent setting ~20:00–21:35 local time — best Geminids until 2029, since 2027 is a 99% Full Moon and 2028 is 94%!). [International Meteor Organization’s 2026 calendar](https://www.imo.net/files/meteor-shower/cal2026.pdf#page=20)
 
-- **Reddit / Cloudy Nights** — `Geminids 2026 — a free calculator for your city’s radiant altitude at peak`. Share the observing guide and disclose that the Stargazing Hub team built the calculator. [English observing guide](https://stargazinghub.com/events/geminids-meteor-shower-2026/)
-- **小红书／知乎**用《12 月 14 日晚，双子座流星雨怎么看？》作标题，介绍北京时间、实地观测和广角拍摄建议。[简体中文观测指南](https://stargazinghub.com/zh/events/geminids-meteor-shower-2026/)｜[繁体中文观测指南](https://stargazinghub.com/zh-tw/events/geminids-meteor-shower-2026/)
+- **Reddit (`r/astronomy` / `r/stargazing`) / Cloudy Nights** — `I modeled why Dec 14, 2026 is the best Geminids until 2029 (2026 ~99/hr vs 2027 Full Moon ~21/hr naked-eye OHR)` linking cleanly to [English Quantitative OHR Analysis](https://stargazinghub.com/meteor-showers/geminids/) and [2027 Meteor Showers Overview](https://stargazinghub.com/meteor-showers/).
+- **小红书／知乎** — 以《别等明年了！用数据算完发现：12 月 14 日是 2029 年前条件最好的双子座流星雨（2026 暗空 ~99 颗/时 vs 2027 满月暴跌 80%）》为主题，引用 Bortle 2/4/6/8 肉眼实看衰减表，附 [简体中文量化分析](https://stargazinghub.com/zh/meteor-showers/geminids/)｜[2027 全年 13 场流星雨总览](https://stargazinghub.com/zh/meteor-showers/)｜[繁體中文分析](https://stargazinghub.com/zh-tw/meteor-showers/geminids/)。
 
 ### 5.3 Weekly Freshness & IndexNow Setup
 
