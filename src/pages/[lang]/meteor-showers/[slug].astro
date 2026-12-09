@@ -1,0 +1,97 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import BigThreeShowerPage from '../../../components/growth/BigThreeShowerPage.astro';
+import {
+  BIG_THREE_SHOWERS,
+  bigThreeAlternateLinks,
+  type BigThreeShowerProfile,
+} from '../../../data/bigThreeShowers';
+import { OVERVIEW_COPY } from '../../../data/meteorShowers2027';
+import { GROWTH_HREFLANG, TOOL_LOCALES, toolPath, type ToolLocale } from '../../../data/growthHub';
+import { siteUrl } from '../../../data/appKnowledge';
+
+export function getStaticPaths() {
+  const nonEn = TOOL_LOCALES.filter((l): l is Exclude<ToolLocale, 'en'> => l !== 'en');
+  return nonEn.flatMap((lang) =>
+    BIG_THREE_SHOWERS.map((shower) => ({
+      params: { lang, slug: shower.slug },
+      props: { lang, shower },
+    }))
+  );
+}
+
+const { lang, shower } = Astro.props as { lang: Exclude<ToolLocale, 'en'>; shower: BigThreeShowerProfile };
+const copy = shower.locales[lang];
+const hubCopy = OVERVIEW_COPY[lang];
+const pageUrl = new URL(toolPath(lang, `/meteor-showers/${shower.slug}/`), siteUrl).toString();
+const hubUrl = new URL(toolPath(lang, '/meteor-showers/'), siteUrl).toString();
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: copy.h1,
+    description: copy.metaDescription,
+    datePublished: '2026-12-09',
+    dateModified: '2026-12-09',
+    inLanguage: GROWTH_HREFLANG[lang],
+    mainEntityOfPage: pageUrl,
+    author: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+    publisher: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: `${copy.name} ${shower.primaryYear}`,
+    inLanguage: GROWTH_HREFLANG[lang],
+    startDate: shower.primaryModel.peakUtc,
+    endDate: shower.primaryModel.peakUtc,
+    description: copy.answerCapsule,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: 'Night sky' },
+    organizer: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    inLanguage: GROWTH_HREFLANG[lang],
+    name: copy.nakedEyeProtocolTitle,
+    step: copy.nakedEyeProtocol.map((item, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: item.step,
+      text: item.detail,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: GROWTH_HREFLANG[lang],
+    mainEntity: copy.faq.map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: hubCopy.breadcrumbHome, item: `${siteUrl}/${lang}/` },
+      { '@type': 'ListItem', position: 2, name: hubCopy.breadcrumbSelf, item: hubUrl },
+      { '@type': 'ListItem', position: 3, name: copy.shortName, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={copy.seoTitle}
+  description={copy.metaDescription}
+  lang={lang}
+  markdownUrl={`/meteor-showers/${shower.slug}.md`}
+  alternateLinks={bigThreeAlternateLinks(shower.slug)}
+  structuredData={structuredData}
+>
+  <BigThreeShowerPage lang={lang} shower={shower} />
+</Layout>

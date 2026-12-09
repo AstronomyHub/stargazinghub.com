@@ -652,6 +652,10 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 
 - Comparison & decision hub: ${absoluteUrl('/compare/')}
 - Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
+- 2027 Meteor Showers Overview & Naked-Eye Guide (13 showers): ${absoluteUrl('/meteor-showers/')} (${absoluteUrl('/meteor-showers.md')})
+- Quadrantids 2027 Quantitative OHR Analysis: ${absoluteUrl('/meteor-showers/quadrantids/')} (${absoluteUrl('/meteor-showers/quadrantids.md')})
+- Perseids 2027 Quantitative OHR & Moonset Analysis: ${absoluteUrl('/meteor-showers/perseids/')} (${absoluteUrl('/meteor-showers/perseids.md')})
+- Geminids 2026 vs 2027 Quantitative OHR Analysis: ${absoluteUrl('/meteor-showers/geminids/')} (${absoluteUrl('/meteor-showers/geminids.md')})
 - 2026–2027 Celestial Events: ${absoluteUrl('/events/')}
 - 40 Dark-Sky Destinations: ${absoluteUrl('/destinations/')}
 - 16 Night-Sky Targets: ${absoluteUrl('/sky/')}
@@ -879,6 +883,10 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 - Light Pollution Map web companion: https://lightpollutionmap.app/
 - Comparison & decision hub: ${absoluteUrl('/compare/')}
 - Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
+- 2027 Meteor Showers Complete Calendar & Naked-Eye Guide: ${absoluteUrl('/meteor-showers/')} | ${absoluteUrl('/meteor-showers.md')}
+- Quadrantids 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/quadrantids/')} | ${absoluteUrl('/meteor-showers/quadrantids.md')}
+- Perseids 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/perseids/')} | ${absoluteUrl('/meteor-showers/perseids.md')}
+- Geminids 2026 vs 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/geminids/')} | ${absoluteUrl('/meteor-showers/geminids.md')}
 - 2026–2027 Celestial Events: ${absoluteUrl('/events/')}
 - 40 Dark-Sky Destinations: ${absoluteUrl('/destinations/')}
 - 16 Night-Sky Targets: ${absoluteUrl('/sky/')}
@@ -916,6 +924,13 @@ export function buildAppData() {
       astronomyWeatherAppAndroidMarkdown: absoluteUrl('/stargazing-weather-app-android.md'),
       sitemap: absoluteUrl('/sitemap-index.xml'),
       aiSitemap: absoluteUrl('/ai-sitemap.xml'),
+      meteorShowers2027: absoluteUrl('/meteor-showers/'),
+      meteorShowers2027Markdown: absoluteUrl('/meteor-showers.md'),
+      bigThreeMeteorGuides: [
+        { slug: 'quadrantids', htmlUrl: absoluteUrl('/meteor-showers/quadrantids/'), markdownUrl: absoluteUrl('/meteor-showers/quadrantids.md') },
+        { slug: 'perseids', htmlUrl: absoluteUrl('/meteor-showers/perseids/'), markdownUrl: absoluteUrl('/meteor-showers/perseids.md') },
+        { slug: 'geminids', htmlUrl: absoluteUrl('/meteor-showers/geminids/'), markdownUrl: absoluteUrl('/meteor-showers/geminids.md') },
+      ],
       press: absoluteUrl('/press/'),
     },
     supportedLanguages: supportedAppLanguages,

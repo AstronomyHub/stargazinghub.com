@@ -4,6 +4,7 @@ import { compareGuides } from '../data/compareGuides';
 import { astroEvents } from '../data/eventsData';
 import { destinations } from '../data/destinationsData';
 import { skyTargets } from '../data/skyTargetsData';
+import { BIG_THREE_SHOWERS } from '../data/bigThreeShowers';
 
 export function GET() {
   const urls = [
@@ -26,6 +27,12 @@ export function GET() {
     '/tools/milky-way-calendar/',
     '/tools/moon-phase/',
     '/tools/fov-calculator/',
+    '/meteor-showers/',
+    '/meteor-showers.md',
+    ...BIG_THREE_SHOWERS.flatMap((shower) => [
+      `/meteor-showers/${shower.slug}/`,
+      `/meteor-showers/${shower.slug}.md`,
+    ]),
     '/events/',
     '/destinations/',
     '/sky/',

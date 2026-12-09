@@ -1,0 +1,88 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BigThreeShowerPage from '../../components/growth/BigThreeShowerPage.astro';
+import {
+  BIG_THREE_SHOWERS,
+  bigThreeAlternateLinks,
+  type BigThreeShowerProfile,
+} from '../../data/bigThreeShowers';
+import { siteUrl } from '../../data/appKnowledge';
+
+export function getStaticPaths() {
+  return BIG_THREE_SHOWERS.map((shower) => ({
+    params: { slug: shower.slug },
+    props: { shower },
+  }));
+}
+
+const { shower } = Astro.props as { shower: BigThreeShowerProfile };
+const copy = shower.locales.en;
+const pageUrl = `${siteUrl}/meteor-showers/${shower.slug}/`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: copy.h1,
+    description: copy.metaDescription,
+    datePublished: '2026-12-09',
+    dateModified: '2026-12-09',
+    inLanguage: 'en',
+    mainEntityOfPage: pageUrl,
+    author: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+    publisher: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: `${copy.name} ${shower.primaryYear}`,
+    startDate: shower.primaryModel.peakUtc,
+    endDate: shower.primaryModel.peakUtc,
+    description: copy.answerCapsule,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: { '@type': 'Place', name: 'Night sky (dark-sky locations)' },
+    organizer: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: copy.nakedEyeProtocolTitle,
+    description: copy.metaDescription,
+    step: copy.nakedEyeProtocol.map((item, idx) => ({
+      '@type': 'HowToStep',
+      position: idx + 1,
+      name: item.step,
+      text: item.detail,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: copy.faq.map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: '2027 Meteor Showers', item: `${siteUrl}/meteor-showers/` },
+      { '@type': 'ListItem', position: 3, name: copy.shortName, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={copy.seoTitle}
+  description={copy.metaDescription}
+  lang="en"
+  markdownUrl={`/meteor-showers/${shower.slug}.md`}
+  alternateLinks={bigThreeAlternateLinks(shower.slug)}
+  structuredData={structuredData}
+>
+  <BigThreeShowerPage lang="en" shower={shower} />
+</Layout>

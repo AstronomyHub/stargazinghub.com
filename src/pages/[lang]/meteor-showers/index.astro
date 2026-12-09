@@ -1,0 +1,81 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import MeteorShowersOverviewPage from '../../../components/growth/MeteorShowersOverviewPage.astro';
+import {
+  getComputedShowers2027,
+  meteorOverviewAlternateLinks,
+  OVERVIEW_COPY,
+} from '../../../data/meteorShowers2027';
+import { GROWTH_HREFLANG, TOOL_LOCALES, toolPath, type ToolLocale } from '../../../data/growthHub';
+import { siteUrl } from '../../../data/appKnowledge';
+
+export function getStaticPaths() {
+  return TOOL_LOCALES.filter((l): l is Exclude<ToolLocale, 'en'> => l !== 'en').map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+const { lang } = Astro.props as { lang: Exclude<ToolLocale, 'en'> };
+const copy = OVERVIEW_COPY[lang];
+const rows = getComputedShowers2027();
+const pageUrl = new URL(toolPath(lang, '/meteor-showers/'), siteUrl).toString();
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: copy.h1,
+    description: copy.metaDescription,
+    datePublished: '2026-12-09',
+    dateModified: '2026-12-09',
+    inLanguage: GROWTH_HREFLANG[lang],
+    mainEntityOfPage: pageUrl,
+    author: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+    publisher: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: copy.h1,
+    numberOfItems: rows.length,
+    itemListElement: rows.map(({ entry }, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${entry.names[lang]} (${entry.peakNightLabel})`,
+      url: entry.bigThreeSlug
+        ? new URL(toolPath(lang, `/meteor-showers/${entry.bigThreeSlug}/`), siteUrl).toString()
+        : `${pageUrl}#calendar-2027`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: GROWTH_HREFLANG[lang],
+    mainEntity: copy.faq.map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: copy.breadcrumbHome, item: `${siteUrl}/${lang}/` },
+      { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={copy.seoTitle}
+  description={copy.metaDescription}
+  lang={lang}
+  markdownUrl="/meteor-showers.md"
+  alternateLinks={meteorOverviewAlternateLinks()}
+  structuredData={structuredData}
+>
+  <MeteorShowersOverviewPage lang={lang} />
+</Layout>

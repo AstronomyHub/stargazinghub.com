@@ -1,0 +1,1554 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { destinations } from '../../data/destinationsData';
+import { normalizeGrowthLocale, normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
+import {
+  BIG_THREE_SHOWERS,
+  BORTLE_LABELS,
+  CITY_NAMES,
+  type BigThreeShowerProfile,
+} from '../../data/bigThreeShowers';
+import {
+  computeBortleComparisonMatrix,
+  computeGlobalCitySnapshots,
+  computeShowerNightForecast,
+  REFERENCE_CITIES,
+  resolveCityCivilOffset,
+} from '../../utils/meteor-ohr';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+  shower: BigThreeShowerProfile;
+}
+
+const { lang, shower } = Astro.props;
+const loc: ToolLocale = normalizeToolLocale(lang);
+const destLoc = normalizeGrowthLocale(loc);
+const t = translations[lang as keyof typeof translations] || translations.en;
+const copy = shower.locales[loc];
+
+const defaultForecast = computeShowerNightForecast({
+  shower: shower.primaryModel,
+  lat: shower.defaultCityLat,
+  lng: shower.defaultCityLng,
+  utcOffsetHours: shower.defaultCityOffset,
+  bortle: 3,
+});
+
+const comparisonForecast =
+  shower.comparisonModel && shower.comparisonYear
+    ? computeShowerNightForecast({
+        shower: shower.comparisonModel,
+        lat: shower.defaultCityLat,
+        lng: shower.defaultCityLng,
+        utcOffsetHours: shower.defaultCityOffset,
+        bortle: 3,
+      })
+    : null;
+
+const citySnapshots = computeGlobalCitySnapshots(shower.primaryModel);
+const bortleMatrix = computeBortleComparisonMatrix(
+  shower.primaryModel,
+  shower.defaultCityLat,
+  shower.defaultCityLng,
+  shower.defaultCityOffset
+);
+
+const siblingShowers = BIG_THREE_SHOWERS.filter((s) => s.slug !== shower.slug);
+
+const uiDict: Record<
+  ToolLocale,
+  {
+    hubCrumb: string;
+    activeLbl: string;
+    peakUtcLbl: string;
+    zhrLbl: string;
+    speedPopLbl: string;
+    fwhmLbl: string;
+    parentLbl: string;
+    simTitle: string;
+    simSub: string;
+    cityLbl: string;
+    gpsBtn: string;
+    bortleLbl: string;
+    yearLbl: string;
+    kpiPeakOhr: string;
+    kpiNightTotal: string;
+    kpiWait: string;
+    kpiWindow: string;
+    waitUnit: string;
+    waitLow: string;
+    moonSets: string;
+    moonRises: string;
+    chartLegendOhr: string;
+    chartLegendIdeal: string;
+    chartLegendAlt: string;
+    chartLegendMoon: string;
+    hourlyTableTitle: string;
+    colTime: string;
+    colRad: string;
+    colMoon: string;
+    colNelm: string;
+    colZhr: string;
+    colOhr: string;
+    dualYearTitle: string;
+    dualMetric: string;
+    dualPeakUtc: string;
+    dualMoon: string;
+    dualPeakOhr: string;
+    dualTotal: string;
+    dualScore: string;
+    citiesTitle: string;
+    citiesSub: string;
+    colCity: string;
+    colLocalPeak: string;
+    colBestWin: string;
+    colMoonTiming: string;
+    colMaxAlt: string;
+    colRural: string;
+    colSuburb: string;
+    bortleTitle: string;
+    bortleSub: string;
+    colSkyClass: string;
+    colSkyNelm: string;
+    colPeakRate: string;
+    colNightYield: string;
+    colInterval: string;
+    colRetention: string;
+    multiYearTitle: string;
+    colYear: string;
+    colVerdict: string;
+    faqTitle: string;
+    moreBigThree: string;
+    backOverview: string;
+    lpmBtn: string;
+    eventBtn: string;
+    visualLbl: string;
+    gpsLoading: string;
+    gpsLabel: string;
+  }
+> = {
+  en: {
+    hubCrumb: '2027 Meteor Showers',
+    activeLbl: 'Active Period',
+    peakUtcLbl: 'Peak (UTC)',
+    zhrLbl: 'Nominal ZHR',
+    speedPopLbl: 'Speed & Pop. Index',
+    fwhmLbl: 'Peak Width (FWHM)',
+    parentLbl: 'Parent Body',
+    simTitle: 'Interactive Naked-Eye OHR Simulator (App Calculation Model)',
+    simSub: 'Select your city (or GPS) and local sky darkness (Bortle class) to calculate hour-by-hour naked-eye visible meteors, radiant climb, and moonset timing.',
+    cityLbl: 'Observing City / Dark-Sky Site',
+    gpsBtn: 'Use My GPS',
+    bortleLbl: 'Local Sky Darkness (Bortle)',
+    yearLbl: 'Year Comparison',
+    kpiPeakOhr: 'Peak Naked-Eye OHR',
+    kpiNightTotal: 'Est. Whole-Night Total',
+    kpiWait: 'Avg. Wait at Peak',
+    kpiWindow: 'Best Dark Window',
+    waitUnit: '1 every {m} min',
+    waitLow: 'Sparse (<1/hr)',
+    moonSets: 'Moon sets',
+    moonRises: 'Moon rises',
+    chartLegendOhr: 'Your Naked-Eye OHR (/hr)',
+    chartLegendIdeal: 'Ideal Dark-Sky OHR (B2)',
+    chartLegendAlt: 'Radiant Altitude (°)',
+    chartLegendMoon: 'Moon Above Horizon',
+    hourlyTableTitle: 'Hour-by-Hour Quantitative Breakdown (Local Time)',
+    colTime: 'Local Time',
+    colRad: 'Radiant Alt / Az',
+    colMoon: 'Moon Alt / Illum',
+    colNelm: 'Eff. NELM',
+    colZhr: 'Inst. ZHR',
+    colOhr: 'Naked-Eye OHR',
+    dualYearTitle: '2026 Dark Crescent vs 2027 Full Moon: Quantitative Side-by-Side (Bortle 3)',
+    dualMetric: 'Metric',
+    dualPeakUtc: 'Peak UTC',
+    dualMoon: 'Moon Illumination',
+    dualPeakOhr: 'Peak Naked-Eye OHR',
+    dualTotal: 'Est. Whole-Night Meteors',
+    dualScore: 'Naked-Eye Score',
+    citiesTitle: 'Global Reference Cities Forecast',
+    citiesSub: 'Pre-computed local civil time windows, radiant geometry, and naked-eye yields under Bortle 3 rural vs Bortle 6 suburban skies.',
+    colCity: 'City (Local TZ)',
+    colLocalPeak: 'Peak Local Time',
+    colBestWin: 'Best Window',
+    colMoonTiming: 'Moon Event',
+    colMaxAlt: 'Max Dark Alt',
+    colRural: 'Rural OHR (B3)',
+    colSuburb: 'Suburb (B6)',
+    bortleTitle: 'Light Pollution Attenuation Matrix (Bortle 2 → 8)',
+    bortleSub: 'Quantifies exactly how city skyglow erodes naked-eye meteor counts for this shower’s population index.',
+    colSkyClass: 'Sky Class',
+    colSkyNelm: 'NELM / SQM',
+    colPeakRate: 'Peak OHR',
+    colNightYield: 'Night Total',
+    colInterval: 'Avg. Wait',
+    colRetention: '% of Dark Sky',
+    multiYearTitle: 'Multi-Year Moonlight Outlook (2026–2028)',
+    colYear: 'Year',
+    colVerdict: 'Observing Outlook',
+    faqTitle: 'Frequently Asked Questions',
+    moreBigThree: 'Explore the Other Big Three Analyses',
+    backOverview: '← Back to Complete 2027 Meteor Showers Overview',
+    lpmBtn: 'Open Exact Satellite SQM Calculator ↗',
+    eventBtn: 'Open Event Countdown Page →',
+    visualLbl: 'Naked-Eye Visual Signature',
+    gpsLoading: 'Locating…',
+    gpsLabel: 'My GPS Location',
+  },
+  zh: {
+    hubCrumb: '2027 流星雨总览',
+    activeLbl: '活跃期',
+    peakUtcLbl: '极大时刻 (UTC)',
+    zhrLbl: '理论 ZHR',
+    speedPopLbl: '入大气速度 & 亮度指数',
+    fwhmLbl: '峰值宽度 (FWHM)',
+    parentLbl: '母体天体',
+    simTitle: '交互式肉眼可见率（OHR）模拟器 · 天文通同款算法',
+    simSub: '选择所在城市（或一键 GPS 定位）并切换当地光污染 Bortle 等级，实时推算逐小时肉眼实看流星数、辐射点爬升曲线与月落窗口。',
+    cityLbl: '选择城市 / 暗空观星地',
+    gpsBtn: '使用当前 GPS',
+    bortleLbl: '当地光污染等级 (Bortle)',
+    yearLbl: '跨年对比切换',
+    kpiPeakOhr: '峰值肉眼实看 (OHR)',
+    kpiNightTotal: '整夜预计可见总数',
+    kpiWait: '高峰平均等待间隔',
+    kpiWindow: '最佳肉眼观测时段',
+    waitUnit: '约每 {m} 分钟 1 颗',
+    waitLow: '极稀疏 (<1颗/时)',
+    moonSets: '月落',
+    moonRises: '月升',
+    chartLegendOhr: '当前光害肉眼 OHR (颗/时)',
+    chartLegendIdeal: '理想暗空 OHR (B2)',
+    chartLegendAlt: '辐射点仰角 (°)',
+    chartLegendMoon: '月亮在地平线上',
+    hourlyTableTitle: '逐小时量化拆解表（当地时间）',
+    colTime: '当地时间',
+    colRad: '辐射点仰角 / 方位',
+    colMoon: '月球仰角 / 照度',
+    colNelm: '有效极限星等',
+    colZhr: '瞬时 ZHR',
+    colOhr: '肉眼实看 OHR',
+    dualYearTitle: '2026 无月峨眉月 vs 2027 满月年：量化对照（Bortle 3 乡村暗空）',
+    dualMetric: '对比指标',
+    dualPeakUtc: '极大时刻 (UTC)',
+    dualMoon: '极大月相照度',
+    dualPeakOhr: '峰值肉眼实看 (OHR)',
+    dualTotal: '整夜预计可见总数',
+    dualScore: '肉眼观感综合评分',
+    citiesTitle: '全球主要城市实看预测对照表',
+    citiesSub: '直接核算各地法定地方时、最佳观测窗、月落时刻及 Bortle 3 乡村暗空 vs Bortle 6 城郊实看数量。',
+    colCity: '城市 (时区)',
+    colLocalPeak: '当地极大时间',
+    colBestWin: '最佳观测窗',
+    colMoonTiming: '月升 / 月落',
+    colMaxAlt: '暗夜最高仰角',
+    colRural: '乡村暗空 (B3)',
+    colSuburb: '城市近郊 (B6)',
+    bortleTitle: '光污染衰减矩阵（Bortle 2 → 8 级实测对比）',
+    bortleSub: '按本流星雨真实亮度指数 r，精确量化从深山暗空退到市区后肉眼可见流星的留存比例。',
+    colSkyClass: '光污染等级',
+    colSkyNelm: '极限星等 / SQM',
+    colPeakRate: '峰值实看',
+    colNightYield: '整夜总数',
+    colInterval: '平均间隔',
+    colRetention: '暗空留存率',
+    multiYearTitle: '2026–2028 跨年月相与观星趋势',
+    colYear: '年份',
+    colVerdict: '观测条件评估',
+    faqTitle: '高频肉眼观测问答 FAQ',
+    moreBigThree: '继续阅读另外两场三大流星雨量化报告',
+    backOverview: '← 返回 2027 年全 13 场流星雨总览表',
+    lpmBtn: '打开精确卫星光害 SQM 计算器 ↗',
+    eventBtn: '查看天象倒计时页 →',
+    visualLbl: '肉眼观感特征',
+    gpsLoading: '定位中…',
+    gpsLabel: '当前 GPS 位置',
+  },
+  'zh-tw': {
+    hubCrumb: '2027 流星雨總覽',
+    activeLbl: '活躍期',
+    peakUtcLbl: '極大時刻 (UTC)',
+    zhrLbl: '理論 ZHR',
+    speedPopLbl: '速度 & 亮度指數',
+    fwhmLbl: '峰值寬度 (FWHM)',
+    parentLbl: '母體天體',
+    simTitle: '互動式肉眼可見率（OHR）模擬器 · 天文通演算法',
+    simSub: '選擇城市或使用 GPS 並切換 Bortle 光害等級，即時計算逐小時肉眼實看數與月落窗口。',
+    cityLbl: '觀測城市 / 暗空點',
+    gpsBtn: '使用目前 GPS',
+    bortleLbl: '當地光害等級 (Bortle)',
+    yearLbl: '跨年對比',
+    kpiPeakOhr: '峰值肉眼實看 (OHR)',
+    kpiNightTotal: '整夜預計可見總數',
+    kpiWait: '高峰平均間隔',
+    kpiWindow: '最佳暗空時段',
+    waitUnit: '約每 {m} 分鐘 1 顆',
+    waitLow: '極稀疏 (<1顆/時)',
+    moonSets: '月落',
+    moonRises: '月升',
+    chartLegendOhr: '當前光害肉眼 OHR',
+    chartLegendIdeal: '理想暗空 OHR (B2)',
+    chartLegendAlt: '輻射點仰角 (°)',
+    chartLegendMoon: '月亮在地平線上',
+    hourlyTableTitle: '逐小時量化拆解表（當地時間）',
+    colTime: '當地時間',
+    colRad: '輻射點仰角 / 方位',
+    colMoon: '月球仰角 / 照度',
+    colNelm: '有效極限星等',
+    colZhr: '瞬時 ZHR',
+    colOhr: '肉眼實看 OHR',
+    dualYearTitle: '2026 無月暗空 vs 2027 滿月年量化對比（Bortle 3）',
+    dualMetric: '指標',
+    dualPeakUtc: '極大 UTC',
+    dualMoon: '月相照明度',
+    dualPeakOhr: '峰值 OHR',
+    dualTotal: '整夜可見總數',
+    dualScore: '肉眼評分',
+    citiesTitle: '全球主要城市實看預測表',
+    citiesSub: '各地當地時間、最佳觀測窗與 Bortle 3 暗空 / Bortle 6 郊區實看對照。',
+    colCity: '城市',
+    colLocalPeak: '當地極大',
+    colBestWin: '最佳時段',
+    colMoonTiming: '月升 / 月落',
+    colMaxAlt: '暗夜最高仰角',
+    colRural: '暗空實看 (B3)',
+    colSuburb: '郊區 (B6)',
+    bortleTitle: '光害衰減矩陣（Bortle 2 → 8）',
+    bortleSub: '依本流星雨亮度指數 r 量化光害對肉眼可見數的折損。',
+    colSkyClass: '光害等級',
+    colSkyNelm: '極限星等 / SQM',
+    colPeakRate: '峰值實看',
+    colNightYield: '整夜總數',
+    colInterval: '平均間隔',
+    colRetention: '暗空留存率',
+    multiYearTitle: '2026–2028 跨年月相趨勢',
+    colYear: '年份',
+    colVerdict: '觀測條件評估',
+    faqTitle: '常見問題 FAQ',
+    moreBigThree: '閱讀另兩場三大流星雨量化分析',
+    backOverview: '← 返回 2027 年流星雨總覽',
+    lpmBtn: '開啟衛星光害 SQM 計算器 ↗',
+    eventBtn: '查看天象倒數頁 →',
+    visualLbl: '肉眼視覺特徵',
+    gpsLoading: '定位中…',
+    gpsLabel: '目前 GPS 位置',
+  },
+  ja: {
+    hubCrumb: '2027年 流星群ガイド',
+    activeLbl: '活動期間',
+    peakUtcLbl: '極大時刻 (UTC)',
+    zhrLbl: '理論 ZHR',
+    speedPopLbl: '速度 & 光度比 r',
+    fwhmLbl: 'ピーク幅 (FWHM)',
+    parentLbl: '母天体',
+    simTitle: '肉眼出現数（OHR）シミュレーター・アプリ計算モデル',
+    simSub: '都市（またはGPS）と夜空の暗さ（Bortle等級）を選ぶと、1時間ごとの現実的な肉眼出現数と月没タイミングを即座に計算します。',
+    cityLbl: '観察地点を選択',
+    gpsBtn: '現在地GPSを使用',
+    bortleLbl: '空の暗さ (Bortle)',
+    yearLbl: '年次比較',
+    kpiPeakOhr: 'ピーク肉眼OHR',
+    kpiNightTotal: '一晩の予想合計',
+    kpiWait: 'ピーク平均間隔',
+    kpiWindow: 'ベスト暗夜時間帯',
+    waitUnit: '約{m}分に1個',
+    waitLow: '極めて少ない',
+    moonSets: '月没',
+    moonRises: '月出',
+    chartLegendOhr: 'あなたの肉眼OHR (個/時)',
+    chartLegendIdeal: '理想暗空OHR (B2)',
+    chartLegendAlt: '放射点高度 (°)',
+    chartLegendMoon: '月が地平線上',
+    hourlyTableTitle: '1時間ごとの定量内訳（現地時刻）',
+    colTime: '現地時刻',
+    colRad: '放射点高度・方位',
+    colMoon: '月高度・輝面比',
+    colNelm: '実効限界等級',
+    colZhr: '瞬間ZHR',
+    colOhr: '肉眼OHR',
+    dualYearTitle: '2026年 暗夜 vs 2027年 満月 定量比較（Bortle 3）',
+    dualMetric: '項目',
+    dualPeakUtc: '極大UTC',
+    dualMoon: '月面照度',
+    dualPeakOhr: 'ピーク肉眼OHR',
+    dualTotal: '一晩の予想合計',
+    dualScore: '肉眼スコア',
+    citiesTitle: '世界主要都市の肉眼出現数予測',
+    citiesSub: '各地の現地時刻、月没・月出、暗空（Bortle 3）と郊外（Bortle 6）の予測値を算出。',
+    colCity: '都市',
+    colLocalPeak: '現地極大時刻',
+    colBestWin: '最適時間帯',
+    colMoonTiming: '月出 / 月没',
+    colMaxAlt: '暗夜最高高度',
+    colRural: '暗空OHR (B3)',
+    colSuburb: '郊外 (B6)',
+    bortleTitle: '光害レベル別 減衰マトリクス（Bortle 2 → 8）',
+    bortleSub: '光度比 r に基づき、都市光害で肉眼出現数がどれだけ減るかを定量化。',
+    colSkyClass: '空の等級',
+    colSkyNelm: '限界等級 / SQM',
+    colPeakRate: 'ピークOHR',
+    colNightYield: '一晩合計',
+    colInterval: '平均間隔',
+    colRetention: '暗空維持率',
+    multiYearTitle: '2026〜2028年 月齢条件の推移',
+    colYear: '年',
+    colVerdict: '観察条件評価',
+    faqTitle: 'よくある質問',
+    moreBigThree: '他の三大流星群の定量分析を読む',
+    backOverview: '← 2027年 全13流星群ガイドへ戻る',
+    lpmBtn: '衛星光害SQMシミュレーターを開く ↗',
+    eventBtn: 'カウントダウンページへ →',
+    visualLbl: '肉眼での見え方',
+    gpsLoading: '測位中…',
+    gpsLabel: '現在地GPS',
+  },
+  de: {
+    hubCrumb: 'Meteorschauer 2027',
+    activeLbl: 'Aktivitätszeitraum',
+    peakUtcLbl: 'Maximum (UTC)',
+    zhrLbl: 'Nominale ZHR',
+    speedPopLbl: 'Tempo & Index r',
+    fwhmLbl: 'Peak-Breite (FWHM)',
+    parentLbl: 'Ursprungskörper',
+    simTitle: 'Interaktiver OHR-Rechner für das freie Auge (App-Modell)',
+    simSub: 'Wähle Stadt (oder GPS) und Bortle-Klasse für stündliche sichtbare Meteore, Radiantenhöhe und Monduntergang.',
+    cityLbl: 'Beobachtungsort',
+    gpsBtn: 'Mein GPS',
+    bortleLbl: 'Himmelsdunkelheit (Bortle)',
+    yearLbl: 'Jahresvergleich',
+    kpiPeakOhr: 'Peak OHR (freies Auge)',
+    kpiNightTotal: 'Geschätzte Nachtsumme',
+    kpiWait: 'Abstand am Peak',
+    kpiWindow: 'Bestes Zeitfenster',
+    waitUnit: '1 alle {m} Min.',
+    waitLow: 'Sehr selten (<1/h)',
+    moonSets: 'Monduntergang',
+    moonRises: 'Mondaufgang',
+    chartLegendOhr: 'Deine OHR (/h)',
+    chartLegendIdeal: 'Ideal-OHR (B2)',
+    chartLegendAlt: 'Radiantenhöhe (°)',
+    chartLegendMoon: 'Mond über Horizont',
+    hourlyTableTitle: 'Stündliche Aufschlüsselung (Ortszeit)',
+    colTime: 'Ortszeit',
+    colRad: 'Radiant Höhe/Az',
+    colMoon: 'Mond Höhe/Phase',
+    colNelm: 'Eff. Grenzgröße',
+    colZhr: 'Moment-ZHR',
+    colOhr: 'Sichtbare OHR',
+    dualYearTitle: '2026 Dunkelmond vs. 2027 Vollmond (Bortle 3)',
+    dualMetric: 'Kennzahl',
+    dualPeakUtc: 'Maximum UTC',
+    dualMoon: 'Mondhelligkeit',
+    dualPeakOhr: 'Peak OHR',
+    dualTotal: 'Nachtsumme',
+    dualScore: 'Score',
+    citiesTitle: 'Prognose für weltweite Referenzstädte',
+    citiesSub: 'Lokale Uhrzeiten, Mondphasen-Fenster und reale Raten für Land (B3) vs. Vorstadt (B6).',
+    colCity: 'Stadt',
+    colLocalPeak: 'Lokales Maximum',
+    colBestWin: 'Bestes Fenster',
+    colMoonTiming: 'Mond-Event',
+    colMaxAlt: 'Max. Höhe',
+    colRural: 'Land (B3)',
+    colSuburb: 'Vorstadt (B6)',
+    bortleTitle: 'Lichtverschmutzungs-Matrix (Bortle 2 → 8)',
+    bortleSub: 'Zeigt exakt, wie Stadtlicht die sichtbare Anzahl pro Stunde reduziert.',
+    colSkyClass: 'Bortle-Klasse',
+    colSkyNelm: 'NELM / SQM',
+    colPeakRate: 'Peak OHR',
+    colNightYield: 'Nachtsumme',
+    colInterval: 'Intervall',
+    colRetention: '% von Dunkel',
+    multiYearTitle: 'Mehrjahres-Ausblick (2026–2028)',
+    colYear: 'Jahr',
+    colVerdict: 'Bewertung',
+    faqTitle: 'Häufige Fragen',
+    moreBigThree: 'Weitere Analysen der Großen Drei',
+    backOverview: '← Zurück zur Übersicht 2027',
+    lpmBtn: 'Exakten Satelliten-SQM-Rechner öffnen ↗',
+    eventBtn: 'Event-Countdown öffnen →',
+    visualLbl: 'Visueller Charakter',
+    gpsLoading: 'Orte…',
+    gpsLabel: 'Mein GPS-Standort',
+  },
+  fr: {
+    hubCrumb: 'Pluies de Météores 2027',
+    activeLbl: 'Période active',
+    peakUtcLbl: 'Pic (UTC)',
+    zhrLbl: 'ZHR nominal',
+    speedPopLbl: 'Vitesse & Indice r',
+    fwhmLbl: 'Largeur du pic (FWHM)',
+    parentLbl: 'Corps parent',
+    simTitle: 'Simulateur OHR à l’Œil Nu (Modèle App)',
+    simSub: 'Choisissez votre ville (ou GPS) et votre classe Bortle pour calculer le taux horaire visible et le coucher lunaire.',
+    cityLbl: 'Ville / Site',
+    gpsBtn: 'Mon GPS',
+    bortleLbl: 'Qualité du ciel (Bortle)',
+    yearLbl: 'Comparaison d’année',
+    kpiPeakOhr: 'Pic OHR œil nu',
+    kpiNightTotal: 'Total nocturne estimé',
+    kpiWait: 'Attente au pic',
+    kpiWindow: 'Meilleur créneau',
+    waitUnit: '1 toutes les {m} min',
+    waitLow: 'Rare (<1/h)',
+    moonSets: 'Coucher Lune',
+    moonRises: 'Lever Lune',
+    chartLegendOhr: 'Votre OHR (/h)',
+    chartLegendIdeal: 'OHR idéal (B2)',
+    chartLegendAlt: 'Hauteur radiant (°)',
+    chartLegendMoon: 'Lune au-dessus horizon',
+    hourlyTableTitle: 'Détail Heure par Heure (Heure locale)',
+    colTime: 'Heure locale',
+    colRad: 'Radiant Alt / Az',
+    colMoon: 'Lune Alt / %',
+    colNelm: 'Mag. limite eff.',
+    colZhr: 'ZHR inst.',
+    colOhr: 'OHR œil nu',
+    dualYearTitle: '2026 Ciel Noir vs 2027 Pleine Lune (Bortle 3)',
+    dualMetric: 'Indicateur',
+    dualPeakUtc: 'Pic UTC',
+    dualMoon: 'Éclairage lunaire',
+    dualPeakOhr: 'Pic OHR',
+    dualTotal: 'Total nocturne',
+    dualScore: 'Score',
+    citiesTitle: 'Prévisions par Grandes Villes',
+    citiesSub: 'Créneaux locaux, coucher lunaire et taux visibles en milieu rural (B3) vs périurbain (B6).',
+    colCity: 'Ville',
+    colLocalPeak: 'Pic local',
+    colBestWin: 'Meilleur créneau',
+    colMoonTiming: 'Lune',
+    colMaxAlt: 'Alt. max',
+    colRural: 'Rural (B3)',
+    colSuburb: 'Banlieue (B6)',
+    bortleTitle: 'Matrice de Pollution Lumineuse (Bortle 2 → 8)',
+    bortleSub: 'Impact chiffré de la pollution lumineuse selon l’indice de population r.',
+    colSkyClass: 'Classe',
+    colSkyNelm: 'NELM / SQM',
+    colPeakRate: 'Pic OHR',
+    colNightYield: 'Total nuit',
+    colInterval: 'Intervalle',
+    colRetention: '% ciel noir',
+    multiYearTitle: 'Perspectives Lunaires 2026–2028',
+    colYear: 'Année',
+    colVerdict: 'Verdict',
+    faqTitle: 'Questions Fréquentes',
+    moreBigThree: 'Autres Dossiers des Trois Grands',
+    backOverview: '← Retour au Calendrier 2027',
+    lpmBtn: 'Calculateur SQM Satellite ↗',
+    eventBtn: 'Page compte à rebours →',
+    visualLbl: 'Signature visuelle',
+    gpsLoading: 'Localisation…',
+    gpsLabel: 'Ma position GPS',
+  },
+  es: {
+    hubCrumb: 'Lluvias de Meteoros 2027',
+    activeLbl: 'Periodo activo',
+    peakUtcLbl: 'Máximo (UTC)',
+    zhrLbl: 'ZHR nominal',
+    speedPopLbl: 'Velocidad e Índice r',
+    fwhmLbl: 'Ancho del pico (FWHM)',
+    parentLbl: 'Cuerpo progenitor',
+    simTitle: 'Simulador OHR a Simple Vista (Modelo App)',
+    simSub: 'Elige tu ciudad (o GPS) y clase Bortle para calcular la tasa visible hora a hora y la puesta de la Luna.',
+    cityLbl: 'Ciudad / Destino',
+    gpsBtn: 'Usar mi GPS',
+    bortleLbl: 'Oscuridad del cielo (Bortle)',
+    yearLbl: 'Comparar año',
+    kpiPeakOhr: 'Pico OHR simple vista',
+    kpiNightTotal: 'Total estimado noche',
+    kpiWait: 'Espera en pico',
+    kpiWindow: 'Mejor ventana oscura',
+    waitUnit: '1 cada {m} min',
+    waitLow: 'Escaso (<1/h)',
+    moonSets: 'Puesta Luna',
+    moonRises: 'Salida Luna',
+    chartLegendOhr: 'Tu OHR (/h)',
+    chartLegendIdeal: 'OHR ideal (B2)',
+    chartLegendAlt: 'Altura radiante (°)',
+    chartLegendMoon: 'Luna sobre horizonte',
+    hourlyTableTitle: 'Desglose Hora a Hora (Hora local)',
+    colTime: 'Hora local',
+    colRad: 'Radiante Alt / Az',
+    colMoon: 'Luna Alt / %',
+    colNelm: 'NELM ef.',
+    colZhr: 'ZHR inst.',
+    colOhr: 'OHR visible',
+    dualYearTitle: '2026 Cielo Oscuro vs 2027 Luna Llena (Bortle 3)',
+    dualMetric: 'Métrica',
+    dualPeakUtc: 'Pico UTC',
+    dualMoon: 'Iluminación lunar',
+    dualPeakOhr: 'Pico OHR',
+    dualTotal: 'Total nocturno',
+    dualScore: 'Puntuación',
+    citiesTitle: 'Previsión por Ciudades Globales',
+    citiesSub: 'Horarios locales, puesta lunar y tasas reales en cielo rural (B3) vs suburbano (B6).',
+    colCity: 'Ciudad',
+    colLocalPeak: 'Pico local',
+    colBestWin: 'Mejor ventana',
+    colMoonTiming: 'Luna',
+    colMaxAlt: 'Alt. máx',
+    colRural: 'Rural (B3)',
+    colSuburb: 'Suburb. (B6)',
+    bortleTitle: 'Matriz de Contaminación Lumínica (Bortle 2 → 8)',
+    bortleSub: 'Cuantifica cuánto reduce el brillo urbano tus avistamientos según el índice r.',
+    colSkyClass: 'Clase',
+    colSkyNelm: 'NELM / SQM',
+    colPeakRate: 'Pico OHR',
+    colNightYield: 'Total noche',
+    colInterval: 'Intervalo',
+    colRetention: '% cielo oscuro',
+    multiYearTitle: 'Perspectiva Lunar 2026–2028',
+    colYear: 'Año',
+    colVerdict: 'Valoración',
+    faqTitle: 'Preguntas Frecuentes',
+    moreBigThree: 'Explora las Otras Grandes Lluvias',
+    backOverview: '← Volver al Calendario 2027',
+    lpmBtn: 'Calculadora SQM Satelital ↗',
+    eventBtn: 'Ver cuenta atrás →',
+    visualLbl: 'Firma visual',
+    gpsLoading: 'Ubicando…',
+    gpsLabel: 'Mi ubicación GPS',
+  },
+  ko: {
+    hubCrumb: '2027 유성우 총람',
+    activeLbl: '활동 기간',
+    peakUtcLbl: '극대 시각 (UTC)',
+    zhrLbl: '이론 ZHR',
+    speedPopLbl: '속도 & 광도 지수 r',
+    fwhmLbl: '피크 폭 (FWHM)',
+    parentLbl: '모천체',
+    simTitle: '대화형 육안 관측 수(OHR) 시뮬레이터 · 앱 계산 모델',
+    simSub: '도시(또는 GPS)와 보틀 광공해 등급을 선택하면 시간대별 육안 관측 유성 수와 월몰 시각을 즉시 계산합니다.',
+    cityLbl: '관측 도시 / 명소',
+    gpsBtn: '내 GPS 사용',
+    bortleLbl: '하늘 어두움 (Bortle)',
+    yearLbl: '연도 비교',
+    kpiPeakOhr: '피크 육안 OHR',
+    kpiNightTotal: '하룻밤 예상 총합',
+    kpiWait: '피크 평균 간격',
+    kpiWindow: '최적 암야 시간대',
+    waitUnit: '약 {m}분당 1개',
+    waitLow: '매우 드묾 (<1/시)',
+    moonSets: '월몰',
+    moonRises: '월출',
+    chartLegendOhr: '현재 육안 OHR (/시)',
+    chartLegendIdeal: '이상적 암야 OHR (B2)',
+    chartLegendAlt: '방사점 고도 (°)',
+    chartLegendMoon: '달이 지평선 위',
+    hourlyTableTitle: '시간별 정량 분석표 (현지 시각)',
+    colTime: '현지 시각',
+    colRad: '방사점 고도/방위',
+    colMoon: '달 고도/밝기',
+    colNelm: '유효 한계등급',
+    colZhr: '순간 ZHR',
+    colOhr: '육안 OHR',
+    dualYearTitle: '2026 암야 vs 2027 보름달 정량 비교 (Bortle 3)',
+    dualMetric: '지표',
+    dualPeakUtc: '극대 UTC',
+    dualMoon: '달 밝기',
+    dualPeakOhr: '피크 OHR',
+    dualTotal: '하룻밤 예상 총합',
+    dualScore: '육안 점수',
+    citiesTitle: '세계 주요 도시별 관측 예측표',
+    citiesSub: '현지 시각 기준 최적 관측창, 월몰 시각, 암야(B3) 및 교외(B6) 육안 출현 수 비교.',
+    colCity: '도시',
+    colLocalPeak: '현지 극대',
+    colBestWin: '최적 시간대',
+    colMoonTiming: '달 출몰',
+    colMaxAlt: '암야 최고 고도',
+    colRural: '암야 (B3)',
+    colSuburb: '교외 (B6)',
+    bortleTitle: '광공해 감쇠 매트릭스 (Bortle 2 → 8)',
+    bortleSub: '광도 지수 r에 따라 도시 불빛이 육안 관측 수를 얼마나 줄이는지 수치화합니다.',
+    colSkyClass: '보틀 등급',
+    colSkyNelm: 'NELM / SQM',
+    colPeakRate: '피크 OHR',
+    colNightYield: '하룻밤 합계',
+    colInterval: '평균 간격',
+    colRetention: '암야 유지율',
+    multiYearTitle: '2026–2028 연도별 달빛 전망',
+    colYear: '연도',
+    colVerdict: '관측 조건 평가',
+    faqTitle: '자주 묻는 질문 FAQ',
+    moreBigThree: '다른 3대 유성우 정량 분석 보기',
+    backOverview: '← 2027 유성우 전체 총람으로',
+    lpmBtn: '실시간 위성 광공해 SQM 계산기 ↗',
+    eventBtn: '카운트다운 페이지 →',
+    visualLbl: '육안 시각적 특징',
+    gpsLoading: '위치 확인 중…',
+    gpsLabel: '내 GPS 위치',
+  },
+};
+
+const ui = uiDict[loc];
+
+// Build city options: 7 global reference cities first, then destinations
+const refCityOptions = REFERENCE_CITIES.map((c) => {
+  const { utcOffsetHours, tzLabel } = resolveCityCivilOffset(c, shower.primaryModel.peakUtc);
+  return {
+    value: `${c.lat},${c.lng},${utcOffsetHours}`,
+    label: `${CITY_NAMES[c.id]![loc]} (${tzLabel})`,
+    selected: Math.abs(c.lat - shower.defaultCityLat) < 0.2 && Math.abs(c.lng - shower.defaultCityLng) < 0.2,
+  };
+});
+
+const destOptions = destinations.map((d) => ({
+  value: `${d.lat},${d.lng},${d.utcOffsetHours}`,
+  label: `${d.locales[destLoc].name} (UTC${d.utcOffsetHours >= 0 ? '+' : ''}${d.utcOffsetHours})`,
+  selected: false,
+}));
+
+// SSR SVG chart helper values for defaultForecast
+const chartSamples = defaultForecast.samples.slice(0, 13);
+const maxChartOhr = Math.max(15, ...chartSamples.map((s) => Math.max(s.ohrInstant, s.idealDarkOhr)));
+const svgW = 720;
+const svgH = 220;
+const padL = 42;
+const padR = 38;
+const padT = 18;
+const padB = 34;
+const plotW = svgW - padL - padR;
+const plotH = svgH - padT - padB;
+const xFor = (i: number) => padL + (i / Math.max(1, chartSamples.length - 1)) * plotW;
+const yOhr = (v: number) => padT + plotH - (Math.min(v, maxChartOhr) / maxChartOhr) * plotH;
+const yAlt = (a: number) => padT + plotH - (Math.max(0, Math.min(90, a)) / 90) * plotH;
+
+const idealPoints = chartSamples.map((s, i) => `${xFor(i).toFixed(1)},${yOhr(s.idealDarkOhr).toFixed(1)}`).join(' ');
+const altPoints = chartSamples.map((s, i) => `${xFor(i).toFixed(1)},${yAlt(s.radiantAltDeg).toFixed(1)}`).join(' ');
+
+const clientCfg = {
+  primaryYear: shower.primaryYear,
+  primaryModel: shower.primaryModel,
+  comparisonYear: shower.comparisonYear ?? null,
+  comparisonModel: shower.comparisonModel ?? null,
+  defaultBortle: 3,
+  waitUnit: ui.waitUnit,
+  waitLow: ui.waitLow,
+  moonSets: ui.moonSets,
+  moonRises: ui.moonRises,
+  gpsLoading: ui.gpsLoading,
+  gpsBtn: ui.gpsBtn,
+  gpsLabel: ui.gpsLabel,
+};
+---
+
+<main class="gh-main" id="bigthree-root" data-cfg={JSON.stringify(clientCfg)}>
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={toolPath(loc, '/meteor-showers/')}>{ui.hubCrumb}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{copy.shortName}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1" style="max-width:30ch;">{copy.h1}</h1>
+
+      <div class="bt-answer-box" role="region" aria-label="Direct Answer Summary">
+        <p>{copy.answerCapsule}</p>
+      </div>
+
+      <div class="gh-pill-row">
+        <span class="gh-pill gh-pill-accent">{shower.iauNumber}</span>
+        <span class="gh-pill">ZHR {shower.primaryModel.peakZhr}/hr</span>
+        <span class="gh-pill">{shower.velocityKmS} km/s</span>
+        <span class="gh-pill">r = {shower.populationIndexR}</span>
+        <span class="gh-pill">λ☉ = {shower.solarLongitudeJ2000}° (J2000)</span>
+        <span class="gh-pill">{shower.parentBody}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Scientific Parameters Strip -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <dl class="gh-metrics bt-param-grid">
+        <div>
+          <dt>{ui.activeLbl}</dt>
+          <dd>{shower.activeRange}</dd>
+        </div>
+        <div>
+          <dt>{ui.peakUtcLbl} ({shower.primaryYear})</dt>
+          <dd>{shower.primaryModel.peakUtc.replace('T', ' ').replace(':00Z', ' UTC')}</dd>
+        </div>
+        <div>
+          <dt>{ui.fwhmLbl}</dt>
+          <dd style="font-size:0.95rem;">{shower.fwhmDisplay}</dd>
+        </div>
+        <div>
+          <dt>{ui.parentLbl}</dt>
+          <dd style="font-size:0.95rem;">{shower.parentBody}</dd>
+        </div>
+      </dl>
+
+      <!-- Interactive Naked-Eye OHR Simulator -->
+      <div class="gh-card-elevated bt-simulator" id="ohr-simulator">
+        <div class="bt-sim-head">
+          <div>
+            <h2 class="gh-h2" style="font-size:1.35rem;">{ui.simTitle}</h2>
+            <p class="gh-subcopy" style="margin-top:0.35rem;">{ui.simSub}</p>
+          </div>
+          {shower.comparisonYear && shower.comparisonModel && (
+            <div class="bt-year-toggle" role="group" aria-label={ui.yearLbl}>
+              <button type="button" class="bt-pill-btn is-active" data-year="primary">
+                {shower.primaryYear} (25% Moon)
+              </button>
+              <button type="button" class="bt-pill-btn" data-year="comparison">
+                {shower.comparisonYear} (99% Full Moon)
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div class="gh-controls-row" style="margin-top:1.15rem;">
+          <label class="gh-field">
+            <span>{ui.cityLbl}</span>
+            <select id="bt-city">
+              {refCityOptions.map((c) => (
+                <option value={c.value} selected={c.selected}>{c.label}</option>
+              ))}
+              {destOptions.map((d) => (
+                <option value={d.value}>{d.label}</option>
+              ))}
+            </select>
+          </label>
+          <div class="gh-field">
+            <span>{ui.bortleLbl}</span>
+            <div class="bt-bortle-row" role="group" aria-label={ui.bortleLbl}>
+              {[2, 3, 4, 6, 8].map((b) => (
+                <button
+                  type="button"
+                  class={`bt-pill-btn ${b === 3 ? 'is-active' : ''}`}
+                  data-bortle={String(b)}
+                  title={BORTLE_LABELS[b]?.[loc] ?? `Bortle ${b}`}
+                >
+                  B{b}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="gh-field" style="justify-content:flex-end;">
+            <button type="button" id="bt-gps" class="gh-btn">{ui.gpsBtn}</button>
+          </div>
+        </div>
+
+        <!-- 4 Live KPI Cards -->
+        <dl class="gh-metrics" style="margin-top:0.75rem;">
+          <div>
+            <dt>{ui.kpiPeakOhr}</dt>
+            <dd id="bt-kpi-ohr" class="bt-accent-dd">~{defaultForecast.maxOhrPerHour}/hr</dd>
+          </div>
+          <div>
+            <dt>{ui.kpiNightTotal}</dt>
+            <dd id="bt-kpi-total">~{defaultForecast.estimatedNightTotal}</dd>
+          </div>
+          <div>
+            <dt>{ui.kpiWait}</dt>
+            <dd id="bt-kpi-wait">
+              {defaultForecast.avgMinutesPerMeteorAtPeak
+                ? ui.waitUnit.replace('{m}', String(defaultForecast.avgMinutesPerMeteorAtPeak))
+                : ui.waitLow}
+            </dd>
+          </div>
+          <div>
+            <dt>{ui.kpiWindow}</dt>
+            <dd id="bt-kpi-window" style="font-size:0.96rem;">
+              {defaultForecast.bestWindowStartLocal && defaultForecast.bestWindowEndLocal
+                ? `${defaultForecast.bestWindowStartLocal}–${defaultForecast.bestWindowEndLocal}`
+                : '—'}
+              {defaultForecast.moonSetLocal && (
+                <span class="bt-sub-inline"> · {ui.moonSets} {defaultForecast.moonSetLocal}</span>
+              )}
+              {!defaultForecast.moonSetLocal && defaultForecast.moonRiseLocal && (
+                <span class="bt-sub-inline"> · {ui.moonRises} {defaultForecast.moonRiseLocal}</span>
+              )}
+            </dd>
+          </div>
+        </dl>
+
+        <!-- Dual-Axis Hourly SVG Chart -->
+        <div class="bt-chart-wrap">
+          <div class="bt-chart-legend">
+            <span><i class="bt-swatch bt-sw-ohr"></i>{ui.chartLegendOhr}</span>
+            <span><i class="bt-swatch bt-sw-ideal"></i>{ui.chartLegendIdeal}</span>
+            <span><i class="bt-swatch bt-sw-alt"></i>{ui.chartLegendAlt}</span>
+            <span><i class="bt-swatch bt-sw-moon"></i>{ui.chartLegendMoon}</span>
+          </div>
+          <svg
+            id="bt-ohr-svg"
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            width="100%"
+            role="img"
+            aria-label={ui.hourlyTableTitle}
+          >
+            {chartSamples.map((s, i) => {
+              const stepW = plotW / Math.max(1, chartSamples.length - 1);
+              const x = xFor(i);
+              const barW = Math.min(28, stepW * 0.52);
+              const barH = Math.max(2, plotH - (yOhr(s.ohrInstant) - padT));
+              return (
+                <g>
+                  {s.isMoonUp && (
+                    <rect
+                      x={(x - stepW / 2).toFixed(1)}
+                      y={padT}
+                      width={stepW.toFixed(1)}
+                      height={plotH}
+                      fill="#f59e0b16"
+                    />
+                  )}
+                  <rect
+                    x={(x - barW / 2).toFixed(1)}
+                    y={yOhr(s.ohrInstant).toFixed(1)}
+                    width={barW.toFixed(1)}
+                    height={barH.toFixed(1)}
+                    rx="3"
+                    fill="#c9dfc8cc"
+                  />
+                  <text
+                    x={x.toFixed(1)}
+                    y={svgH - 10}
+                    text-anchor="middle"
+                    fill="#9eafb9"
+                    font-size="10.5"
+                  >
+                    {s.localTime.slice(0, 2)}h
+                  </text>
+                </g>
+              );
+            })}
+            <polyline fill="none" stroke="#c9dfc888" stroke-width="1.6" stroke-dasharray="4 4" points={idealPoints} />
+            <polyline fill="none" stroke="#38bdf8" stroke-width="2" points={altPoints} />
+            <text x="6" y={padT + 8} fill="#c9dfc8" font-size="10">{Math.round(maxChartOhr)}/h</text>
+            <text x="6" y={padT + plotH} fill="#9eafb9" font-size="10">0</text>
+            <text x={svgW - 30} y={padT + 8} fill="#38bdf8" font-size="10">90°</text>
+            <text x={svgW - 30} y={padT + plotH} fill="#38bdf8" font-size="10">0°</text>
+          </svg>
+        </div>
+
+        <!-- Hour-by-Hour Table (SSR populated + Live updated) -->
+        <details class="bt-hourly-details" open>
+          <summary>{ui.hourlyTableTitle}</summary>
+          <div class="gh-table-wrap" style="margin-top:0.75rem;">
+            <table class="gh-table" id="bt-hourly-table">
+              <thead>
+                <tr>
+                  <th>{ui.colTime}</th>
+                  <th>{ui.colRad}</th>
+                  <th>{ui.colMoon}</th>
+                  <th>{ui.colNelm}</th>
+                  <th>{ui.colZhr}</th>
+                  <th>{ui.colOhr}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {chartSamples.map((s) => (
+                  <tr class={s.ohrInstant >= Math.max(2, defaultForecast.maxOhrPerHour * 0.55) ? 'is-prime' : ''}>
+                    <td><strong>{s.localTime}</strong> <span class="bt-dim">{s.localDate.slice(5)}</span></td>
+                    <td>{s.radiantAltDeg}° ({s.compassLabel})</td>
+                    <td>{s.moonAltDeg > 0 ? `${s.moonAltDeg}° · ${s.moonIllumPct}%` : '—'}</td>
+                    <td>{s.effectiveNelm.toFixed(1)} mag</td>
+                    <td>{s.zhrInstant}</td>
+                    <td><strong style="color:var(--night-accent);">~{s.ohrInstant}/hr</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Optional Dual-Year Quantitative Comparison (Geminids 2026 vs 2027) -->
+  {comparisonForecast && shower.comparisonYear && shower.comparisonModel && (
+    <section class="gh-section" id="year-comparison">
+      <div class="gh-shell">
+        <div class="gh-section-head">
+          <h2>{ui.dualYearTitle}</h2>
+        </div>
+        <div class="gh-table-wrap">
+          <table class="gh-table">
+            <thead>
+              <tr>
+                <th>{ui.dualMetric}</th>
+                <th>{shower.primaryYear} (Prime Dark Sky)</th>
+                <th>{shower.comparisonYear} (Full Moon Impact)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{ui.dualPeakUtc}</td>
+                <td><strong>{shower.primaryModel.peakUtc.replace('T', ' ').replace(':00Z', ' UTC')}</strong></td>
+                <td>{shower.comparisonModel.peakUtc.replace('T', ' ').replace(':00Z', ' UTC')}</td>
+              </tr>
+              <tr class="is-prime">
+                <td>{ui.dualMoon}</td>
+                <td><span class="gh-badge gh-badge-prime">{defaultForecast.peakMoonIllumPct}%</span></td>
+                <td><span class="gh-badge bt-badge-poor">{comparisonForecast.peakMoonIllumPct}%</span></td>
+              </tr>
+              <tr class="is-prime">
+                <td>{ui.dualPeakOhr}</td>
+                <td><strong style="color:var(--night-accent);font-size:1.05rem;">~{defaultForecast.maxOhrPerHour}/hr</strong></td>
+                <td>~{comparisonForecast.maxOhrPerHour}/hr</td>
+              </tr>
+              <tr>
+                <td>{ui.dualTotal}</td>
+                <td><strong>~{defaultForecast.estimatedNightTotal}</strong></td>
+                <td>~{comparisonForecast.estimatedNightTotal}</td>
+              </tr>
+              <tr>
+                <td>{ui.dualScore}</td>
+                <td><strong>{defaultForecast.nakedEyeScore}/100</strong></td>
+                <td>{comparisonForecast.nakedEyeScore}/100</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Executive Verdict + Quantitative Insights -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-grid-2">
+        <article class="gh-card-elevated">
+          <h2 class="gh-h2" style="font-size:1.35rem;">{copy.verdictTitle}</h2>
+          <p style="margin:0.85rem 0 0;color:var(--night-muted);line-height:1.72;font-size:0.96rem;">{copy.verdictBody}</p>
+          <div class="bt-visual-sig">
+            <span>{ui.visualLbl}</span>
+            <p>{copy.visualCharacter}</p>
+          </div>
+        </article>
+
+        <article class="gh-card">
+          <h2 class="gh-h2" style="font-size:1.35rem;">{copy.quantInsightsTitle}</h2>
+          <ul class="gh-list">
+            {copy.quantInsights.map((pt) => (
+              <li>{pt}</li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Reference Cities Table (Static SEO/GEO Gold) -->
+  <section class="gh-section" id="global-cities">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <div>
+          <h2>{ui.citiesTitle} ({shower.primaryYear})</h2>
+          <p class="gh-subcopy">{ui.citiesSub}</p>
+        </div>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>{ui.colCity}</th>
+              <th>{ui.colLocalPeak}</th>
+              <th>{ui.colBestWin}</th>
+              <th>{ui.colMoonTiming}</th>
+              <th>{ui.colMaxAlt}</th>
+              <th>{ui.colRural}</th>
+              <th>{ui.colSuburb}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {citySnapshots.map(({ city, rural, suburban }) => (
+              <tr class={rural.maxOhrPerHour >= 40 ? 'is-prime' : ''}>
+                <td>
+                  <strong>{CITY_NAMES[city.id]![loc]}</strong>
+                  <span class="bt-dim-block">{city.tzLabel}</span>
+                </td>
+                <td>{rural.peakLocalDate} {rural.peakLocalTime}</td>
+                <td>
+                  {rural.bestWindowStartLocal && rural.bestWindowEndLocal
+                    ? `${rural.bestWindowStartLocal}–${rural.bestWindowEndLocal}`
+                    : '—'}
+                </td>
+                <td>
+                  {rural.moonSetLocal
+                    ? `${ui.moonSets} ${rural.moonSetLocal}`
+                    : rural.moonRiseLocal
+                      ? `${ui.moonRises} ${rural.moonRiseLocal}`
+                      : `${rural.peakMoonIllumPct}%`}
+                </td>
+                <td>{rural.maxRadiantAltDuringDarkDeg > 0 ? `${rural.maxRadiantAltDuringDarkDeg}°` : '<0°'}</td>
+                <td>
+                  <strong style="color:var(--night-accent);">~{rural.maxOhrPerHour}/hr</strong>
+                  <span class="bt-dim-block">~{rural.estimatedNightTotal} / night</span>
+                </td>
+                <td>~{suburban.maxOhrPerHour}/hr</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bortle Light Pollution Attenuation Matrix + Multi-Year Outlook -->
+  <section class="gh-section" id="bortle-matrix">
+    <div class="gh-shell">
+      <div class="gh-grid-2">
+        <div>
+          <h2 class="gh-h2" style="font-size:1.35rem;">{ui.bortleTitle}</h2>
+          <p class="gh-subcopy" style="margin-bottom:1rem;">{ui.bortleSub}</p>
+          <div class="gh-table-wrap">
+            <table class="gh-table">
+              <thead>
+                <tr>
+                  <th>{ui.colSkyClass}</th>
+                  <th>{ui.colSkyNelm}</th>
+                  <th>{ui.colPeakRate}</th>
+                  <th>{ui.colNightYield}</th>
+                  <th>{ui.colRetention}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bortleMatrix.map((row) => (
+                  <tr class={row.bortle === 2 ? 'is-prime' : ''}>
+                    <td><strong>{BORTLE_LABELS[row.bortle]![loc]}</strong></td>
+                    <td>{row.nelm} / {row.sqm}</td>
+                    <td><strong style="color:var(--night-accent);">~{row.maxOhrPerHour}/hr</strong></td>
+                    <td>~{row.estimatedNightTotal}</td>
+                    <td>
+                      <span>{row.retentionPercent}%</span>
+                      <div class="bt-ret-track"><div class="bt-ret-fill" style={`width:${row.retentionPercent}%`} /></div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="gh-h2" style="font-size:1.35rem;">{ui.multiYearTitle}</h2>
+          <p class="gh-subcopy" style="margin-bottom:1rem;">{copy.physicsBody}</p>
+          <div class="gh-table-wrap">
+            <table class="gh-table">
+              <thead>
+                <tr>
+                  <th>{ui.colYear}</th>
+                  <th>{ui.peakUtcLbl}</th>
+                  <th>{ui.dualMoon}</th>
+                  <th>{ui.colVerdict}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shower.multiYear.map((row) => (
+                  <tr class={row.moonPct <= 30 ? 'is-prime' : ''}>
+                    <td><strong>{row.year}</strong></td>
+                    <td>{row.peakUtc}</td>
+                    <td>{row.moonPct}%</td>
+                    <td style="white-space:normal;min-width:180px;">{row.verdict[loc]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-Step Naked-Eye Protocol + FAQ -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-grid-2">
+        <article class="gh-card">
+          <h2 class="gh-h2" style="font-size:1.35rem;">{copy.nakedEyeProtocolTitle}</h2>
+          <div class="bt-protocol-list">
+            {copy.nakedEyeProtocol.map((item) => (
+              <div>
+                <h3>{item.step}</h3>
+                <p>{item.detail}</p>
+              </div>
+            ))}
+          </div>
+          <div class="bt-action-links">
+            <a class="gh-card-cta" style="margin:0;" href={toolPath(loc, `/events/${shower.eventSlug}/`)}>
+              {ui.eventBtn}
+            </a>
+            <a
+              class="gh-card-cta"
+              style="margin:0;"
+              href={shower.lpmUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {ui.lpmBtn}
+            </a>
+          </div>
+        </article>
+
+        <article class="gh-card">
+          <h2 class="gh-h2" style="font-size:1.35rem;">{ui.faqTitle}</h2>
+          <div class="bt-protocol-list">
+            {copy.faq.map((qa) => (
+              <div>
+                <h3>{qa.q}</h3>
+                <p>{qa.a}</p>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cross-Links to Other Big Three + Overview -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{ui.moreBigThree}</h2>
+        <a class="gh-card-cta" style="margin:0;" href={toolPath(loc, '/meteor-showers/')}>{ui.backOverview}</a>
+      </div>
+      <div class="gh-grid-2">
+        {siblingShowers.map((sib) => (
+          <a class="gh-link-card" href={toolPath(loc, `/meteor-showers/${sib.slug}/`)}>
+            <div>
+              <span class="gh-badge gh-badge-muted">{sib.iauNumber} · ZHR {sib.primaryModel.peakZhr}</span>
+              <h3>{sib.locales[loc].name}</h3>
+              <p>{sib.locales[loc].answerCapsule.slice(0, 155)}…</p>
+            </div>
+            <span class="gh-card-cta">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement={`big-three-${shower.slug}`} />
+</main>
+<Footer t={t} lang={lang} />
+
+<script>
+  import { computeShowerNightForecast, type MeteorShowerModelParams } from '../../utils/meteor-ohr';
+
+  const root = document.getElementById('bigthree-root');
+  const cfg = root?.dataset.cfg ? JSON.parse(root.dataset.cfg) : null;
+
+  if (cfg) {
+    const citySelect = document.getElementById('bt-city') as HTMLSelectElement | null;
+    const gpsBtn = document.getElementById('bt-gps') as HTMLButtonElement | null;
+    const bortleBtns = document.querySelectorAll<HTMLButtonElement>('[data-bortle]');
+    const yearBtns = document.querySelectorAll<HTMLButtonElement>('[data-year]');
+    const kpiOhr = document.getElementById('bt-kpi-ohr');
+    const kpiTotal = document.getElementById('bt-kpi-total');
+    const kpiWait = document.getElementById('bt-kpi-wait');
+    const kpiWindow = document.getElementById('bt-kpi-window');
+    const svgEl = document.getElementById('bt-ohr-svg');
+    const tbodyEl = document.querySelector('#bt-hourly-table tbody');
+
+    let currentBortle: number = cfg.defaultBortle || 3;
+    let currentModel: MeteorShowerModelParams = cfg.primaryModel;
+    let customCoords: { lat: number; lng: number; offset: number } | null = null;
+
+    const getCoords = () => {
+      if (customCoords) return customCoords;
+      const parts = (citySelect?.value || '39.9042,116.4074,8').split(',').map(Number);
+      return {
+        lat: Number.isFinite(parts[0]) ? parts[0]! : 39.9042,
+        lng: Number.isFinite(parts[1]) ? parts[1]! : 116.4074,
+        offset: Number.isFinite(parts[2]) ? parts[2]! : 8,
+      };
+    };
+
+    const renderForecast = () => {
+      const { lat, lng, offset } = getCoords();
+      const fc = computeShowerNightForecast({
+        shower: currentModel,
+        lat,
+        lng,
+        utcOffsetHours: offset,
+        bortle: currentBortle,
+      });
+
+      if (kpiOhr) kpiOhr.textContent = `~${fc.maxOhrPerHour}/hr`;
+      if (kpiTotal) kpiTotal.textContent = `~${fc.estimatedNightTotal}`;
+      if (kpiWait) {
+        kpiWait.textContent = fc.avgMinutesPerMeteorAtPeak
+          ? cfg.waitUnit.replace('{m}', String(fc.avgMinutesPerMeteorAtPeak))
+          : cfg.waitLow;
+      }
+      if (kpiWindow) {
+        const winText =
+          fc.bestWindowStartLocal && fc.bestWindowEndLocal
+            ? `${fc.bestWindowStartLocal}–${fc.bestWindowEndLocal}`
+            : '—';
+        const moonNote = fc.moonSetLocal
+          ? ` · ${cfg.moonSets} ${fc.moonSetLocal}`
+          : fc.moonRiseLocal
+            ? ` · ${cfg.moonRises} ${fc.moonRiseLocal}`
+            : '';
+        kpiWindow.textContent = `${winText}${moonNote}`;
+      }
+
+      const samples = fc.samples.slice(0, 13);
+      const maxOhr = Math.max(15, ...samples.map((s) => Math.max(s.ohrInstant, s.idealDarkOhr)));
+      const svgW = 720;
+      const svgH = 220;
+      const padL = 42;
+      const padR = 38;
+      const padT = 18;
+      const padB = 34;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+      const xFor = (i: number) => padL + (i / Math.max(1, samples.length - 1)) * plotW;
+      const yOhr = (v: number) => padT + plotH - (Math.min(v, maxOhr) / maxOhr) * plotH;
+      const yAlt = (a: number) => padT + plotH - (Math.max(0, Math.min(90, a)) / 90) * plotH;
+
+      if (svgEl) {
+        const stepW = plotW / Math.max(1, samples.length - 1);
+        const barW = Math.min(28, stepW * 0.52);
+        const barsHtml = samples
+          .map((s, i) => {
+            const x = xFor(i);
+            const barH = Math.max(2, plotH - (yOhr(s.ohrInstant) - padT));
+            const moonBand = s.isMoonUp
+              ? `<rect x="${(x - stepW / 2).toFixed(1)}" y="${padT}" width="${stepW.toFixed(1)}" height="${plotH}" fill="#f59e0b16" />`
+              : '';
+            return `<g>${moonBand}<rect x="${(x - barW / 2).toFixed(1)}" y="${yOhr(s.ohrInstant).toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="3" fill="#c9dfc8cc" /><text x="${x.toFixed(1)}" y="${svgH - 10}" text-anchor="middle" fill="#9eafb9" font-size="10.5">${s.localTime.slice(0, 2)}h</text></g>`;
+          })
+          .join('');
+        const idealPts = samples.map((s, i) => `${xFor(i).toFixed(1)},${yOhr(s.idealDarkOhr).toFixed(1)}`).join(' ');
+        const altPts = samples.map((s, i) => `${xFor(i).toFixed(1)},${yAlt(s.radiantAltDeg).toFixed(1)}`).join(' ');
+        svgEl.innerHTML = `${barsHtml}<polyline fill="none" stroke="#c9dfc888" stroke-width="1.6" stroke-dasharray="4 4" points="${idealPts}" /><polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${altPts}" /><text x="6" y="${padT + 8}" fill="#c9dfc8" font-size="10">${Math.round(maxOhr)}/h</text><text x="6" y="${padT + plotH}" fill="#9eafb9" font-size="10">0</text><text x="${svgW - 30}" y="${padT + 8}" fill="#38bdf8" font-size="10">90°</text><text x="${svgW - 30}" y="${padT + plotH}" fill="#38bdf8" font-size="10">0°</text>`;
+      }
+
+      if (tbodyEl) {
+        const threshold = Math.max(2, fc.maxOhrPerHour * 0.55);
+        tbodyEl.innerHTML = samples
+          .map((s) => {
+            const cls = s.ohrInstant >= threshold ? ' class="is-prime"' : '';
+            const moonTxt = s.moonAltDeg > 0 ? `${s.moonAltDeg}° · ${s.moonIllumPct}%` : '—';
+            return `<tr${cls}><td><strong>${s.localTime}</strong> <span class="bt-dim">${s.localDate.slice(5)}</span></td><td>${s.radiantAltDeg}° (${s.compassLabel})</td><td>${moonTxt}</td><td>${s.effectiveNelm.toFixed(1)} mag</td><td>${s.zhrInstant}</td><td><strong style="color:var(--night-accent);">~${s.ohrInstant}/hr</strong></td></tr>`;
+          })
+          .join('');
+      }
+    };
+
+    citySelect?.addEventListener('change', () => {
+      customCoords = null;
+      renderForecast();
+    });
+
+    bortleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const b = Number(btn.dataset.bortle);
+        if (!Number.isFinite(b)) return;
+        currentBortle = b;
+        bortleBtns.forEach((el) => el.classList.toggle('is-active', el === btn));
+        renderForecast();
+      });
+    });
+
+    yearBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const which = btn.dataset.year;
+        currentModel = which === 'comparison' && cfg.comparisonModel ? cfg.comparisonModel : cfg.primaryModel;
+        yearBtns.forEach((el) => el.classList.toggle('is-active', el === btn));
+        renderForecast();
+      });
+    });
+
+    gpsBtn?.addEventListener('click', () => {
+      if (!navigator.geolocation) return;
+      gpsBtn.textContent = cfg.gpsLoading;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const offsetHours = -new Date().getTimezoneOffset() / 60;
+          customCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, offset: offsetHours };
+          gpsBtn.textContent = `${cfg.gpsLabel} (${pos.coords.latitude.toFixed(1)}°, ${pos.coords.longitude.toFixed(1)}°)`;
+          renderForecast();
+        },
+        () => {
+          gpsBtn.textContent = cfg.gpsBtn;
+        }
+      );
+    });
+  }
+</script>
+
+<style>
+  .bt-answer-box {
+    margin-top: 1.25rem;
+    max-width: 78ch;
+    border-left: 3px solid var(--night-accent, #c9dfc8);
+    background: #0c1923d8;
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+  }
+  .bt-answer-box p {
+    margin: 0;
+    color: var(--night-ink, #f5f6f4);
+    font-size: 0.98rem;
+    line-height: 1.68;
+  }
+  .bt-param-grid {
+    margin-bottom: 1.5rem;
+  }
+  .bt-sim-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .bt-year-toggle,
+  .bt-bortle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .bt-pill-btn {
+    border: 1px solid var(--night-line, #ffffff25);
+    border-radius: 6px;
+    background: #08131c;
+    color: var(--night-muted, #b4c1c9);
+    padding: 0.48rem 0.72rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .bt-pill-btn:hover,
+  .bt-pill-btn.is-active {
+    border-color: var(--night-accent, #c9dfc8);
+    background: #c9dfc828;
+    color: var(--night-ink, #f5f6f4);
+  }
+  .bt-accent-dd {
+    color: var(--night-accent, #c9dfc8) !important;
+  }
+  .bt-sub-inline {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #9eafb9;
+    margin-top: 0.2rem;
+  }
+  .bt-chart-wrap {
+    margin-top: 1.25rem;
+    border: 1px solid #ffffff1c;
+    border-radius: 10px;
+    background: #071017;
+    padding: 1rem;
+  }
+  .bt-chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    color: #b4c1c9;
+  }
+  .bt-chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .bt-swatch {
+    display: inline-block;
+    width: 12px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .bt-sw-ohr { background: #c9dfc8cc; }
+  .bt-sw-ideal { border-top: 2px dashed #c9dfc8aa; height: 0; }
+  .bt-sw-alt { border-top: 2px solid #38bdf8; height: 0; }
+  .bt-sw-moon { background: #f59e0b44; border: 1px solid #f59e0b88; }
+  .bt-hourly-details {
+    margin-top: 1rem;
+  }
+  .bt-hourly-details summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--night-accent, #c9dfc8);
+  }
+  .bt-dim {
+    font-size: 0.76rem;
+    color: #9eafb9;
+    margin-left: 0.25rem;
+  }
+  .bt-dim-block {
+    display: block;
+    font-size: 0.76rem;
+    color: #9eafb9;
+    margin-top: 0.15rem;
+  }
+  .bt-badge-poor {
+    background: #f43f5e24;
+    color: #fda4af;
+    border: 1px solid #f43f5e55;
+  }
+  .bt-visual-sig {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ffffff18;
+  }
+  .bt-visual-sig span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--night-accent, #c9dfc8);
+  }
+  .bt-visual-sig p {
+    margin: 0.35rem 0 0;
+    color: var(--night-ink, #f5f6f4);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+  .bt-ret-track {
+    margin-top: 0.28rem;
+    width: 72px;
+    height: 5px;
+    border-radius: 999px;
+    background: #ffffff18;
+    overflow: hidden;
+  }
+  .bt-ret-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--night-accent, #c9dfc8);
+  }
+  .bt-protocol-list {
+    margin-top: 0.9rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .bt-protocol-list h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+  .bt-protocol-list p {
+    margin: 0;
+    color: var(--night-muted, #b4c1c9);
+    font-size: 0.91rem;
+    line-height: 1.62;
+  }
+  .bt-action-links {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ffffff16;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>

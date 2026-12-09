@@ -1,0 +1,503 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
+import {
+  getComputedShowers2027,
+  OVERVIEW_COPY,
+  type ConditionGrade,
+} from '../../data/meteorShowers2027';
+import { BIG_THREE_SHOWERS } from '../../data/bigThreeShowers';
+import { getAstroEventBySlug } from '../../data/eventsData';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const loc: ToolLocale = normalizeToolLocale(lang);
+const t = translations[lang as keyof typeof translations] || translations.en;
+const copy = OVERVIEW_COPY[loc];
+const rows = getComputedShowers2027();
+
+function gradeBadgeClass(grade: ConditionGrade): string {
+  if (grade === 'prime') return 'gh-badge-prime';
+  if (grade === 'poor') return 'ms-badge-poor';
+  if (grade === 'split') return 'gh-badge-warn';
+  return 'gh-badge-muted';
+}
+
+function resolveEventHref(eventSlug: string): string {
+  const ev = getAstroEventBySlug(eventSlug);
+  const targetLoc = ev?.locales[loc] ? loc : 'en';
+  return toolPath(targetLoc, `/events/${eventSlug}/`);
+}
+---
+
+<main class="gh-main" id="meteor-overview-root">
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={loc === 'en' ? '/' : `/${loc}/`}>{copy.breadcrumbHome}</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{copy.breadcrumbSelf}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{copy.eyebrow}</p>
+      <h1 class="gh-h1" style="max-width:30ch;">{copy.h1}</h1>
+
+      <div class="ms-answer-box" role="region" aria-label="Summary">
+        <p>{copy.answerCapsule}</p>
+        <p class="ms-provenance">{copy.updatedLabel}</p>
+      </div>
+
+      <aside class="ms-alert-banner">
+        <div>
+          <span class="gh-badge gh-badge-prime">{copy.imminentBannerLabel}</span>
+          <p>{copy.imminentBannerText}</p>
+        </div>
+        <a class="gh-btn" href={toolPath(loc, '/meteor-showers/geminids/')}>
+          {copy.imminentBannerCta}
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Executive 2027 Picks -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <div>
+          <h2>{copy.highlightsTitle}</h2>
+          <p class="gh-subcopy">{copy.highlightsSub}</p>
+        </div>
+      </div>
+
+      <div class="gh-grid-2">
+        {copy.topPicks.map((pick) => (
+          <article class="gh-card ms-pick-card">
+            <span class="gh-badge gh-badge-muted">{pick.tag}</span>
+            <h3>{pick.title}</h3>
+            <p>{pick.detail}</p>
+            {pick.hrefSlug && (
+              <a class="gh-card-cta" href={toolPath(loc, `/meteor-showers/${pick.hrefSlug}/`)}>
+                {copy.bigThreeCta}
+              </a>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Big Three Quantitative Deep Dives -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <div>
+          <h2>{copy.bigThreeTitle}</h2>
+          <p class="gh-subcopy">{copy.bigThreeSub}</p>
+        </div>
+      </div>
+
+      <div class="gh-grid-3">
+        {BIG_THREE_SHOWERS.map((shower) => {
+          const sLoc = shower.locales[loc];
+          const matchedRow = rows.find((r) => r.entry.code === shower.code);
+          return (
+            <a class="gh-link-card ms-bigthree-card" href={toolPath(loc, `/meteor-showers/${shower.slug}/`)}>
+              <div>
+                <div class="ms-badge-row">
+                  <span class="gh-badge gh-badge-muted">{shower.iauNumber}</span>
+                  <span class="gh-badge gh-badge-prime">ZHR {shower.primaryModel.peakZhr}</span>
+                  <span class="gh-badge gh-badge-muted">{shower.velocityKmS} km/s · r={shower.populationIndexR}</span>
+                </div>
+                <h3>{sLoc.name}</h3>
+                <p class="ms-parent-meta">{shower.parentBody} · {shower.activeRange}</p>
+                <p>{sLoc.answerCapsule.slice(0, 170)}{sLoc.answerCapsule.length > 170 ? '…' : ''}</p>
+              </div>
+              <div class="ms-bigthree-foot">
+                {matchedRow && (
+                  <span class={`gh-badge ${gradeBadgeClass(matchedRow.entry.condition2027)}`}>
+                    2027: {copy.gradeLabels[matchedRow.entry.condition2027]} ({matchedRow.moonIllumPct}% Moon)
+                  </span>
+                )}
+                <span class="gh-card-cta" style="margin-top:0.4rem;">{copy.bigThreeCta}</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Complete 2027 Quantitative Visibility Table -->
+  <section class="gh-section" id="calendar-2027">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <div>
+          <h2>{copy.tableTitle}</h2>
+          <p class="gh-subcopy">{copy.tableSub}</p>
+        </div>
+      </div>
+
+      <div class="ms-filter-bar" role="group" aria-label="Filter 2027 meteor showers">
+        <button type="button" class="ms-filter-btn is-active" data-filter="all">{copy.filterAll}</button>
+        <button type="button" class="ms-filter-btn" data-filter="prime">{copy.filterPrime}</button>
+        <button type="button" class="ms-filter-btn" data-filter="big-three">{copy.filterBigThree}</button>
+        <button type="button" class="ms-filter-btn" data-filter="north">{copy.filterNorth}</button>
+        <button type="button" class="ms-filter-btn" data-filter="south">{copy.filterSouth}</button>
+      </div>
+
+      <div class="gh-table-wrap">
+        <table class="gh-table ms-overview-table" id="ms-2027-table">
+          <thead>
+            <tr>
+              <th>{copy.colShower}</th>
+              <th>{copy.colPeak}</th>
+              <th>{copy.colZhr}</th>
+              <th>{copy.colMoon}</th>
+              <th>{copy.colBortle3}</th>
+              <th>{copy.colBortle6}</th>
+              <th>{copy.colCondition}</th>
+              <th>{copy.colGuide}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ entry, moonIllumPct, bortle3PeakOhr, bortle6PeakOhr, nakedEyeScore }) => (
+              <tr
+                class={entry.condition2027 === 'prime' ? 'is-prime' : ''}
+                data-tier={entry.tier}
+                data-condition={entry.condition2027}
+                data-hemi={entry.hemisphere}
+              >
+                <td class="ms-cell-name">
+                  <strong>{entry.names[loc]}</strong>
+                  <span class="ms-sub">{entry.iauNumber} · {entry.constellations[loc]} · {copy.hemiLabels[entry.hemisphere]}</span>
+                  <span class="ms-note">{entry.verdictNotes[loc]}</span>
+                </td>
+                <td>
+                  <strong>{entry.peakNightLabel}</strong>
+                  <span class="ms-sub">{entry.peakUtc.replace('T', ' ').replace(':00Z', ' UTC')}</span>
+                  <span class="ms-sub">{entry.activeRange}</span>
+                </td>
+                <td>
+                  <strong>{entry.zhrDisplay}</strong>
+                  <span class="ms-sub">{entry.velocityKmS} km/s · r={entry.populationIndexR}</span>
+                </td>
+                <td>
+                  <strong>{moonIllumPct}%</strong>
+                  <div class="ms-bar-track" aria-hidden="true">
+                    <div class="ms-bar-fill ms-bar-moon" style={`width:${moonIllumPct}%`} />
+                  </div>
+                </td>
+                <td>
+                  <strong class="ms-ohr-val">~{bortle3PeakOhr}/hr</strong>
+                  <span class="ms-sub">{nakedEyeScore}/100</span>
+                </td>
+                <td>~{bortle6PeakOhr}/hr</td>
+                <td>
+                  <span class={`gh-badge ${gradeBadgeClass(entry.condition2027)}`}>
+                    {copy.gradeLabels[entry.condition2027]}
+                  </span>
+                </td>
+                <td>
+                  {entry.bigThreeSlug ? (
+                    <a class="ms-table-link" href={toolPath(loc, `/meteor-showers/${entry.bigThreeSlug}/`)}>
+                      {copy.readAnalysis}
+                    </a>
+                  ) : entry.eventSlug ? (
+                    <a class="ms-table-link" href={resolveEventHref(entry.eventSlug)}>
+                      {copy.openEvent}
+                    </a>
+                  ) : (
+                    <span class="ms-sub">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quantitative OHR Methodology & Naked-Eye Guide -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-grid-2">
+        <article class="gh-card-elevated">
+          <h2 class="gh-h2" style="font-size:1.35rem;">{copy.methodologyTitle}</h2>
+          <p class="gh-subcopy" style="margin-top:0.65rem;">{copy.methodologyLead}</p>
+          <div class="ms-formula-box" aria-label="Observed Hourly Rate Formula">
+            <code>OHR(t) = ZHR(t) × sin(h<sub>rad</sub>) / r<sup>(6.5 − NELM<sub>eff</sub>)</sup></code>
+          </div>
+          <ul class="gh-list">
+            {copy.methodologyPoints.map((pt) => (
+              <li>{pt}</li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="gh-card">
+          <h2 class="gh-h2" style="font-size:1.35rem;">{copy.nakedEyeTitle}</h2>
+          <div class="ms-steps-stack">
+            {copy.nakedEyeSteps.map((step) => (
+              <div class="ms-step-item">
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Companion Satellite Light-Pollution Tool Handoff -->
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-card-elevated ms-lpm-card">
+        <div>
+          <h2 class="gh-h2" style="font-size:1.35rem;">{copy.lpmCtaTitle}</h2>
+          <p class="gh-subcopy" style="margin-top:0.45rem;">{copy.lpmCtaBody}</p>
+        </div>
+        <a
+          class="gh-btn gh-btn-secondary"
+          href="https://lightpollutionmap.app/meteor-shower-visibility/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {copy.lpmCtaBtn}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- High-Intent FAQ -->
+  <section class="gh-section" id="faq">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{copy.faqTitle}</h2>
+      </div>
+      <div class="gh-grid-2">
+        {copy.faq.map((qa) => (
+          <article class="gh-card">
+            <h3 style="margin:0 0 0.5rem;font-size:1.06rem;line-height:1.38;">{qa.q}</h3>
+            <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.65;">{qa.a}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang={lang} placement="meteor-showers-2027-overview" />
+</main>
+<Footer t={t} lang={lang} />
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.ms-filter-btn');
+  const tableRows = document.querySelectorAll<HTMLTableRowElement>('#ms-2027-table tbody tr');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter || 'all';
+      buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      tableRows.forEach((row) => {
+        const tier = row.dataset.tier || '';
+        const cond = row.dataset.condition || '';
+        const hemi = row.dataset.hemi || '';
+        let visible = true;
+        if (filter === 'prime') visible = cond === 'prime' || cond === 'good';
+        else if (filter === 'big-three') visible = tier === 'big-three';
+        else if (filter === 'north') visible = hemi === 'north' || hemi === 'global';
+        else if (filter === 'south') visible = hemi === 'south' || hemi === 'global';
+        row.style.display = visible ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .ms-answer-box {
+    margin-top: 1.35rem;
+    max-width: 78ch;
+    border-left: 3px solid var(--night-accent, #c9dfc8);
+    background: #0c1923d8;
+    border-radius: 0 10px 10px 0;
+    padding: 1rem 1.25rem;
+  }
+  .ms-answer-box p {
+    margin: 0;
+    color: var(--night-ink, #f5f6f4);
+    font-size: 0.98rem;
+    line-height: 1.68;
+  }
+  .ms-provenance {
+    margin-top: 0.55rem !important;
+    font-size: 0.78rem !important;
+    color: #9eafb9 !important;
+  }
+  .ms-alert-banner {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 1px solid #c9dfc850;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #122826e6, #0d1c27e6);
+    padding: 1rem 1.25rem;
+  }
+  .ms-alert-banner p {
+    margin: 0.45rem 0 0;
+    max-width: 66ch;
+    color: var(--night-ink, #f5f6f4);
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+  .ms-pick-card h3 {
+    margin: 0.65rem 0 0.45rem;
+    font-size: 1.15rem;
+  }
+  .ms-pick-card p {
+    margin: 0;
+    color: var(--night-muted, #b4c1c9);
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+  .ms-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+  }
+  .ms-parent-meta {
+    margin: 0 0 0.55rem !important;
+    font-size: 0.82rem !important;
+    color: var(--night-accent, #c9dfc8) !important;
+    font-weight: 600;
+  }
+  .ms-bigthree-foot {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #ffffff16;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .ms-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .ms-filter-btn {
+    border: 1px solid var(--night-line, #ffffff25);
+    border-radius: 999px;
+    background: #0c1923;
+    color: var(--night-muted, #b4c1c9);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 140ms ease;
+  }
+  .ms-filter-btn:hover,
+  .ms-filter-btn.is-active {
+    border-color: var(--night-accent, #c9dfc8);
+    background: #c9dfc822;
+    color: var(--night-ink, #f5f6f4);
+  }
+  .ms-overview-table td {
+    vertical-align: top;
+  }
+  .ms-cell-name {
+    white-space: normal !important;
+    min-width: 230px;
+    max-width: 320px;
+  }
+  .ms-sub {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.77rem;
+    color: #9eafb9;
+  }
+  .ms-note {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--night-muted, #b4c1c9);
+  }
+  .ms-ohr-val {
+    color: var(--night-accent, #c9dfc8);
+    font-size: 0.98rem;
+  }
+  .ms-bar-track {
+    margin-top: 0.35rem;
+    width: 72px;
+    height: 5px;
+    border-radius: 999px;
+    background: #ffffff18;
+    overflow: hidden;
+  }
+  .ms-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .ms-bar-moon {
+    background: linear-gradient(90deg, #94a3b8, #fde68a);
+  }
+  .ms-badge-poor {
+    background: #f43f5e24;
+    color: #fda4af;
+    border: 1px solid #f43f5e55;
+  }
+  .ms-table-link {
+    color: var(--night-accent, #c9dfc8);
+    font-weight: 650;
+    font-size: 0.84rem;
+    text-decoration: none;
+  }
+  .ms-table-link:hover {
+    text-decoration: underline;
+  }
+  .ms-formula-box {
+    margin: 1rem 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid #c9dfc840;
+    border-radius: 8px;
+    background: #071017;
+    color: #d7f2d6;
+    font-size: 0.95rem;
+    overflow-x: auto;
+  }
+  .ms-steps-stack {
+    margin-top: 1rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .ms-step-item h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+  }
+  .ms-step-item p {
+    margin: 0;
+    color: var(--night-muted, #b4c1c9);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .ms-lpm-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+</style>

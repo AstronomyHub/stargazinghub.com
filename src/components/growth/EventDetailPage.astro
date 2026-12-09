@@ -191,6 +191,24 @@ const clientData = {
             ))}
           </ul>
           <div style="display:flex;flex-wrap:wrap;gap:0.9rem;margin-top:1.25rem;">
+            {event.type === 'meteor-shower' && (
+              <a
+                href={toolPath(
+                  loc,
+                  event.slug.startsWith('geminids')
+                    ? '/meteor-showers/geminids/'
+                    : event.slug.startsWith('quadrantids')
+                      ? '/meteor-showers/quadrantids/'
+                      : event.slug.startsWith('perseids')
+                        ? '/meteor-showers/perseids/'
+                        : '/meteor-showers/'
+                )}
+                class="gh-card-cta"
+                style="margin:0;"
+              >
+                {loc === 'zh' ? '查看完整肉眼 OHR 量化分析 →' : loc === 'zh-tw' ? '檢視完整肉眼 OHR 量化分析 →' : loc === 'ja' ? '肉眼OHR定量分析ページへ →' : 'Open Full Quantitative OHR Analysis →'}
+              </a>
+            )}
             <a href={toolPath(loc, '/tools/moon-phase/')} class="gh-card-cta" style="margin:0;">{copy.moonCalLink}</a>
             <a href={toolPath(loc, '/tools/fov-calculator/?focal=16')} class="gh-card-cta" style="margin:0;">{copy.fovLink}</a>
           </div>

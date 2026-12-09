@@ -113,7 +113,18 @@ if (!existsSync(robotsPath)) {
   }
 }
 
-for (const geoFile of ['llms.txt', 'llms-full.txt', 'ai-sitemap.xml', 'data/app.json', 'compass-altimeter.md', '_headers']) {
+for (const geoFile of [
+  'llms.txt',
+  'llms-full.txt',
+  'ai-sitemap.xml',
+  'data/app.json',
+  'compass-altimeter.md',
+  'meteor-showers.md',
+  'meteor-showers/quadrantids.md',
+  'meteor-showers/perseids.md',
+  'meteor-showers/geminids.md',
+  '_headers',
+]) {
   if (!existsSync(path.join(root, geoFile))) {
     failures.push(`missing output file: ${geoFile}`);
   }

@@ -1,0 +1,83 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import MeteorShowersOverviewPage from '../../components/growth/MeteorShowersOverviewPage.astro';
+import {
+  getComputedShowers2027,
+  meteorOverviewAlternateLinks,
+  OVERVIEW_COPY,
+} from '../../data/meteorShowers2027';
+import { siteUrl } from '../../data/appKnowledge';
+
+const copy = OVERVIEW_COPY.en;
+const rows = getComputedShowers2027();
+const pageUrl = `${siteUrl}/meteor-showers/`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: copy.h1,
+    description: copy.metaDescription,
+    datePublished: '2026-12-09',
+    dateModified: '2026-12-09',
+    inLanguage: 'en',
+    mainEntityOfPage: pageUrl,
+    author: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+    publisher: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: '2027 Meteor Shower Calendar & Naked-Eye OHR Visibility Dataset',
+    description: copy.metaDescription,
+    url: pageUrl,
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+    creator: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+    variableMeasured: ['Peak UTC', 'Solar Longitude J2000', 'Nominal ZHR', 'Moon Illumination %', 'Naked-Eye OHR (Bortle 3 & 6)'],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2027 Meteor Showers',
+    numberOfItems: rows.length,
+    itemListElement: rows.map(({ entry }, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${entry.names.en} (${entry.peakNightLabel})`,
+      url: entry.bigThreeSlug
+        ? `${siteUrl}/meteor-showers/${entry.bigThreeSlug}/`
+        : entry.eventSlug
+          ? `${siteUrl}/events/${entry.eventSlug}/`
+          : `${pageUrl}#calendar-2027`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: copy.faq.map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: copy.breadcrumbSelf, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={copy.seoTitle}
+  description={copy.metaDescription}
+  lang="en"
+  markdownUrl="/meteor-showers.md"
+  alternateLinks={meteorOverviewAlternateLinks()}
+  structuredData={structuredData}
+>
+  <MeteorShowersOverviewPage lang="en" />
+</Layout>

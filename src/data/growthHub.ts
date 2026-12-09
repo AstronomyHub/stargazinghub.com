@@ -84,23 +84,24 @@ export function toolHreflangAlternates(
 export interface GrowthNavLabels {
   tools: string;
   events: string;
+  meteors: string;
   destinations: string;
   sky: string;
 }
 
 const NAV_LABELS: Record<string, GrowthNavLabels> = {
-  en: { tools: 'Tools', events: 'Events', destinations: 'Dark Sky', sky: 'Sky Guide' },
-  zh: { tools: '在线工具', events: '天象日历', destinations: '观星地', sky: '星空图鉴' },
-  'zh-tw': { tools: '線上工具', events: '天象日曆', destinations: '觀星地', sky: '星空圖鑑' },
-  ja: { tools: '計算ツール', events: '天象カレンダー', destinations: '観望地', sky: '天体ガイド' },
-  de: { tools: 'Rechner', events: 'Himmelskalender', destinations: 'Dark-Sky-Orte', sky: 'Himmelsführer' },
-  es: { tools: 'Herramientas', events: 'Eventos', destinations: 'Destinos', sky: 'Guía Celeste' },
-  fr: { tools: 'Outils', events: 'Événements', destinations: 'Ciel Étoilé', sky: 'Guide du Ciel' },
-  it: { tools: 'Strumenti', events: 'Eventi', destinations: 'Cieli Bui', sky: 'Guida al Cielo' },
-  ko: { tools: '도구', events: '천문 일정', destinations: '별보기 명소', sky: '천체 가이드' },
-  nl: { tools: 'Tools', events: 'Evenementen', destinations: 'Dark-Sky', sky: 'Hemelgids' },
-  pl: { tools: 'Narzędzia', events: 'Zjawiska', destinations: 'Miejsca', sky: 'Przewodnik' },
-  ru: { tools: 'Калькуляторы', events: 'События', destinations: 'Локации', sky: 'Гид по небу' },
+  en: { tools: 'Tools', events: 'Events', meteors: 'Meteor Showers', destinations: 'Dark Sky', sky: 'Sky Guide' },
+  zh: { tools: '在线工具', events: '天象日历', meteors: '流星雨指南', destinations: '观星地', sky: '星空图鉴' },
+  'zh-tw': { tools: '線上工具', events: '天象日曆', meteors: '流星雨指南', destinations: '觀星地', sky: '星空圖鑑' },
+  ja: { tools: '計算ツール', events: '天象カレンダー', meteors: '流星群ガイド', destinations: '観望地', sky: '天体ガイド' },
+  de: { tools: 'Rechner', events: 'Himmelskalender', meteors: 'Meteorschauer', destinations: 'Dark-Sky-Orte', sky: 'Himmelsführer' },
+  es: { tools: 'Herramientas', events: 'Eventos', meteors: 'Lluvias 2027', destinations: 'Destinos', sky: 'Guía Celeste' },
+  fr: { tools: 'Outils', events: 'Événements', meteors: 'Météores 2027', destinations: 'Ciel Étoilé', sky: 'Guide du Ciel' },
+  it: { tools: 'Strumenti', events: 'Eventi', meteors: 'Meteor Showers', destinations: 'Cieli Bui', sky: 'Guida al Cielo' },
+  ko: { tools: '도구', events: '천문 일정', meteors: '유성우 가이드', destinations: '별보기 명소', sky: '천체 가이드' },
+  nl: { tools: 'Tools', events: 'Evenementen', meteors: 'Meteor Showers', destinations: 'Dark-Sky', sky: 'Hemelgids' },
+  pl: { tools: 'Narzędzia', events: 'Zjawiska', meteors: 'Meteor Showers', destinations: 'Miejsca', sky: 'Przewodnik' },
+  ru: { tools: 'Калькуляторы', events: 'События', meteors: 'Meteor Showers', destinations: 'Локации', sky: 'Гид по небу' },
 };
 
 export function getGrowthNavLabels(lang: string): GrowthNavLabels {

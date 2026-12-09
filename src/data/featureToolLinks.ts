@@ -29,7 +29,8 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
   const fov = { href: toolPath(lang, '/tools/fov-calculator/'), label: 'Astrophotography FOV & NPF Calculator', badge: nav.tools };
   const compass = { href: compassToolsPath(lang), label: 'Altitude, Barometer & Sun/Moon Azimuth', badge: 'Compass' };
   const events = { href: toolPath(lang, '/events/'), label: '2026–2027 Meteor Showers & Eclipses', badge: nav.events };
-  const geminids = { href: toolPath(lang, '/events/geminids-meteor-shower-2026/'), label: 'Geminids Meteor Shower (December 2026)', badge: nav.events };
+  const meteors2027 = { href: toolPath(lang, '/meteor-showers/'), label: '2027 Meteor Showers Calendar & Naked-Eye OHR Guide', badge: nav.meteors };
+  const geminids = { href: toolPath(lang, '/meteor-showers/geminids/'), label: 'Geminids 2026 vs 2027 Quantitative Analysis', badge: nav.meteors };
   const dests = { href: growthPath(lang, '/destinations/'), label: '40 Global Dark-Sky & Alpenglow Locations', badge: nav.destinations };
   const sky = { href: growthPath(lang, '/sky/'), label: '16 Deep-Sky & Constellation Guides', badge: nav.sky };
   const photoCompare = { href: '/compare/identify-stars-from-photo/', label: 'How to Identify Stars From a Photo Guide', badge: 'Guide' };
@@ -40,7 +41,8 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     fov.label = '相机/望远镜视场角 FOV & NPF 快门计算器';
     compass.label = '气压海拔换算与日照金山方位罗盘';
     events.label = '2026–2027 流星雨与世纪日全食日历';
-    geminids.label = '2026 双子座流星雨极大攻略 (12/13–14)';
+    meteors2027.label = '2027 全年 13 场流星雨总览与肉眼 OHR 指南';
+    geminids.label = '双子座流星雨 2026 vs 2027 量化深度分析';
     dests.label = '全球 40 大观星暗空与日照金山圣地';
     sky.label = '16 大经典星云星系今晚升落查询';
   } else if (lang === 'zh-tw') {
@@ -49,7 +51,8 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     fov.label = '鏡頭視場角 FOV & NPF 防拖線計算器';
     compass.label = '海拔氣壓換算與日照方位羅盤';
     events.label = '2026–2027 流星雨與日月食行事曆';
-    geminids.label = '2026 雙子座流星雨極大期攻略 (12/13–14)';
+    meteors2027.label = '2027 全年 13 場流星雨總覽與肉眼 OHR 指南';
+    geminids.label = '雙子座流星雨 2026 vs 2027 量化分析';
     dests.label = '全球 40 大暗空與名峰日出方位庫';
     sky.label = '16 大必看天體今晚可見時刻測算';
   } else if (lang === 'ja') {
@@ -58,7 +61,8 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     fov.label = '視野角 (FOV) ＆ NPFルール露出計算機';
     compass.label = '標高気圧換算＆太陽・月の方位コンパス';
     events.label = '2026〜2027年 流星群・皆既日食ガイド';
-    geminids.label = '2026年 ふたご座流星群ピーク計算';
+    meteors2027.label = '2027年 流星群カレンダー＆肉眼OHR分析';
+    geminids.label = 'ふたご座流星群 2026 vs 2027 定量比較';
     dests.label = '世界・日本の星空スポット40選';
     sky.label = '今夜見られる主要16天体ガイド';
   } else if (lang === 'de') {
@@ -101,7 +105,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     case '3d-moon':
       return [moon, events, compass];
     case 'meteor-shower-calendar':
-      return [geminids, events, moon];
+      return [meteors2027, geminids, moon];
     case 'astrophotography-tools':
       return [fov, mw, sky];
     case 'light-pollution-map':

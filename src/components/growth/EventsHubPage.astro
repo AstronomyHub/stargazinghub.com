@@ -111,6 +111,23 @@ const copy = dict[loc];
 
   <section class="gh-section">
     <div class="gh-shell">
+      <div class="gh-card-elevated" style="margin-bottom:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+        <div>
+          <span class="gh-badge gh-badge-prime">2027 · OHR</span>
+          <h2 class="gh-h2" style="font-size:1.3rem;margin-top:0.45rem;">
+            {loc === 'zh' ? '2027 年全 13 场流星雨肉眼观测总览 & 三大流星雨量化专题' : loc === 'zh-tw' ? '2027 年全 13 場流星雨肉眼總覽 & 三大流星雨量化專題' : loc === 'ja' ? '2027年 全13流星群ガイド＆三大流星群の定量分析' : '2027 Complete Meteor Showers Guide & Big Three Quantitative Analyses'}
+          </h2>
+          <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.65rem;">
+            <a class="gh-card-cta" style="margin:0;" href={toolPath(loc, '/meteor-showers/quadrantids/')}>Quadrantids (2027) →</a>
+            <a class="gh-card-cta" style="margin:0;" href={toolPath(loc, '/meteor-showers/perseids/')}>Perseids (2027) →</a>
+            <a class="gh-card-cta" style="margin:0;" href={toolPath(loc, '/meteor-showers/geminids/')}>Geminids (2026 vs 2027) →</a>
+          </div>
+        </div>
+        <a class="gh-btn" href={toolPath(loc, '/meteor-showers/')}>
+          {loc === 'zh' ? '查看 2027 流星雨全景报告 →' : loc === 'zh-tw' ? '查看 2027 流星雨總覽 →' : loc === 'ja' ? '2027年 流星群ガイドへ →' : 'Open 2027 Meteor Overview →'}
+        </a>
+      </div>
+
       <div class="gh-grid-2">
         {visibleEvents.map((ev) => {
           const item = ev.locales[loc]!;
