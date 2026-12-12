@@ -1,0 +1,71 @@
+---
+import PhotoComparison from '../PhotoComparison.astro';
+import { Image } from 'astro:assets';
+import AstroGlyph from '../AstroGlyph.astro';
+import Direction from '../Direction.astro';
+import { fieldGuide } from '../../i18n/fieldGuide';
+import { getMarketingUi } from '../../i18n/marketing';
+import { featurePath } from '../../data/localizedFeatures';
+
+interface Props { lang: string; image: ImageMetadata; feature: { title: string; description: string } }
+const { lang, image, feature } = Astro.props;
+const ui = getMarketingUi(lang);
+const [title, hint] = fieldGuide(lang).photo;
+const href = featurePath(lang,'sky-recognition');
+---
+<section class="photo-reveal" aria-labelledby="photo-title">
+  <div class="photo-text">
+    <div class="photo-title"><AstroGlyph name="camera" />{feature.title}</div>
+    <h2 id="photo-title">{title}</h2>
+    <p class="night-lead">{feature.description}</p>
+    <p class="photo-hint" id="photo-hint">{hint}</p>
+    <div class="photo-links">
+      <a class="night-text-link" href={href} data-feature="sky-recognition" data-placement="more-features">{ui.explore}<Direction /></a>
+      <a class="night-text-link" href="#tour-film" data-tour-open aria-label={ui.tourTitle}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 2.6Q3 .7 4.7 1.7l9 5.3q1.6 1 0 2l-9 5.3Q3 15.3 3 13.4Z"/></svg>
+        {ui.demo}
+      </a>
+    </div>
+  </div>
+  <div class="photo-demo">
+    <a class="night-phone" href={href} data-feature="sky-recognition" data-placement="more-features">
+      <Image src={image} alt={feature.title} width={540} height={960} loading="lazy" decoding="async"/>
+    </a>
+    <PhotoComparison lang={lang}/>
+  </div>
+</section>
+<style>
+  .photo-reveal { display: grid; grid-template-columns: 54% minmax(0,1fr); align-items: center; gap: 8%; margin-bottom: clamp(60px,9vw,120px); }
+  .photo-text { grid-column: 2; }
+  .photo-title { display: flex; align-items: center; color: #c2d4ff; gap: 10px; font-weight: 550; }
+  .photo-title :global(svg) { width: 36px; height: 36px; }
+  .photo-text h2 { font-size: clamp(35px,3.6vw,54px); line-height: 1.16; letter-spacing: -.035em; margin-block: 18px 24px; }
+  .photo-text:lang(zh) h2 { font-size: clamp(28px,3.15vw,44px); }
+  .photo-text .photo-hint { margin-top: 14px; color: #dce1ee; text-wrap: pretty; }
+  .photo-links { display: flex; gap: 0 26px; flex-wrap: wrap; padding-top: 14px; }
+  .photo-links a { margin: 0; }
+  .photo-demo { position: relative; isolation: isolate; grid-column: 1; grid-row: 1; padding-right: 23%; }
+  .photo-demo::before {
+    content: ''; position: absolute; inset: -12% 0; z-index: -2;
+    background: radial-gradient(closest-side at 45% 52%,#96534e55,transparent), radial-gradient(closest-side at 70% 48%,#51428855,transparent);
+  }
+  .photo-demo .night-phone { position: absolute; z-index: -1; right: 1.5%; top: 8%; width: 32%; transform: rotate(8deg); box-shadow: 0 0 0 3px #3d4056; }
+  @media (max-width: 800px) {
+    .photo-reveal { display: flex; flex-direction: column; gap: 24px; text-align: center; }
+    .photo-links, .photo-title { justify-content: center; }
+    .photo-text { max-width: 480px; text-wrap: balance; }
+    .photo-text h2 { margin: 14px 0; }
+    .photo-demo { width: min(100%,480px); padding-right: min(12%,60px); }
+    .photo-demo .night-phone { width: 38%; top: 5%; right: 2%; transform: rotate(6deg); }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    @supports (animation-timeline:view()) {
+      :global(.night-home:not(:has(.orbit-toggle[data-paused]))) .photo-demo .night-phone {
+        animation: peek linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+  @keyframes peek { from { transform: translateX(-82%) rotate(-8deg); } }
+</style>

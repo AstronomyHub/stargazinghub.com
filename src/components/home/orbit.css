@@ -1,0 +1,151 @@
+/* The view and its controls live underneath the nav, outside the text column. */
+.night-home .night-hero {
+  --ice: #ade1ff;
+  background: #04081a;
+  overflow: clip;
+}
+.orbit-view, .orbit-view::after, .orbit-view canvas, .orbit-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.orbit-view { z-index: -2; overflow: hidden; }
+.orbit-view::after {
+  content: '';
+  background: linear-gradient(0deg, var(--night-bg) 0%, #070a1450 12%, transparent 25%, transparent 81%, #03081870 100%),
+    linear-gradient(90deg, #04081894, #04081859 29%, #04081842 44%, transparent 62%);
+}
+.orbit-poster { object-fit: cover; object-position: 75% 50%; }
+.orbit-globe { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-ready .orbit-globe { transition: opacity .27s ease; }
+}
+.orbit-ready .orbit-globe { opacity: 1; }
+.orbit-gesture {
+  position: absolute;
+  inset: 13% 0 13% 52%;
+  z-index: 1;
+  pointer-events: none;
+  touch-action: pan-y pinch-zoom;
+}
+.orbit-ready .orbit-gesture { pointer-events: auto; cursor: grab; }
+.orbit-ready .orbit-gesture:active { cursor: grabbing; }
+.orbit-places:not([hidden]), .orbit-toggle:not([hidden]) {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background: #10152ad9;
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--night-line);
+}
+.orbit-places {
+  bottom: 22%;
+  left: 76%;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  padding: 5px;
+  text-align: center;
+  width: max-content;
+  max-width: 35%;
+}
+.orbit-places button, .night-hero .orbit-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+  border-radius: 12px;
+  flex: none;
+  transition: background-color .18s, transform .18s;
+}
+.orbit-places button:hover, .night-hero .orbit-toggle:hover { background-color: #ccdfff30; }
+.orbit-places button:active, .orbit-toggle:active { transform: scale(.94); }
+.orbit-places div { min-width: 155px; }
+.orbit-places button { color: #dce4fc; }
+.orbit-places button:hover { color: white; }
+.orbit-places a:not([hidden]) { display: block; padding: 5px 8px; line-height: 1.4; }
+.orbit-places a:hover { color: var(--ice); }
+.orbit-places strong { display: block; font-size: 15px; font-weight: 600; }
+.orbit-places small { display: block; margin-top: 3px; font-size: 12px; font-variant-numeric: tabular-nums; color: #c5cadc; letter-spacing: .01em; white-space: nowrap; }
+.night-hero .orbit-toggle {
+  bottom: 30px;
+  right: max(6.25%, (100% - 1240px) / 2);
+  border-radius: 50%;
+  width: 44px;
+}
+.night-hero .orbit-toggle[hidden], .orbit-places[hidden],
+.orbit-toggle:not([data-paused]) path + path, .orbit-toggle[data-paused] path:first-child { display: none; }
+.night-hero:has(.orbit-toggle:not([hidden])) .night-hero-followup { padding-right: 76px; }
+.night-home .sky-title em { color: #c9d8f5; padding-right: .1em; margin-right: -.1em; }
+.night-hero .night-store + .night-store {
+  background: #141727;
+  border-color: #ffffff40;
+  color: var(--night-ink);
+}
+.night-hero .night-store + .night-store:hover { background: var(--night-bar); }
+.night-hero .orbit-toggle:not([hidden]) { background: #12152180; border-color: #ffffff50; }
+.night-hero .orbit-toggle:not([hidden]):hover { background: var(--night-bar); }
+@media (prefers-reduced-motion: no-preference) {
+  .night-home .sky-title span, .night-home .sky-title em {
+    animation: focus-in 1.15s cubic-bezier(.14,.74,.26,1) both;
+    display: inline-block;
+    max-width: 100%;
+  }
+  .night-home .sky-title em { animation-delay: .16s; }
+  .night-hero .night-delay-2 { animation-delay: .31s; }
+  .night-hero .night-delay-3 { animation-delay: .43s; }
+  .night-hero .night-scroll svg { animation: drift-down 2.5s ease-in-out infinite; }
+  .night-hero:has([data-paused]) .night-scroll svg { animation-play-state: paused; }
+  .orbit-places a:not([hidden]) { animation: night-arrive .45s ease both; }
+  .night-hero:has([data-paused]) .orbit-places a { animation: none; }
+}
+@keyframes focus-in {
+  0% { transform: translateY(.5em) scale(.96); filter: blur(14px); opacity: 0; }
+  80%,100% { transform: none; filter: none; opacity: 1; }
+}
+@keyframes drift-down { 0%,100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
+@media (min-width: 701px) and (max-width: 1050px) {
+  .orbit-places { left: 78%; bottom: 18%; max-width: 41%; }
+  .orbit-places div { min-width: 144px; }
+  .orbit-places strong { font-size: 13px; }
+  .orbit-places small { font-size: 10px; }
+  .orbit-gesture { left: 61%; }
+}
+@media (max-width: 700px) {
+  .night-hero .orbit-toggle { bottom: 22px; right: 20px; }
+  .orbit-places {
+    bottom: 108px;
+    left: 50%;
+    max-width: 90%;
+    width: max-content;
+  }
+  .orbit-places strong { font-size: 14px; }
+  .orbit-places small { font-size: 10px; }
+  .orbit-gesture { inset: auto 0 80px; height: 265px; }
+  .orbit-view::after { background: linear-gradient(0deg,var(--night-bg), transparent 15%, transparent 44%,#05081a5c 65%,transparent); }
+  .orbit-poster { object-position: 50% 100%; object-fit: fill; }
+  .night-hero:has(.orbit-toggle:not([hidden])) .night-hero-followup { padding-right: 0; justify-content: center; }
+  .night-hero:has(.orbit-toggle:not([hidden])) .night-scroll { position: absolute; left: 20px; }
+  .night-hero:has(.orbit-toggle:not([hidden])) .night-play { max-width: calc(100% - 106px); }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .orbit-view::after {
+    background: linear-gradient(0deg,var(--night-bg),transparent 24%, transparent 79%, #03081875),
+      linear-gradient(90deg,#040818bb,#04081883 40%,#04081868 49%,transparent 67%);
+  }
+  html:lang(zh) .night-home .night-hero-copy .night-lead { max-width: 44vw; }
+  .night-hero .night-hero-copy .night-stores { gap: 10px; }
+  .night-hero .night-store { min-width: 148px; padding-inline: 14px; }
+  .night-hero .night-store strong { font-size: 18px; }
+  .night-hero .night-store svg { width: 24px; }
+  .night-hero .night-hero-followup a { font-size: 12px; }
+}
+@media (min-width: 701px) and (max-width: 1050px) {
+  .night-hero .night-hero-copy .night-fine { max-width: 49vw; text-wrap: balance; }
+  .night-hero .night-hero-copy .night-stores { max-width: 51vw; }
+  .night-hero .night-hero-copy .night-lead { max-width: 46vw; }
+  .night-hero .night-hero-copy .night-store { padding-inline: 12px; }
+}

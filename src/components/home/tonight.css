@@ -1,0 +1,247 @@
+/* One horizon shared by the landscape, the readings and the draggable chart. */
+.night-home .night-bridge {
+  --plot-height: clamp(80px,7.5vw,116px);
+  isolation: isolate;
+  position: relative;
+  margin: 0 0 clamp(68px,7vw,108px);
+  padding: clamp(70px,6.7vw,124px) 0 0;
+  text-align: left;
+}
+.summit {
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: calc(100% - var(--plot-height) + 12px);
+  margin: 0;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse 60% 62% at 40% 45%,#182244 0%,transparent 100%);
+  mask-image: linear-gradient(transparent,#000 16%,#000 78%,transparent);
+}
+.summit-sky {
+  position: absolute;
+  inset: 0 0 0 24%;
+  mask-image: linear-gradient(90deg,transparent,#0004 12%,#000 43%);
+}
+.summit-sky img, .summit-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.summit-sky img { object-fit: cover; object-position: 62% 81%; }
+.summit-sky canvas { visibility: hidden; }
+.summit-sky canvas[data-painted] { visibility: visible; }
+.summit-sky:not(:has([data-painted]))::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(155deg,#1b294b 12%,#626784 50%,#8c757b88 70%,transparent 78%);
+  opacity: var(--haze,0);
+}
+.summit figcaption {
+  position: absolute;
+  right: max(6.25%, (100vw - 1240px)/2);
+  bottom: 170px;
+  font-size: 11px;
+  letter-spacing: .04em;
+  color: #ecebf7ba;
+  text-shadow: 0 1px 5px #03020a;
+}
+.preview-title { max-width: 53%; }
+.night-home .preview-title h2 {
+  margin: 0 0 14px;
+  font-size: clamp(40px,4.4vw,68px);
+  line-height: 1.2;
+  font-family: var(--opening-text);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  color: #fffaf0;
+}
+.night-home .preview-title .night-lead {
+  margin: 0;
+  max-width: 29em;
+  color: #ced8f1;
+  text-wrap: pretty;
+}
+.tonight-example { margin-top: clamp(34px,3.35vw,60px); font-variant-numeric: tabular-nums; }
+.condition-sample { display: flex; align-items: center; gap: 24px; }
+.sample-heading { line-height: 1.3; }
+.sample-heading > span { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: #dce2ef; font-size: 16px; }
+.sample-heading small { font-size: 13px; color: #b7bed5; padding-left: 10px; border-left: 1px solid #ffffff45; }
+.sample-heading strong { display: block; margin-top: 7px; font-weight: 550; font-size: 25px; color: #a0edcf; }
+.sample-heading [data-grade="2"] { color: #f5dc9e; }
+.sample-heading [data-grade="3"] { color: #f9bc84; }
+.sample-heading [data-grade="4"] { color: #f79c8d; }
+.sample-score { color: #fffdf9; line-height: 1; font-weight: 480; font-size: clamp(78px,7vw,108px); letter-spacing: -.069em; }
+.sample-score span + span { font-size: .48em; margin-left: .1em; font-weight: 450; }
+.night-readings { display: flex; margin: 28px 0 0; gap: 0; }
+.night-readings > div { min-width: clamp(98px,8vw,140px); padding: 0 clamp(22px,2.3vw,40px); }
+.night-readings > div:first-child { padding-left: 0; }
+.night-readings > div:last-child { padding-right: 0; }
+.night-readings > div + div { border-left: 1px solid #dbe4ff38; }
+.night-readings dt { display: flex; align-items: center; color: #c7cfe7; gap: 7px; font-size: 14px; line-height: 1.3; }
+.night-readings svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.night-readings dd { margin: 8px 0 0; font-size: 22px; line-height: 1.2; font-weight: 500; color: #fafbff; }
+.night-trend { position: relative; margin: clamp(94px,7.6vw,138px) 0 0; }
+.time-scale {
+  position: relative;
+  margin-inline: 20px;
+  height: var(--plot-height);
+  direction: ltr;
+  white-space: nowrap;
+  user-select: none;
+  cursor: ew-resize;
+  --gold: #ffdc9f;
+}
+.time-scale input {
+  position: absolute;
+  z-index: 2;
+  top: -56px;
+  left: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 108px);
+  touch-action: pan-y pinch-zoom;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: inherit;
+  appearance: none;
+}
+.time-scale input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; }
+.time-scale input::-moz-range-thumb { width: 28px; height: 28px; border: 0; }
+.time-scale:has(input:focus-visible) { outline: 2px solid #ffdc9f; outline-offset: 12px; border-radius: 6px; }
+.night-curve { position: absolute; width: 100%; height: 100%; overflow: visible; }
+.hour-point { position: absolute; transform: translate(-50%,50%); width: 5px; height: 5px; border-radius: 50%; background: #ecf4ff; }
+.time-needle {
+  position: absolute;
+  height: var(--level);
+  bottom: 0;
+  left: var(--at);
+  width: 1px;
+  background: linear-gradient(var(--gold) 0%,#ffda9366 90%);
+  color: var(--gold);
+}
+.time-needle span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  transform: translate(calc(-50% + var(--shift,0px)), -19px);
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  text-shadow: 0 1px 7px #070a14;
+}
+.time-needle i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translate(-50%,-50%);
+  background: var(--gold);
+  border-radius: 50%;
+  border: 3px solid #0d1225;
+  box-shadow: 0 0 0 1px var(--gold),0 0 0 6px #ffdfae21;
+}
+.hour-ticks {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(100% + 3px);
+  border-top: 1px solid #ccd6f94d;
+  color: #c1c9e3;
+  font-size: 14px;
+}
+.hour-ticks span { display: flex; flex-direction: column; align-items: center; width: 0; }
+.hour-ticks span::before { content: ''; height: 8px; border-right: 1px solid #ccd6f96e; margin-bottom: 7px; }
+.preview-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 59px; }
+.preview-actions button { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; color: #f7f8fd; font-weight: 500; font-size: 15px; }
+.preview-actions button:disabled { visibility: hidden; }
+.preview-actions button:focus-visible { outline: 2px solid #ffdc9f; outline-offset: 4px; }
+.preview-actions svg { width: 40px; height: 40px; padding: 11px; border-radius: 50%; border: 1px solid #c3d1ff75; }
+[data-play-night]:not([data-playing]) path + path, [data-play-night][data-playing] path:first-child { display: none; }
+.preview-actions button:hover { color: #ffdc9f; }
+.preview-actions button:hover svg { border-color: currentColor; }
+.preview-actions [data-best] { color: #c3cbe0; }
+.preview-actions [data-best]:hover { color: white; }
+.preview-actions [data-best]:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+.preview-actions [data-best] strong { font-weight: 550; color: #a0edcf; }
+@media (min-width: 701px) and (max-width: 1000px) {
+  .night-home .preview-title h2 { font-size: 38px; }
+  .night-home .preview-title .night-lead { font-size: 16px; }
+  .night-readings > div { min-width: 86px; padding: 0 16px; }
+  .night-readings dt { font-size: 13px; }
+  .summit figcaption { bottom: auto; top: 15%; }
+  .hour-ticks span:nth-child(even) { display: none; }
+}
+@media (max-width: 700px) {
+  .night-home .night-bridge { padding-top: 48px; margin-bottom: 60px; --plot-height: 70px; }
+  .night-home .preview-title { max-width: none; text-align: center; }
+  .night-home .preview-title h2 { font-size: clamp(27px,7.7vw,36px); }
+  .night-home .preview-title .night-lead { margin-inline: auto; font-size: 15px; text-wrap: balance; }
+  .summit { top: auto; bottom: 166px; height: 520px; background: none; mask-image: linear-gradient(transparent,#000 31%,#000 79%,transparent); }
+  .summit-sky { inset: 0; mask-image: none; }
+  .summit-sky img { object-position: 62% 76%; }
+  .summit-sky::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg,#070a14 0%,#070a14ba 16%,transparent 33%),linear-gradient(90deg,#070a14bd,transparent 66%); }
+  .summit figcaption { top: 74%; bottom: auto; right: 5%; font-size: 9px; z-index: 2; }
+  .tonight-example { margin-top: 145px; }
+  .condition-sample { flex-direction: column-reverse; align-items: flex-start; gap: 10px; }
+  .sample-heading { display: contents; }
+  .sample-heading > span { order: 2; font-size: 14px; gap: 7px; }
+  .sample-heading small { font-size: 12px; padding-left: 7px; }
+  .sample-score { order: 1; font-size: 62px; }
+  .sample-heading strong { margin: 0; font-size: 18px; }
+  .night-readings { width: 100%; display: grid; grid-template-columns: .94fr 1fr 1.1fr; margin-top: 42px; }
+  .night-readings > div { padding-inline: min(3.7vw,24px); min-width: 0; }
+  .night-readings > div:last-child { padding-right: 0; }
+  .night-readings > div:first-child { padding-left: 0; }
+  .night-readings dt { gap: 4px; font-size: 12px; }
+  .night-readings svg { width: 16px; height: 16px; }
+  .night-readings dd { margin-top: 6px; font-size: 18px; }
+  .night-trend { margin-top: 65px; }
+  .time-needle span { font-size: 20px; }
+  .hour-ticks { font-size: 12px; }
+  .hour-ticks span:nth-child(even) { display: none; }
+  .preview-actions { margin-top: 46px; }
+  .preview-actions button { font-size: 13px; gap: 7px; }
+  .preview-actions svg { width: 36px; height: 36px; padding: 10px; flex: none; }
+}
+@media (max-width: 370px) {
+  .night-readings > div { padding-inline: 6px; }
+  .night-readings dt { font-size: 11px; }
+  .hour-ticks { font-size: 11px; }
+  .preview-actions button { font-size: 12px; }
+}
+
+@media (min-width: 701px) and (max-height: 810px) {
+  .night-home .night-bridge { padding-top: clamp(33px,calc(100svh - 690px),56px); --plot-height: clamp(72px,11vh,94px); }
+  .tonight-example { margin-top: 30px; }
+  .night-trend { margin-top: 86px; }
+  .night-home .preview-title h2 { font-size: clamp(38px,4vw,56px); }
+  .sample-score { font-size: 83px; }
+  .night-readings { margin-top: 22px; }
+}
+@media (max-width: 700px) and (max-height: 770px) {
+  .night-home .night-bridge { padding-top: 28px; --plot-height: 60px; }
+  .summit { height: 476px; bottom: 145px; }
+  .tonight-example { margin-top: 116px; }
+  .night-readings { margin-top: 30px; }
+  .night-trend { margin-top: 54px; }
+}
+
+@media (max-width: 700px) and (max-height: 700px) {
+  .tonight-example { margin-top: 64px; }
+  .summit { mask-image: linear-gradient(transparent 8%,#000 38%,#000 80%,transparent); }
+}
+@media (min-width: 701px) {
+  .night-readings > div:nth-child(2) { min-width: clamp(136px,10.8vw,186px); }
+}
+@media (max-width: 700px) {
+  html:not(:is(:lang(zh),:lang(ja),:lang(ko))) .night-readings {
+    grid-template-columns: .78fr 1.16fr 1.1fr;
+  }
+  html:not(:is(:lang(zh),:lang(ja),:lang(ko))) .night-readings dd { font-size: clamp(15px,4.2vw,18px); }
+}

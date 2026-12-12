@@ -1,4 +1,6 @@
 ---
+import Direction from '../Direction.astro';
+import AstroGlyph from '../AstroGlyph.astro';
 import ContentDownload from '../ContentDownload.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
@@ -25,14 +27,14 @@ const dict: Record<ToolLocale, {
   en: {
     eyebrow: 'Free Astronomy & Field Calculators',
     title: 'Interactive Night-Sky & Astrophotography Calculators',
-    lead: 'Pure deterministic astronomy tools running instantaneously in your browser—no login required. Plan Milky Way core windows, dark-sky new moon dates, camera FOV & NPF shutter limits, or barometric altitude.',
+    lead: 'Find when the Milky Way core rises, check new moon dates, or calculate camera field of view, NPF shutter limits and barometric altitude. All four tools run in your browser.',
     tools: [
-      { tag: 'Milky Way', title: 'Milky Way Galactic Core Visibility Calendar', desc: 'Monthly calendar showing Galactic Core rise, transit, dark-sky hours without moonlight, and peak altitude for any city or GPS coordinate.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Open Milky Way Calendar →' },
-      { tag: 'Lunar & Dark Sky', title: 'Moon Phase Tonight & 2026–2027 Dark-Sky Calendar', desc: 'Live SVG moon phase, illumination %, lunar distance, exact upcoming New & Full Moon timestamps, and monthly stargazing windows.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Check Moon Phase →' },
-      { tag: 'Astrophotography', title: 'Camera FOV, Framing & NPF Shutter Calculator', desc: 'Compare Full Frame, APS-C, M4/3, smartphone, or ZWO sensor framing against famous nebulae/galaxies plus pinpoint NPF vs. 500-Rule exposure limits.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'Calculate FOV & NPF →' },
-      { tag: 'Compass Altimeter', title: 'Altitude, Barometer & Sun/Moon Azimuth Calculators', desc: 'Convert hPa pressure to meters/feet, check mountain boiling point & relative oxygen, and inspect Sun, Moon & shadow direction on a compass dial.', href: compassToolsPath(loc), cta: 'Open Compass Field Tools →' },
+      { tag: 'Milky Way', title: 'Milky Way Galactic Core Visibility Calendar', desc: 'Monthly calendar showing Galactic Core rise, transit, dark-sky hours without moonlight, and peak altitude for any city or GPS coordinate.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Open Milky Way Calendar' },
+      { tag: 'Lunar & Dark Sky', title: 'Moon Phase Tonight & 2026–2027 Dark-Sky Calendar', desc: 'Live SVG moon phase, illumination %, lunar distance, exact upcoming New & Full Moon timestamps, and monthly stargazing windows.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Check Moon Phase' },
+      { tag: 'Astrophotography', title: 'Camera FOV, Framing & NPF Shutter Calculator', desc: 'Compare Full Frame, APS-C, M4/3, smartphone, or ZWO sensor framing against famous nebulae/galaxies plus pinpoint NPF vs. 500-Rule exposure limits.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'Calculate FOV & NPF' },
+      { tag: 'Compass Altimeter', title: 'Altitude, Barometer & Sun/Moon Azimuth Calculators', desc: 'Convert hPa pressure to meters/feet, check mountain boiling point & relative oxygen, and inspect Sun, Moon & shadow direction on a compass dial.', href: compassToolsPath(loc), cta: 'Open Compass Field Tools' },
     ],
-    exploreHead: 'More Pure-Static Sky Resources',
+    exploreHead: 'More ways to plan a night out',
     exploreLinks: [
       { title: '2026–2027 Meteor Showers & Eclipses', desc: 'Major events with local radiant altitude calculator & countdown.', href: toolPath(loc, '/events/') },
       { title: '40 Global Dark-Sky Destinations', desc: 'Sunrise azimuths for alpenglow, 12-month dark hours & elevation telemetry.', href: growthPath(loc, '/destinations/') },
@@ -42,12 +44,12 @@ const dict: Record<ToolLocale, {
   zh: {
     eyebrow: '免费在线天文与摄影计算器',
     title: '观星与深空摄影在线工具箱',
-    lead: '零等待纯本地浏览器即时计算，涵盖全年银河银心可见日历、月相与无月暗夜查询、镜头视场 FOV / NPF 防拖尾快门以及海拔气压与日照方位计算。',
+    lead: '银河几点升起？今晚月光有多亮？用浏览器查询银心可见日历、月相和无月暗夜，计算镜头视场、NPF 防拖尾快门、海拔气压与日照方位。',
     tools: [
-      { tag: '银河计划', title: '银河银心可见时间与暗夜日历', desc: '输入城市或定位坐标，按月查询每天银河中心升起/中天时间、月光干扰度与最佳无月黑夜窗口。', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '打开银河日历 →' },
-      { tag: '月相暗空', title: '今晚月相与 2026–2027 新月观星日历', desc: '查看实时月球照度、月龄、月地距离、未来四次朔望弦月精确时刻与当月低月光暗夜推荐。', href: toolPath(loc, '/tools/moon-phase/'), cta: '查看月相日历 →' },
-      { tag: '天文摄影', title: '视场角 (FOV)、天体构图与 NPF 快门计算器', desc: '覆盖全画幅、半画幅、手机主摄及 ZWO 冷冻相机，对比仙女座/猎户座等经典目标大小，精确算不拖尾快门。', href: toolPath(loc, '/tools/fov-calculator/'), cta: '打开 FOV/NPF 计算器 →' },
-      { tag: '海拔指南针', title: '气压海拔换算、日月方位与日照罗盘', desc: '支持 hPa/海拔互转、高原含氧量与沸点估算，以及黄金时刻/日照金山太阳方位罗盘预览。', href: compassToolsPath(loc), cta: '打开海拔罗盘工具 →' },
+      { tag: '银河计划', title: '银河银心可见时间与暗夜日历', desc: '输入城市或坐标，按月查看银心每天升起、过中天的时间，找出月光干扰小的观星时段。', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '打开银河日历' },
+      { tag: '月相暗空', title: '今晚月相与 2026–2027 新月观星日历', desc: '查看月面照明比例、月龄、地月距离和接下来四次主要月相的时刻，挑选适合观星的夜晚。', href: toolPath(loc, '/tools/moon-phase/'), cta: '查看月相日历' },
+      { tag: '天文摄影', title: '视场角（FOV）、天体构图与 NPF 快门计算器', desc: '覆盖全画幅、半画幅、手机主摄及 ZWO 冷冻相机，对比仙女座/猎户座等经典目标大小，精确算不拖尾快门。', href: toolPath(loc, '/tools/fov-calculator/'), cta: '打开 FOV/NPF 计算器' },
+      { tag: '海拔指南针', title: '气压海拔换算、日月方位与日照罗盘', desc: '支持 hPa/海拔互转、高原含氧量与沸点估算，以及黄金时刻/日照金山太阳方位罗盘预览。', href: compassToolsPath(loc), cta: '打开海拔罗盘工具' },
     ],
     exploreHead: '继续规划你的观星与追光行程',
     exploreLinks: [
@@ -61,10 +63,10 @@ const dict: Record<ToolLocale, {
     title: '觀星與天文攝影線上工具箱',
     lead: '完全於瀏覽器本地即時演算：包含全年銀河銀心可見日曆、月相與無月暗夜查詢、鏡頭視場角 FOV / NPF 防拖線快門與海拔氣壓工具。',
     tools: [
-      { tag: '銀河規劃', title: '銀河銀心可見時間與暗夜日曆', desc: '按月查詢每日銀河核心升降時刻、無月暗夜時數與最佳拍攝日期。', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '開啟銀河日曆 →' },
-      { tag: '月相暗空', title: '今晚月相與 2026–2027 觀星月曆', desc: '即時顯示月面照明比例、月齡、下一個新月/滿月時刻與最適觀星夜。', href: toolPath(loc, '/tools/moon-phase/'), cta: '檢視月相日曆 →' },
-      { tag: '星空攝影', title: '視場角 (FOV)、取景模擬與 NPF 快門計算器', desc: '支援各片幅相機與 ZWO 天文相機，直觀對比星雲星系大小與不拖尾快門秒數。', href: toolPath(loc, '/tools/fov-calculator/'), cta: '開啟 FOV 計算器 →' },
-      { tag: '海拔指南針', title: '氣壓海拔換算、日月方位角與羅盤工具', desc: '換算氣壓與海拔、高山含氧估算，並以羅盤預覽日照金山與黃金時刻光線方向。', href: compassToolsPath(loc), cta: '開啟海拔羅盤工具 →' },
+      { tag: '銀河規劃', title: '銀河銀心可見時間與暗夜日曆', desc: '按月查詢每日銀河核心升降時刻、無月暗夜時數與最佳拍攝日期。', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '開啟銀河日曆' },
+      { tag: '月相暗空', title: '今晚月相與 2026–2027 觀星月曆', desc: '即時顯示月面照明比例、月齡、下一個新月/滿月時刻與最適觀星夜。', href: toolPath(loc, '/tools/moon-phase/'), cta: '檢視月相日曆' },
+      { tag: '星空攝影', title: '視場角 (FOV)、取景模擬與 NPF 快門計算器', desc: '支援各片幅相機與 ZWO 天文相機，直觀對比星雲星系大小與不拖尾快門秒數。', href: toolPath(loc, '/tools/fov-calculator/'), cta: '開啟 FOV 計算器' },
+      { tag: '海拔指南針', title: '氣壓海拔換算、日月方位角與羅盤工具', desc: '換算氣壓與海拔、高山含氧估算，並以羅盤預覽日照金山與黃金時刻光線方向。', href: compassToolsPath(loc), cta: '開啟海拔羅盤工具' },
     ],
     exploreHead: '探索更多靜態天文資料庫',
     exploreLinks: [
@@ -78,10 +80,10 @@ const dict: Record<ToolLocale, {
     title: '天体観測＆星景写真 オンライン計算ツール集',
     lead: 'ブラウザ上で即座に動作する天文学計算ツール。天の川の出現カレンダー、月齢・新月カレンダー、カメラ画角(FOV)＆NPFシャッター速度計算、気圧高度＆太陽月方位コンパスを無料で使えます。',
     tools: [
-      { tag: '天の川計画', title: '天の川（銀河中心）出現カレンダー', desc: '都市・緯度経度別に月の天の川上昇・南中時刻、月明かりのない暗夜時間を日別に判定します。', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '天の川カレンダーを開く →' },
-      { tag: '月齢・暗夜', title: '今夜の月齢・2026〜2027年 新月満月カレンダー', desc: '現在の輝面比・月齢・月地距離と今後の新月・上弦・満月・下弦時刻、星空向け暗夜日を一覧表示。', href: toolPath(loc, '/tools/moon-phase/'), cta: '月齢ツールを見る →' },
-      { tag: '天体撮影', title: '視野角 (FOV) ＆ NPFルール露出計算機', desc: 'フルサイズ・APS-C・ZWOカメラと焦点距離を選び、星雲星団のサイズ感と点像を保つ限界シャッター速度を算出。', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'FOV 計算機を開く →' },
-      { tag: '高度計コンパス', title: '気圧・標高換算＆太陽・月の方位コンパス', desc: '気圧から標高・酸素割合を算出し、太陽・月・影の向きをコンパス上で視覚化します。', href: compassToolsPath(loc), cta: '高度・方位ツールを開く →' },
+      { tag: '天の川計画', title: '天の川（銀河中心）出現カレンダー', desc: '都市・緯度経度別に月の天の川上昇・南中時刻、月明かりのない暗夜時間を日別に判定します。', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '天の川カレンダーを開く' },
+      { tag: '月齢・暗夜', title: '今夜の月齢・2026〜2027年 新月満月カレンダー', desc: '現在の輝面比・月齢・月地距離と今後の新月・上弦・満月・下弦時刻、星空向け暗夜日を一覧表示。', href: toolPath(loc, '/tools/moon-phase/'), cta: '月齢ツールを見る' },
+      { tag: '天体撮影', title: '視野角 (FOV) ＆ NPFルール露出計算機', desc: 'フルサイズ・APS-C・ZWOカメラと焦点距離を選び、星雲星団のサイズ感と点像を保つ限界シャッター速度を算出。', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'FOV 計算機を開く' },
+      { tag: '高度計コンパス', title: '気圧・標高換算＆太陽・月の方位コンパス', desc: '気圧から標高・酸素割合を算出し、太陽・月・影の向きをコンパス上で視覚化します。', href: compassToolsPath(loc), cta: '高度・方位ツールを開く' },
     ],
     exploreHead: 'あわせて使える星空データ・ガイド',
     exploreLinks: [
@@ -95,10 +97,10 @@ const dict: Record<ToolLocale, {
     title: 'Interaktive Nachthimmel- & Astrofotografie-Rechner',
     lead: 'Alle Berechnungen laufen direkt im Browser ohne Login: Milchstraßen-Sichtbarkeit, Mondphase & Neumond-Nächte, Kamera-FOV & NPF-Regel sowie Barometer-Höhenrechner.',
     tools: [
-      { tag: 'Milchstraße', title: 'Milchstraßen-Kalender (Galaktisches Zentrum)', desc: 'Monatlicher Kalender mit Aufgang, Kulmination, Dunkelstunden ohne Mondlicht und Maximalhöhe.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Kalender öffnen →' },
-      { tag: 'Mond & Dark Sky', title: 'Aktuelle Mondphase & Dark-Sky-Kalender 2026–2027', desc: 'Live-Mondphase, Beleuchtung in %, Monddistanz und nächste Neumond-/Vollmond-Termine.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Mondphase prüfen →' },
-      { tag: 'Astrofotografie', title: 'Kamera-FOV & NPF-Belichtungsrechner', desc: 'Vergleiche Vollformat, APS-C, MFT oder ZWO-Sensoren gegen M31 & M42 inkl. NPF vs. 500er-Regel.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'FOV & NPF berechnen →' },
-      { tag: 'Kompass & Höhe', title: 'Höhen-, Barometer- & Sonnen-/Mond-Azimut-Rechner', desc: 'Luftdruck in Höhe umrechnen sowie Sonnen-, Mond- und Schattenrichtung am Berg prüfen.', href: compassToolsPath(loc), cta: 'Outdoor-Rechner öffnen →' },
+      { tag: 'Milchstraße', title: 'Milchstraßen-Kalender (Galaktisches Zentrum)', desc: 'Monatlicher Kalender mit Aufgang, Kulmination, Dunkelstunden ohne Mondlicht und Maximalhöhe.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Kalender öffnen' },
+      { tag: 'Mond & Dark Sky', title: 'Aktuelle Mondphase & Dark-Sky-Kalender 2026–2027', desc: 'Live-Mondphase, Beleuchtung in %, Monddistanz und nächste Neumond-/Vollmond-Termine.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Mondphase prüfen' },
+      { tag: 'Astrofotografie', title: 'Kamera-FOV & NPF-Belichtungsrechner', desc: 'Vergleiche Vollformat, APS-C, MFT oder ZWO-Sensoren gegen M31 & M42 inkl. NPF vs. 500er-Regel.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'FOV & NPF berechnen' },
+      { tag: 'Kompass & Höhe', title: 'Höhen-, Barometer- & Sonnen-/Mond-Azimut-Rechner', desc: 'Luftdruck in Höhe umrechnen sowie Sonnen-, Mond- und Schattenrichtung am Berg prüfen.', href: compassToolsPath(loc), cta: 'Outdoor-Rechner öffnen' },
     ],
     exploreHead: 'Weitere Himmelskalender & Guides',
     exploreLinks: [
@@ -112,10 +114,10 @@ const dict: Record<ToolLocale, {
     title: 'Outils Interactifs du Ciel Nocturne & Astrophotographie',
     lead: 'Calculs astronomiques instantanés dans votre navigateur, sans compte requis : calendrier Voie Lactée, phases lunaires, champ FOV & règle NPF, altimètre barométrique.',
     tools: [
-      { tag: 'Voie Lactée', title: 'Calendrier de Visibilité du Cœur de la Voie Lactée', desc: 'Heures de lever, transit, nuits sans lune et hauteur maximale mois par mois.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Ouvrir le calendrier →' },
-      { tag: 'Lune & Ciel Noir', title: 'Phase de la Lune ce soir & Calendrier 2026–2027', desc: 'Phase lunaire SVG en direct, illumination %, distance Terre-Lune et prochaines Nouvelles Lunes.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Voir la Lune →' },
-      { tag: 'Astrophoto', title: 'Calculateur FOV & Temps de pose NPF', desc: 'Comparez Plein Format, APS-C, M4/3 ou ZWO sur M31/M42 et évitez le filé d’étoiles.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'Calculer FOV & NPF →' },
-      { tag: 'Altimètre Compas', title: 'Calculateurs Altitude, Baromètre & Azimut Soleil/Lune', desc: 'Convertissez hPa en mètres et anticipez l’azimut du lever de soleil ou de la lune.', href: compassToolsPath(loc), cta: 'Ouvrir la boussole →' },
+      { tag: 'Voie Lactée', title: 'Calendrier de Visibilité du Cœur de la Voie Lactée', desc: 'Heures de lever, transit, nuits sans lune et hauteur maximale mois par mois.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Ouvrir le calendrier' },
+      { tag: 'Lune & Ciel Noir', title: 'Phase de la Lune ce soir & Calendrier 2026–2027', desc: 'Phase lunaire SVG en direct, illumination %, distance Terre-Lune et prochaines Nouvelles Lunes.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Voir la Lune' },
+      { tag: 'Astrophoto', title: 'Calculateur FOV & Temps de pose NPF', desc: 'Comparez Plein Format, APS-C, M4/3 ou ZWO sur M31/M42 et évitez le filé d’étoiles.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'Calculer FOV & NPF' },
+      { tag: 'Altimètre Compas', title: 'Calculateurs Altitude, Baromètre & Azimut Soleil/Lune', desc: 'Convertissez hPa en mètres et anticipez l’azimut du lever de soleil ou de la lune.', href: compassToolsPath(loc), cta: 'Ouvrir la boussole' },
     ],
     exploreHead: 'Explorer nos guides astronomiques',
     exploreLinks: [
@@ -129,10 +131,10 @@ const dict: Record<ToolLocale, {
     title: 'Herramientas Interactivas de Cielo Nocturno y Astrofotografía',
     lead: 'Cálculos astronómicos instantáneos en tu navegador sin registro: calendario de Vía Láctea, fases lunares y noches oscuras, campo FOV con regla NPF y altímetro barométrico.',
     tools: [
-      { tag: 'Vía Láctea', title: 'Calendario del Núcleo Galáctico (2026–2027)', desc: 'Fechas ideales sin luna, horas de salida, tránsito y altura máxima para tu ciudad o GPS.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Abrir calendario →' },
-      { tag: 'Luna y Cielo Oscuro', title: 'Fase Lunar Hoy y Calendario de Lunas Nuevas', desc: 'Iluminación %, edad lunar, distancia y próximas fechas exactas de Luna Nueva y Llena.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Ver fase lunar →' },
-      { tag: 'Astrofotografía', title: 'Calculadora de Campo FOV y Regla NPF', desc: 'Compara sensores Full Frame, APS-C o ZWO frente a M31 y M42 con exposición sin trazas.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'Calcular FOV y NPF →' },
-      { tag: 'Brújula Altímetro', title: 'Altitud Barométrica y Azimut de Sol y Luna', desc: 'Convierte presión hPa a altitud y comprueba dirección de sombras y luz dorada.', href: compassToolsPath(loc), cta: 'Abrir herramientas →' },
+      { tag: 'Vía Láctea', title: 'Calendario del Núcleo Galáctico (2026–2027)', desc: 'Fechas ideales sin luna, horas de salida, tránsito y altura máxima para tu ciudad o GPS.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Abrir calendario' },
+      { tag: 'Luna y Cielo Oscuro', title: 'Fase Lunar Hoy y Calendario de Lunas Nuevas', desc: 'Iluminación %, edad lunar, distancia y próximas fechas exactas de Luna Nueva y Llena.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Ver fase lunar' },
+      { tag: 'Astrofotografía', title: 'Calculadora de Campo FOV y Regla NPF', desc: 'Compara sensores Full Frame, APS-C o ZWO frente a M31 y M42 con exposición sin trazas.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'Calcular FOV y NPF' },
+      { tag: 'Brújula Altímetro', title: 'Altitud Barométrica y Azimut de Sol y Luna', desc: 'Convierte presión hPa a altitud y comprueba dirección de sombras y luz dorada.', href: compassToolsPath(loc), cta: 'Abrir herramientas' },
     ],
     exploreHead: 'Más guías astronómicas gratuitas',
     exploreLinks: [
@@ -146,10 +148,10 @@ const dict: Record<ToolLocale, {
     title: '밤하늘 관측 & 천체사진 온라인 계산기 모음',
     lead: '회원가입 없이 브라우저에서 즉시 실행되는 정밀 천문 도구입니다. 은하수 출몰 달력, 달 위상 및 삭망 달력, 카메라 화각(FOV)·NPF 노출 한계, 기압 고도를 무료로 계산해 보세요.',
     tools: [
-      { tag: '은하수 계획', title: '2026–2027 은하수 중심부 출몰·암야 달력', desc: '도시나 GPS 좌표별로 달빛 방해 없이 은하수가 높게 뜨는 날과 시간을 일별로 확인합니다.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '은하수 달력 열기 →' },
-      { tag: '달 위상', title: '오늘 밤 달 위상 & 신월(그믐) 관측 달력', desc: '현재 달 밝기(%), 월령, 지구-달 거리 및 다가오는 삭·상현·보름·하현 시각을 보여줍니다.', href: toolPath(loc, '/tools/moon-phase/'), cta: '달 위상 확인 →' },
-      { tag: '천체사진', title: '카메라/망원경 FOV 화각 & NPF 셔터 계산기', desc: '풀프레임·APS-C·스마트폰·ZWO 센서 화각을 M31/M42와 비교하고 별 흐름 없는 NPF 셔터 속도를 계산합니다.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'FOV·NPF 계산 →' },
-      { tag: '고도 나침반', title: '고도·기압 변환 및 태양/달 방위 나침반', desc: '기압(hPa)을 고도로 변환하고 일출·일몰 방위각과 그림자 방향을 나침반으로 확인합니다.', href: compassToolsPath(loc), cta: '고도 나침반 열기 →' },
+      { tag: '은하수 계획', title: '2026–2027 은하수 중심부 출몰·암야 달력', desc: '도시나 GPS 좌표별로 달빛 방해 없이 은하수가 높게 뜨는 날과 시간을 일별로 확인합니다.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: '은하수 달력 열기' },
+      { tag: '달 위상', title: '오늘 밤 달 위상 & 신월(그믐) 관측 달력', desc: '현재 달 밝기(%), 월령, 지구-달 거리 및 다가오는 삭·상현·보름·하현 시각을 보여줍니다.', href: toolPath(loc, '/tools/moon-phase/'), cta: '달 위상 확인' },
+      { tag: '천체사진', title: '카메라/망원경 FOV 화각 & NPF 셔터 계산기', desc: '풀프레임·APS-C·스마트폰·ZWO 센서 화각을 M31/M42와 비교하고 별 흐름 없는 NPF 셔터 속도를 계산합니다.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'FOV·NPF 계산' },
+      { tag: '고도 나침반', title: '고도·기압 변환 및 태양/달 방위 나침반', desc: '기압(hPa)을 고도로 변환하고 일출·일몰 방위각과 그림자 방향을 나침반으로 확인합니다.', href: compassToolsPath(loc), cta: '고도 나침반 열기' },
     ],
     exploreHead: '함께 보기 좋은 천문 가이드',
     exploreLinks: [
@@ -161,9 +163,15 @@ const dict: Record<ToolLocale, {
 };
 
 const copy = dict[loc];
+const toolGlyph = (href: string) => {
+  if (href.endsWith('/milky-way-calendar/')) return 'galaxy';
+  if (href.endsWith('/moon-phase/')) return 'moon';
+  if (href.endsWith('/fov-calculator/')) return 'camera';
+  return 'compass';
+};
 ---
 
-<main class="gh-main">
+<main class="gh-main tool-directory">
   <section class="gh-hero">
     <div class="gh-shell">
       <nav class="gh-breadcrumb" aria-label="Breadcrumb">
@@ -173,7 +181,6 @@ const copy = dict[loc];
           <li aria-current="page">{copy.eyebrow}</li>
         </ol>
       </nav>
-      <p class="gh-eyebrow">{copy.eyebrow}</p>
       <h1 class="gh-h1">{copy.title}</h1>
       <p class="gh-lead">{copy.lead}</p>
     </div>
@@ -183,13 +190,13 @@ const copy = dict[loc];
     <div class="gh-shell">
       <div class="gh-grid-2">
         {copy.tools.map((tool) => (
-          <a class="gh-link-card" href={tool.href}>
+          <a class="gh-link-card tool-entry" href={tool.href} data-tool={toolGlyph(tool.href)}>
             <div>
-              <span class="gh-pill gh-pill-accent">{tool.tag}</span>
-              <h3>{tool.title}</h3>
+              <div class="tool-label"><AstroGlyph name={toolGlyph(tool.href)} />{tool.tag}</div>
+              <h2>{tool.title}</h2>
               <p>{tool.desc}</p>
             </div>
-            <span class="gh-card-cta">{tool.cta}</span>
+            <span class="gh-card-cta">{tool.cta}<Direction /></span>
           </a>
         ))}
       </div>
@@ -208,7 +215,7 @@ const copy = dict[loc];
               <h3>{item.title}</h3>
               <p>{item.desc}</p>
             </div>
-            <span class="gh-card-cta">→</span>
+            <span class="gh-card-cta"><Direction /></span>
           </a>
         ))}
       </div>
@@ -218,3 +225,45 @@ const copy = dict[loc];
   <ContentDownload lang={lang} placement="tools-hub" />
 </main>
 <Footer t={t} lang={lang} />
+
+<style>
+  .tool-directory .gh-hero { padding: 30px 0 40px; }
+  .tool-directory .gh-hero + section { padding-top: 8px; }
+  .tool-directory .gh-h1 { text-wrap: balance; line-height: 1.2; }
+  .tool-directory .gh-h1:lang(zh) { letter-spacing: -.015em; }
+  .tool-entry {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(20px,2.2vw,30px);
+    background: #101426;
+  }
+  .tool-entry::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: .85;
+    background: linear-gradient(90deg,#101426 10%,#101426da 46%,transparent),
+      linear-gradient(0deg,#101426 4%,#101426d9 37%,transparent),var(--view) right 52% / cover;
+  }
+  .tool-entry[data-tool="galaxy"] { --view: url('/images/tools/alpine-sky.webp'); }
+  .tool-entry[data-tool="moon"] { --view: url('/images/tools/hero-night.webp'); }
+  .tool-entry[data-tool="camera"] { --view: url('/images/home/orbit-mobile.webp'); }
+  .tool-entry[data-tool="compass"] { --view: url('/images/tools/aurora-lake.webp'); }
+  .tool-entry h2 { font-size: clamp(21px,1.9vw,26px); line-height: 1.28; font-weight: 580; margin-bottom: 12px; text-wrap: balance; }
+  .tool-entry p { text-wrap: pretty; max-width: 95%; }
+  .tool-entry .tool-label { color: #dce3f7; margin-bottom: 18px; }
+  .tool-entry .tool-label :global(svg) { width: 40px; height: 40px; }
+  .tool-entry .gh-card-cta { color: #ffda9e; margin-top: 24px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tool-entry::before { transition: transform .75s cubic-bezier(.2,.65,.2,1), opacity .5s; }
+    .tool-entry:is(:hover,:focus-visible)::before { transform: scale(1.08); opacity: 1; }
+  }
+  @media (max-width:700px) {
+    .tool-directory .gh-h1 { font-size: 31px; }
+    .tool-directory .gh-hero { --page-landscape: linear-gradient(0deg,var(--night-bg),#070a14cc 36%,#070a1480),url('/images/tools/aurora-lake.webp') 80% top / cover; }
+    .tool-directory .gh-hero { padding: 22px 0; }
+    .tool-entry .tool-label { margin-bottom: 12px; }
+  }
+</style>

@@ -1,0 +1,19 @@
+天文通星图 ｜ StargazingHub sky chart
+星座绘图：氕氘氚 · LHFCHN (TRITON GOTO) https://tritongoto.com/
+Seven in-app illustrations, reproduced with permission. Based on the western
+sky culture artwork by Johan Meuris for Stellarium (Free Art License).
+http://artlibre.org/licence/lal/en/
+
+Star positions, magnitudes and color indices from the HYG Database v4.2
+by David Nash, filtered and quantized by StargazingHub for this sky guide.
+https://github.com/astronexus/HYG-Database
+Constellation lines adapted from Stellarium Chinese Contemporary by Sun
+Shuwei and the Stellarium team, mapped to HR identifiers by StargazingHub.
+https://github.com/Stellarium/stellarium-skycultures
+Catalog and line data are available under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The three fixed views demonstrate how to find star patterns. They do not
+represent the sky at your current location or time.
+
+Earth, Moon and Saturn miniatures from the StargazingHub solar system.

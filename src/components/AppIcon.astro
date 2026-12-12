@@ -1,0 +1,9 @@
+---
+import { Image } from 'astro:assets';
+import icon from '../assets/icon.webp';
+
+interface Props { class?: string; loading?: 'eager' | 'lazy' }
+const { class: className, loading = 'lazy' } = Astro.props;
+---
+{/* The full-size master is public/images/icon.png, identical to twt_flutter/assets/icon/icon.png. */}
+<Image src={icon} class:list={['app-icon', className]} width={128} height={128} quality={95} alt="" loading={loading} />

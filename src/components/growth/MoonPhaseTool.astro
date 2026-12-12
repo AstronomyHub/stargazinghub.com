@@ -1,4 +1,7 @@
 ---
+import moon from '../../assets/full-moon.png';
+import Direction from '../Direction.astro';
+import { moonSvgPath } from '../../utils/moon-path';
 import ContentDownload from '../ContentDownload.astro';
 import EmbedCodeBox from './EmbedCodeBox.astro';
 import Footer from '../Footer.astro';
@@ -6,6 +9,7 @@ import { translations } from '../../i18n/ui';
 import { getMoonPhaseLabel, normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
 import { findNextLunarPhases, getLunarDetails } from '../../utils/astronomy-engine';
 import '../../styles/growth-hub.css';
+import '../../styles/instruments.css';
 
 interface Props {
   lang: string;
@@ -17,7 +21,8 @@ const t = translations[lang as keyof typeof translations] || translations.en;
 
 // Dynamic build-time snapshot
 const baseDate = new Date();
-const baseDateStr = baseDate.toISOString().slice(0, 10);
+baseDate.setHours(21, 0, 0, 0);
+const baseDateStr = new Date(baseDate.getTime() - baseDate.getTimezoneOffset()*60000).toISOString().slice(0, 10);
 const baseLunar = getLunarDetails(baseDate);
 const baseNext = findNextLunarPhases(baseDate);
 
@@ -122,11 +127,17 @@ const dict: Record<ToolLocale, {
 };
 
 const copy = dict[loc];
-const previewRows = Array.from({ length: 14 }, (_, idx) => {
-  const dt = new Date(baseDate.getTime() + idx * 86400000);
+const week = Array.from({length:7}, (_,i) => {
+  const day = new Date(baseDate);
+  day.setDate(day.getDate() + i - 3);
+  return { number: day.getDate(), path: moonSvgPath(getLunarDetails(day).phaseAngleDeg) };
+});
+const previewRows = Array.from({ length: 30 }, (_, idx) => {
+  const dt = new Date(baseDate);
+  dt.setDate(dt.getDate() + idx);
   const info = getLunarDetails(dt);
   return {
-    dateStr: dt.toISOString().slice(0, 10),
+    dateStr: new Date(dt.getTime() - dt.getTimezoneOffset()*60000).toISOString().slice(0, 10),
     phase: phaseLabels[info.phaseKey],
     illum: Math.round(info.illuminationPercent),
   };
@@ -141,7 +152,7 @@ const clientI18n = {
 };
 ---
 
-<main class="gh-main" id="moon-tool-root" data-i18n={JSON.stringify(clientI18n)}>
+<main class="gh-main instrument moon" id="moon-tool-root" data-i18n={JSON.stringify(clientI18n)}>
   <section class="gh-hero">
     <div class="gh-shell">
       <nav class="gh-breadcrumb" aria-label="Breadcrumb">
@@ -153,7 +164,6 @@ const clientI18n = {
           <li aria-current="page">{copy.eyebrow}</li>
         </ol>
       </nav>
-      <p class="gh-eyebrow">{copy.eyebrow}</p>
       <h1 class="gh-h1">{copy.title}</h1>
       <p class="gh-lead">{copy.lead}</p>
     </div>
@@ -161,29 +171,19 @@ const clientI18n = {
 
   <section class="gh-section">
     <div class="gh-shell">
-      <div class="gh-card-elevated">
-        <div class="gh-controls-row" style="max-width:460px;">
-          <label class="gh-field">
-            <span>{copy.dateLabel}</span>
-            <input id="mp-date" type="date" value={baseDateStr} />
-          </label>
-          <div class="gh-field" style="justify-content:flex-end;">
-            <button type="button" id="mp-today" class="gh-btn">{copy.todayBtn}</button>
-          </div>
-        </div>
-
-        <div class="gh-grid-2" style="align-items:center;">
-          <div class="gh-visual-box">
-            <svg viewBox="0 0 180 180" width="160" height="160" role="img" aria-label="Moon Phase Visual">
-              <circle cx="90" cy="90" r="68" fill="#131f2a" stroke="#ffffff33" stroke-width="1.5" />
-              <path id="mp-lit-path" d="M 90 22 A 68 68 0 1 1 90 158 A 34 68 0 1 0 90 22 Z" fill="#f5e9c8" />
-            </svg>
-            <p id="mp-svg-caption" style="margin:0.75rem 0 0;color:var(--night-accent);font-weight:600;font-size:0.94rem;">
-              {phaseLabels[baseLunar.phaseKey]} · {Math.round(baseLunar.illuminationPercent)}%
-            </p>
+      <div class="workbench">
+        <div class="lunar-console">
+          <div class="gh-controls-row">
+            <label class="gh-field">
+              <span>{copy.dateLabel}</span>
+              <input id="mp-date" type="date" value={baseDateStr} />
+            </label>
+            <div class="gh-field" style="justify-content:flex-end;">
+              <button type="button" id="mp-today" class="gh-btn">{copy.todayBtn}</button>
+            </div>
           </div>
 
-          <dl class="gh-metrics" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+          <dl class="gh-metrics" aria-live="polite">
             <div>
               <dt>{copy.phaseLbl}</dt>
               <dd id="mp-phase">{phaseLabels[baseLunar.phaseKey]}</dd>
@@ -201,27 +201,58 @@ const clientI18n = {
               <dd id="mp-dist">{baseLunar.distanceKm.toLocaleString()} km</dd>
             </div>
           </dl>
+          <div class="lunar-week" role="group" aria-label={copy.dateLabel}>
+            {week.map((day,i) => (
+              <button type="button" data-day={i-3} aria-pressed={i===3}>
+                <svg viewBox="15 15 150 150" width="24" height="24" aria-hidden="true">
+                  <circle cx="90" cy="90" r="68" fill="#414765" stroke="#aabbda" stroke-width="3"/>
+                  <path d={day.path} fill="#ffe2b1"/>
+                </svg>
+                <span>{day.number}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
-        <h2 class="gh-h2" style="font-size:1.15rem;margin:1.75rem 0 0.9rem;">{copy.nextPhasesTitle}</h2>
-        <dl class="gh-metrics">
-          <div>
-            <dt>{copy.newMoonLbl}</dt>
-            <dd id="mp-next-new">{baseNext.newMoon.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
-          </div>
-          <div>
-            <dt>{copy.firstQuarterLbl}</dt>
-            <dd id="mp-next-fq">{baseNext.firstQuarter.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
-          </div>
-          <div>
-            <dt>{copy.fullMoonLbl}</dt>
-            <dd id="mp-next-full">{baseNext.fullMoon.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
-          </div>
-          <div>
-            <dt>{copy.lastQuarterLbl}</dt>
-            <dd id="mp-next-lq">{baseNext.lastQuarter.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
-          </div>
-        </dl>
+        <div class="lunar-sky">
+          <svg viewBox="0 0 180 180" width="280" height="280" role="img" aria-labelledby="mp-svg-caption">
+            <clipPath id="lunar-disk"><circle cx="90" cy="90" r="68"/></clipPath>
+            <clipPath id="lunar-light"><path id="mp-lit-path" d={moonSvgPath(baseLunar.phaseAngleDeg)}/></clipPath>
+            <circle cx="90" cy="90" r="83" fill="none" stroke="#e3d1ae66" stroke-width="2" stroke-dasharray=".4 3.945"/>
+            <circle cx="90" cy="90" r="75" fill="none" stroke="#a2bef54a" stroke-width=".4"/>
+            <circle cx="90" cy="90" r="68" fill="#0b1026" stroke="#9cabc9" stroke-width=".5"/>
+            <g clip-path="url(#lunar-disk)">
+              <image href={moon.src} width="180" height="180" opacity=".25"/>
+              <g clip-path="url(#lunar-light)">
+                <image href={moon.src} width="180" height="180" style="filter: sepia(.3)"/>
+                <circle cx="90" cy="90" r="68" fill="#ffdda326"/>
+              </g>
+            </g>
+          </svg>
+          <p id="mp-svg-caption">{phaseLabels[baseLunar.phaseKey]} · {Math.round(baseLunar.illuminationPercent)}%</p>
+        </div>
+
+        <div class="lunar-next">
+          <h2 class="gh-h2" style="font-size:1.15rem;margin:1.75rem 0 0.9rem;">{copy.nextPhasesTitle}</h2>
+          <dl class="gh-metrics">
+            <div>
+              <dt>{copy.newMoonLbl}</dt>
+              <dd id="mp-next-new">{baseNext.newMoon.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+            </div>
+            <div>
+              <dt>{copy.firstQuarterLbl}</dt>
+              <dd id="mp-next-fq">{baseNext.firstQuarter.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+            </div>
+            <div>
+              <dt>{copy.fullMoonLbl}</dt>
+              <dd id="mp-next-full">{baseNext.fullMoon.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+            </div>
+            <div>
+              <dt>{copy.lastQuarterLbl}</dt>
+              <dd id="mp-next-lq">{baseNext.lastQuarter.toISOString().slice(0, 16).replace('T', ' ')} UTC</dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </div>
   </section>
@@ -230,7 +261,7 @@ const clientI18n = {
     <div class="gh-shell">
       <div class="gh-section-head">
         <h2>{copy.windowTitle}</h2>
-        <a href={toolPath(loc, '/features/3d-moon/')} class="gh-card-cta" style="margin:0;">Stargazing Hub 3D Moon →</a>
+        <a href={toolPath(loc, '/features/3d-moon/')} class="gh-card-cta" style="margin:0;">Stargazing Hub 3D Moon<Direction /></a>
       </div>
       <div class="gh-table-wrap">
         <table class="gh-table">
@@ -274,6 +305,7 @@ const clientI18n = {
 <Footer t={t} lang={lang} />
 
 <script>
+  import { moonSvgPath } from '../../utils/moon-path';
   import { findNextLunarPhases, getLunarDetails } from '../../utils/astronomy-engine';
 
   const root = document.getElementById('moon-tool-root');
@@ -293,33 +325,18 @@ const clientI18n = {
   const nextLqEl = document.getElementById('mp-next-lq');
   const tbody = document.getElementById('mp-tbody');
 
+  const week = root!.querySelectorAll<HTMLButtonElement>('[data-day]');
+  function localDate(d: Date) {
+    return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  }
+
   function setToday() {
     if (!dateEl) return;
-    const now = new Date();
-    const localStr = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    dateEl.value = localStr;
+    dateEl.value = localDate(new Date());
   }
 
   function formatLocal(d: Date): string {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  }
-
-  function moonSvgPath(phaseDeg: number): string {
-    const r = 68;
-    const cx = 90;
-    const cy = 90;
-    const rad = (phaseDeg * Math.PI) / 180;
-    const rx = Math.max(0.5, Math.abs(Math.cos(rad) * r));
-    const topY = cy - r;
-    const botY = cy + r;
-
-    if (phaseDeg <= 180) {
-      const innerSweep = phaseDeg < 90 ? 0 : 1;
-      return `M ${cx} ${topY} A ${r} ${r} 0 0 1 ${cx} ${botY} A ${rx.toFixed(1)} ${r} 0 0 ${innerSweep} ${cx} ${topY} Z`;
-    } else {
-      const innerSweep = phaseDeg < 270 ? 0 : 1;
-      return `M ${cx} ${topY} A ${r} ${r} 0 0 0 ${cx} ${botY} A ${rx.toFixed(1)} ${r} 0 0 ${innerSweep} ${cx} ${topY} Z`;
-    }
   }
 
   function render() {
@@ -337,6 +354,16 @@ const clientI18n = {
     if (ageEl) ageEl.textContent = `${info.ageDays} ${i18n.daysUnit || 'days'}`;
     if (distEl) distEl.textContent = `${info.distanceKm.toLocaleString()} km`;
 
+    week.forEach((button,i) => {
+      const day = new Date(valid);
+      day.setDate(day.getDate() + i - 3);
+      const phase = getLunarDetails(day);
+      button.value = localDate(day);
+      button.querySelector('span')!.textContent = String(day.getDate());
+      button.querySelector('path')!.setAttribute('d', moonSvgPath(phase.phaseAngleDeg));
+      button.setAttribute('aria-label', button.value+' · '+i18n.phaseLabels[phase.phaseKey]);
+      button.setAttribute('aria-pressed', String(i===3));
+    });
     const next = findNextLunarPhases(valid);
     if (nextNewEl) nextNewEl.textContent = formatLocal(next.newMoon);
     if (nextFqEl) nextFqEl.textContent = formatLocal(next.firstQuarter);
@@ -346,7 +373,8 @@ const clientI18n = {
     if (tbody) {
       tbody.innerHTML = '';
       for (let i = 0; i < 30; i++) {
-        const dt = new Date(valid.getTime() + i * 86400000);
+        const dt = new Date(valid);
+        dt.setDate(dt.getDate() + i);
         const rowInfo = getLunarDetails(dt);
         const rPct = Math.round(rowInfo.illuminationPercent);
         const tr = document.createElement('tr');
@@ -373,6 +401,12 @@ const clientI18n = {
     }
   }
 
+  week.forEach(button => button.addEventListener('click', () => {
+    if (!dateEl) return;
+    dateEl.value = button.value;
+    render();
+    week[3]?.focus({preventScroll:true});
+  }));
   setToday();
   render();
   dateEl?.addEventListener('input', render);

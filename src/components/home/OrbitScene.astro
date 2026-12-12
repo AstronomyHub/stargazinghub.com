@@ -1,0 +1,55 @@
+---
+import { getDestinationBySlug } from '../../data/destinationsData';
+import { growthPath, getGrowthNavLabels, normalizeGrowthLocale } from '../../data/growthHub';
+import './orbit.css';
+
+interface Props { lang: string }
+const { lang } = Astro.props;
+const locale = normalizeGrowthLocale(lang);
+const labels: Record<string, [string, string, string, string]> = {
+  en: ['Previous location', 'Next location', 'Pause motion', 'Play motion'],
+  zh: ['上一个观星地', '下一个观星地', '暂停动效', '播放动效'],
+  'zh-tw': ['上一個觀星地', '下一個觀星地', '暫停動效', '播放動效'],
+  ja: ['前の観望地', '次の観望地', '動きを止める', '動きを再生'],
+  ko: ['이전 관측지', '다음 관측지', '애니메이션 일시 정지', '애니메이션 재생'],
+  de: ['Vorheriger Ort', 'Nächster Ort', 'Animation pausieren', 'Animation starten'],
+  es: ['Lugar anterior', 'Lugar siguiente', 'Pausar animación', 'Reproducir animación'],
+  fr: ['Lieu précédent', 'Lieu suivant', 'Suspendre l’animation', 'Lancer l’animation'],
+  nl: ['Vorige locatie', 'Volgende locatie', 'Animatie pauzeren', 'Animatie afspelen'],
+  it: ['Luogo precedente', 'Luogo successivo', 'Pausa animazione', 'Avvia animazione'],
+  pl: ['Poprzednie miejsce', 'Następne miejsce', 'Wstrzymaj animację', 'Odtwórz animację'],
+  ru: ['Предыдущее место', 'Следующее место', 'Остановить анимацию', 'Включить анимацию'],
+};
+const [back, next, pause, play] = labels[lang] ?? labels.en!;
+const sites = ['daocheng-yading', 'mount-fuji', 'lake-tekapo', 'grand-canyon', 'atacama-desert', 'dolomites']
+  .map(slug => getDestinationBySlug(slug)!);
+---
+<div class="orbit-view" aria-hidden="true">
+  <picture>
+    <source media="(max-width: 700px)" srcset="/images/home/orbit-mobile.webp" />
+    <img class="orbit-poster" src="/images/home/orbit.webp" alt="" width="1920" height="1080" fetchpriority="high" />
+  </picture>
+  <canvas class="orbit-globe"></canvas>
+  <canvas class="orbit-sky"></canvas>
+</div>
+<div class="orbit-gesture" aria-hidden="true"></div>
+<div class="orbit-places" role="group" aria-label={getGrowthNavLabels(lang).destinations} hidden>
+  <button type="button" aria-label={back} data-step="-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <div aria-live="polite" aria-atomic="true">
+    {sites.map(({ slug, locales, lat, lng, bortle, elevationM }, i) => (
+      <a href={growthPath(lang, `/destinations/${slug}/`)} title={`${Math.abs(lat).toFixed(2)}°${lat < 0 ? "S" : "N"}  ${Math.abs(lng).toFixed(2)}°${lng < 0 ? "W" : "E"}`} data-lat={lat} data-lng={lng} hidden={i !== 0}>
+        <strong>{locales[locale].name.replace(' High Plateau','').split(/[（(]/)[0].trim()}</strong>
+        <small>{bortle} · {elevationM.toLocaleString(lang)} m</small>
+      </a>
+    ))}
+  </div>
+  <button type="button" aria-label={next} data-step="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<button class="orbit-toggle" type="button" aria-label={pause} data-pause={pause} data-play={play} hidden>
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2h3v12H3zm7 0h3v12h-3z"/><path fill="currentColor" d="M3 1.5v13L14 8z"/></svg>
+</button>
+<script>
+  import { startFlight } from './flight';
+  const hero = document.querySelector<HTMLElement>('.night-hero');
+  if (hero) startFlight(hero);
+</script>

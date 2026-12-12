@@ -29,7 +29,7 @@ interface ReviewPageCopy {
 
 const pageCopy: Record<ReviewLocale, ReviewPageCopy> = {
   en: {
-    title: 'Reviews from the app stores',
+    title: 'From stargazers',
     subtitle: 'Public reviews with their author, date and original store link.',
     source: 'View original',
     translatedFromEnglish: 'Translated from English',
@@ -38,7 +38,7 @@ const pageCopy: Record<ReviewLocale, ReviewPageCopy> = {
     localeTag: 'en-US',
   },
   zh: {
-    title: '应用商店里的真实评价',
+    title: '观星者怎么说',
     subtitle: '保留评价人、日期和商店原文链接，方便随时核对。',
     source: '查看原文',
     translatedFromEnglish: '译自英文',
@@ -47,7 +47,7 @@ const pageCopy: Record<ReviewLocale, ReviewPageCopy> = {
     localeTag: 'zh-CN',
   },
   'zh-tw': {
-    title: '應用商店裡的真實評價',
+    title: '觀星者怎麼說',
     subtitle: '保留評價者、日期與商店原文連結，方便隨時核對。',
     source: '查看原文',
     translatedFromEnglish: '譯自英文',

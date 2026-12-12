@@ -1,0 +1,374 @@
+{
+  "en": {
+    "title": "Sky rating",
+    "example": "Sample",
+    "cloud": "Clouds",
+    "moon": "Moonlight",
+    "light": "Light pollution",
+    "low": "Low",
+    "ratings": [
+      "Excellent",
+      "Good",
+      "Fair",
+      "Poor",
+      "Bad"
+    ],
+    "levels": [
+      "Moderate",
+      "Weak",
+      "None"
+    ],
+    "play": "Play the night",
+    "pause": "Pause",
+    "peak": "Best time",
+    "slider": "Hourly stargazing conditions",
+    "finder": {
+      "title": "Find Polaris",
+      "body": "In the Northern Hemisphere, connect the two outer stars of the Big Dipper’s bowl. Extend the line about five times their spacing past the rim.",
+      "show": "Trace to Polaris",
+      "polaris": "Polaris",
+      "dipper": "Big Dipper"
+    }
+  },
+  "zh": {
+    "title": "观星条件",
+    "example": "示例",
+    "cloud": "云量",
+    "moon": "月光",
+    "light": "光污染",
+    "low": "低",
+    "ratings": [
+      "极佳",
+      "较佳",
+      "一般",
+      "较差",
+      "糟糕"
+    ],
+    "levels": [
+      "中",
+      "弱",
+      "无"
+    ],
+    "play": "播放整晚",
+    "pause": "暂停播放",
+    "peak": "最佳时刻",
+    "slider": "逐时观星条件",
+    "finder": {
+      "title": "沿着北斗找北极星",
+      "body": "在北半球，先找到斗口的两颗星。把连线向外延长约五倍，就能找到北极星。",
+      "show": "连到北极星",
+      "polaris": "北极星",
+      "dipper": "北斗七星"
+    }
+  },
+  "zh-tw": {
+    "title": "觀星條件",
+    "example": "範例",
+    "cloud": "雲量",
+    "moon": "月光",
+    "light": "光污染",
+    "low": "低",
+    "ratings": [
+      "極佳",
+      "較佳",
+      "一般",
+      "較差",
+      "糟糕"
+    ],
+    "levels": [
+      "中",
+      "弱",
+      "無"
+    ],
+    "play": "播放整晚",
+    "pause": "暫停播放",
+    "peak": "最佳時刻",
+    "slider": "逐時觀星條件",
+    "finder": {
+      "title": "沿著北斗找北極星",
+      "body": "在北半球，先找到斗口的兩顆星。把連線向外延長約五倍，就能找到北極星。",
+      "show": "連到北極星",
+      "polaris": "北極星",
+      "dipper": "北斗七星"
+    }
+  },
+  "de": {
+    "title": "Himmelswert",
+    "example": "Beispiel",
+    "cloud": "Wolken",
+    "moon": "Mondlicht",
+    "light": "Lichtverschm.",
+    "low": "Gering",
+    "ratings": [
+      "Sehr gut",
+      "Gut",
+      "Mittel",
+      "Schlecht",
+      "Sehr schlecht"
+    ],
+    "levels": [
+      "Mittel",
+      "Schwach",
+      "Kein"
+    ],
+    "play": "Nacht abspielen",
+    "pause": "Pause",
+    "peak": "Beste Zeit",
+    "slider": "Stündliche Beobachtungsbedingungen",
+    "finder": {
+      "title": "Finde den Polarstern",
+      "body": "Auf der Nordhalbkugel verbindest du die beiden hinteren Sterne des Großen Wagens. Verlängere die Linie etwa um das Fünffache nach außen.",
+      "show": "Zum Polarstern",
+      "polaris": "Polarstern",
+      "dipper": "Großer Wagen"
+    }
+  },
+  "es": {
+    "title": "Índice del cielo",
+    "example": "Ejemplo",
+    "cloud": "Nubes",
+    "moon": "Luz lunar",
+    "light": "Cont. lumínica",
+    "low": "Baja",
+    "ratings": [
+      "Excelente",
+      "Buena",
+      "Media",
+      "Mala",
+      "Muy mala"
+    ],
+    "levels": [
+      "Media",
+      "Débil",
+      "Nada"
+    ],
+    "play": "Ver la noche",
+    "pause": "Pausar",
+    "peak": "Mejor hora",
+    "slider": "Condiciones de observación por hora",
+    "finder": {
+      "title": "Encuentra la Estrella Polar",
+      "body": "En el hemisferio norte, une las dos estrellas traseras del Carro Mayor. Alarga la línea hacia fuera unas cinco veces la distancia entre ellas.",
+      "show": "Trazar hasta la Polar",
+      "polaris": "Estrella Polar",
+      "dipper": "Carro Mayor"
+    }
+  },
+  "fr": {
+    "title": "Indice du ciel",
+    "example": "Exemple",
+    "cloud": "Nuages",
+    "moon": "Lune",
+    "light": "Poll. lumin.",
+    "low": "Faible",
+    "ratings": [
+      "Excellent",
+      "Bon",
+      "Moyen",
+      "Mauvais",
+      "Très mauvais"
+    ],
+    "levels": [
+      "Moyen",
+      "Faible",
+      "Aucun"
+    ],
+    "play": "Voir la nuit",
+    "pause": "Pause",
+    "peak": "Meilleure heure",
+    "slider": "Conditions d’observation par heure",
+    "finder": {
+      "title": "Trouve l’étoile Polaire",
+      "body": "Dans l’hémisphère nord, relie les deux étoiles de la Grande Casserole à l’opposé du manche. Prolonge le trait vers l’extérieur d’environ cinq fois leur écart.",
+      "show": "Tracer vers la Polaire",
+      "polaris": "Étoile Polaire",
+      "dipper": "Grande Casserole"
+    }
+  },
+  "it": {
+    "title": "Indice cielo",
+    "example": "Esempio",
+    "cloud": "Nuvole",
+    "moon": "Luna",
+    "light": "Inq. luminoso",
+    "low": "Basso",
+    "ratings": [
+      "Ottimo",
+      "Buono",
+      "Medio",
+      "Scarso",
+      "Pessimo"
+    ],
+    "levels": [
+      "Media",
+      "Debole",
+      "Assente"
+    ],
+    "play": "Riproduci la notte",
+    "pause": "Pausa",
+    "peak": "Ora migliore",
+    "slider": "Condizioni di osservazione orarie",
+    "finder": {
+      "title": "Trova la Stella Polare",
+      "body": "Nell’emisfero nord, unisci le due stelle posteriori del Grande Carro. Prolunga la linea verso l’esterno di circa cinque volte la distanza fra loro.",
+      "show": "Traccia fino alla Polare",
+      "polaris": "Stella Polare",
+      "dipper": "Grande Carro"
+    }
+  },
+  "ja": {
+    "title": "観測条件",
+    "example": "サンプル",
+    "cloud": "雲量",
+    "moon": "月光",
+    "light": "光害",
+    "low": "少ない",
+    "ratings": [
+      "最適",
+      "良好",
+      "普通",
+      "不向き",
+      "悪い"
+    ],
+    "levels": [
+      "中程度",
+      "弱い",
+      "なし"
+    ],
+    "play": "一晩を再生",
+    "pause": "一時停止",
+    "peak": "ベスト時刻",
+    "slider": "時間ごとの観測条件",
+    "finder": {
+      "title": "北斗七星から北極星へ",
+      "body": "北半球では、ひしゃくの先の２つの星を結び、その間隔の約５倍だけ外側に線を延ばすと北極星が見つかります。",
+      "show": "北極星まで線を引く",
+      "polaris": "北極星",
+      "dipper": "北斗七星"
+    }
+  },
+  "ko": {
+    "title": "관측 조건",
+    "example": "예시",
+    "cloud": "구름",
+    "moon": "달빛",
+    "light": "빛공해",
+    "low": "낮음",
+    "ratings": [
+      "매우 좋음",
+      "좋음",
+      "보통",
+      "나쁨",
+      "매우 나쁨"
+    ],
+    "levels": [
+      "보통",
+      "약함",
+      "없음"
+    ],
+    "play": "밤새 보기",
+    "pause": "일시 정지",
+    "peak": "최적 시간",
+    "slider": "시간별 관측 조건",
+    "finder": {
+      "title": "북두칠성으로 북극성 찾기",
+      "body": "북반구에서는 국자 끝의 두 별을 잇고 그 간격의 다섯 배쯤 바깥쪽으로 선을 연장하면 북극성을 찾을 수 있어요.",
+      "show": "북극성까지 선 잇기",
+      "polaris": "북극성",
+      "dipper": "북두칠성"
+    }
+  },
+  "nl": {
+    "title": "Hemelscore",
+    "example": "Voorbeeld",
+    "cloud": "Wolken",
+    "moon": "Maanlicht",
+    "light": "Lichtverv.",
+    "low": "Laag",
+    "ratings": [
+      "Uitstekend",
+      "Goed",
+      "Redelijk",
+      "Slecht",
+      "Zeer slecht"
+    ],
+    "levels": [
+      "Matig",
+      "Zwak",
+      "Geen"
+    ],
+    "play": "Nacht afspelen",
+    "pause": "Pauze",
+    "peak": "Beste tijd",
+    "slider": "Waarneemcondities per uur",
+    "finder": {
+      "title": "Vind de Poolster",
+      "body": "Verbind op het noordelijk halfrond de twee sterren tegenover de steel van de Grote Steelpan. Trek die lijn zo’n vijf keer zo ver door, voorbij de rand.",
+      "show": "Lijn naar de Poolster",
+      "polaris": "Poolster",
+      "dipper": "Grote Steelpan"
+    }
+  },
+  "pl": {
+    "title": "Ocena nieba",
+    "example": "Przykład",
+    "cloud": "Chmury",
+    "moon": "Księżyc",
+    "light": "Światło",
+    "low": "Niskie",
+    "ratings": [
+      "Świetnie",
+      "Dobrze",
+      "Średnio",
+      "Słabo",
+      "Źle"
+    ],
+    "levels": [
+      "Średnie",
+      "Słabe",
+      "Brak"
+    ],
+    "play": "Odtwórz noc",
+    "pause": "Pauza",
+    "peak": "Najlepsza pora",
+    "slider": "Godzinowe warunki obserwacji",
+    "finder": {
+      "title": "Znajdź Gwiazdę Polarną",
+      "body": "Na półkuli północnej połącz dwie tylne gwiazdy Wielkiego Wozu. Przedłuż linię na zewnątrz o około pięć odległości między nimi.",
+      "show": "Linia do Gwiazdy Polarnej",
+      "polaris": "Gwiazda Polarna",
+      "dipper": "Wielki Wóz"
+    }
+  },
+  "ru": {
+    "title": "Оценка неба",
+    "example": "Пример",
+    "cloud": "Облака",
+    "moon": "Луна",
+    "light": "Засветка",
+    "low": "Низкая",
+    "ratings": [
+      "Отлично",
+      "Хорошо",
+      "Средне",
+      "Плохо",
+      "Очень плохо"
+    ],
+    "levels": [
+      "Средний",
+      "Слабый",
+      "Нет"
+    ],
+    "play": "Показать ночь",
+    "pause": "Пауза",
+    "peak": "Лучшее время",
+    "slider": "Условия наблюдения по часам",
+    "finder": {
+      "title": "Найдите Полярную звезду",
+      "body": "В Северном полушарии соедините две крайние звезды чаши Большого Ковша. Продлите линию за край чаши примерно на пять расстояний между звёздами.",
+      "show": "Линия к Полярной звезде",
+      "polaris": "Полярная звезда",
+      "dipper": "Большой Ковш"
+    }
+  }
+}

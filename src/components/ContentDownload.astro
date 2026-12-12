@@ -1,4 +1,5 @@
 ---
+import AppIcon from './AppIcon.astro';
 import StoreLinks from './home/StoreLinks.astro';
 import { translations } from '../i18n/ui';
 import { getHomeCopy } from '../i18n/home';
@@ -13,7 +14,7 @@ const storeCopy = isCompass ? { ...t, links: compassLinks } : t;
 ---
 <section class="content-download" id="download" aria-labelledby="content-download-title">
   <div class="night-container">
-    <img src={isCompass ? '/compass/icon.png' : '/images/icon.png'} alt="" width="56" height="56" loading="lazy" />
+    {isCompass ? <img src="/compass/icon.png" alt="" width="56" height="56" loading="lazy" /> : <AppIcon />}
     <div>
       <p class="night-eyebrow">{isCompass ? compass.ctaFree : t.brand.name}</p>
       <h2 id="content-download-title">{isCompass ? compass.closingTitle : copy.downloadTitle.join(' ')}</h2>

@@ -1,0 +1,88 @@
+---
+import Direction from '../Direction.astro';
+import strings from '../../i18n/first-run.json';
+import { fieldGuide } from '../../i18n/fieldGuide';
+import { getMarketingUi } from '../../i18n/marketing';
+import { guidePositions, lessons } from './atlas';
+import { patterns } from '../../data/finderStars';
+import './atlas.css';
+
+interface Props { lang: string; download: string }
+const { lang, download } = Astro.props;
+const ui = getMarketingUi(lang);
+const t = (strings[lang as keyof typeof strings] ?? strings.en).finder;
+const guide = fieldGuide(lang);
+const choices = [[t.dipper,t.title,t.body,t.show,t.dipper,t.polaris],guide.orion,guide.summer];
+const symbols = [
+  [[3,7],[12,8],[17,12],[23,15],[34,14],[33,21],[25,22],[23,15]],
+  [[10,4],[16,14],[10,25],[26,23],[21,11],[25,3],[10,4]],
+  [[5,6],[29,3],[17,25],[5,6]],
+];
+const positions = guidePositions(lessons[0]!.view,640,580);
+const points = (ids: readonly number[]) => ids.map(i=>positions.get(i)!.map(n=>n.toFixed(1)).join(',')).join(' ');
+---
+<section class="night-tour" id="app-tour" aria-labelledby="night-tour-title">
+  <div class="finder-layout night-container">
+    <div class="finder-select" role="group" aria-label={guide.sky}>
+      {choices.map(([name,heading,body,action,...names],i) =>
+        <button type="button" data-lesson={i} data-heading={heading} data-body={body} data-action={action} data-names={JSON.stringify(names)} aria-pressed={i===0} aria-controls="polar-sky">
+          <svg viewBox="0 0 38 28" width="38" height="28" aria-hidden="true">
+            <polyline stroke="currentColor" stroke-width="1.2" fill="none" points={symbols[i]!.map(p=>p.join(',')).join(' ')} />
+            {symbols[i]!.map(([x,y])=><circle cx={x} cy={y} r="2" fill="currentColor"/>)}
+            {i===1 && <circle cx="18.5" cy="12.5" r="1.35" fill="currentColor"/>}
+          </svg>
+          {name}
+        </button>
+      )}
+    </div>
+    <div class="finder-intro" aria-live="polite">
+      <p class="night-eyebrow">{guide.sky}</p>
+      <h2 id="night-tour-title">{t.title}</h2>
+      <p class="night-lead">{t.body}</p>
+    </div>
+    <div class="finder-disc" id="polar-sky">
+      <svg viewBox="0 0 640 580" class="fallback-sky" role="img" aria-label={t.title}>
+        {([...patterns.UMa.lines,...patterns.UMi.lines]).map(ids=>
+          <polyline fill="none" stroke="#deedff" stroke-width="1.25" points={points(ids)}/>)}
+        <polyline fill="none" stroke="#ffda9e" stroke-width="2" stroke-dasharray="6 4" points={points([4295,4301,424])}/>
+        {[...new Set([...patterns.UMa.lines.flat(), ...patterns.UMi.lines.flat()])].map(i=>
+          <circle cx={positions.get(i)![0]} cy={positions.get(i)![1]} r="4" fill="white"/>)}
+        <text x={positions.get(424)![0]} y={positions.get(424)![1]+32} fill="#ffda9e" font-size="20">{t.polaris}</text>
+      </svg>
+      <canvas aria-label={t.title} role="img"></canvas>
+      {[t.dipper,t.polaris,''].map(text=><span data-star-name>{text}</span>)}
+    </div>
+    <div class="finder-tools">
+      <button class="night-button" data-trace type="button" aria-pressed="false" aria-controls="polar-sky">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+          <circle cx="5" cy="19" r="2.4"/><circle cx="18" cy="6" r="3.4"/><path d="M7 17 15.5 8.5" stroke-dasharray="2 1.7"/>
+        </svg>
+        <span>{t.show}</span>
+      </button>
+      <button data-artwork type="button" aria-pressed="true" aria-controls="polar-sky">
+        <span aria-hidden="true"></span>{guide.art}
+      </button>
+    </div>
+    <div class="finder-links">
+      <a class="night-text-link" href="#tour-film" data-tour-open aria-label={ui.tourTitle}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 2.6Q3 .7 4.7 1.7l9 5.3q1.6 1 0 2l-9 5.3Q3 15.3 3 13.4Z"/></svg>
+        {ui.demo}
+      </a>
+      <a class="night-text-link" href="#download">{download}<Direction down /></a>
+    </div>
+    <a class="atlas-credit" href="/images/home/atlas/credits.txt" target="_blank" rel="noopener">{guide.art} · 氕氘氚 <Direction /></a>
+  </div>
+  <video id="tour-film" controls playsinline preload="none" poster="/press/stargazinghub-field-workflow-poster.jpg" aria-label={ui.tourTitle} width="1920" height="1080"><source src="/press/stargazinghub-field-workflow-2026.mp4" type="video/mp4" /></video>
+</section>
+<script>
+  import { mountAtlas } from './atlas';
+  const atlas = document.querySelector<HTMLElement>('#app-tour');
+  if (atlas) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      mountAtlas(atlas);
+    }, {rootMargin: '500px'});
+    observer.observe(atlas);
+  }
+</script>

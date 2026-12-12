@@ -1,0 +1,286 @@
+@font-face {
+  font-family: 'Opening';
+  src: url('/fonts/opening/Opening.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 500;
+}
+.night-home .night-bridge { --opening-text: 'Opening', serif; }
+@font-face {
+  font-family: 'OpeningSC';
+  src: url('/fonts/opening/OpeningSC.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 500;
+}
+html:lang(zh-Hans) .night-home .night-bridge { --opening-text: 'OpeningSC', serif; }
+@font-face {
+  font-family: 'OpeningTC';
+  src: url('/fonts/opening/OpeningTC.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 500;
+}
+html:lang(zh-Hant) .night-home .night-bridge { --opening-text: 'OpeningTC', serif; }
+@font-face {
+  font-family: 'OpeningJP';
+  src: url('/fonts/opening/OpeningJP.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 500;
+}
+html:lang(ja) .night-home .night-bridge { --opening-text: 'OpeningJP', serif; }
+@font-face {
+  font-family: 'OpeningKR';
+  src: url('/fonts/opening/OpeningKR.ttf') format('truetype');
+  font-display: swap;
+  font-weight: 500;
+}
+html:lang(ko) .night-home .night-bridge { --opening-text: 'OpeningKR', serif; }
+/* From orbit to the observing site */
+.night-home #features { position: relative; isolation: isolate; overflow: visible; }
+.night-feature-copy .night-eyebrow { color: var(--night-muted); font-size: 13px; letter-spacing: .045em; }
+.night-home .night-feature-image {
+  background: none;
+  overflow: visible;
+  border-radius: 0;
+  padding: 0;
+  border: 0;
+  perspective: 1050px;
+  margin-bottom: 45px;
+  position: relative;
+}
+.night-feature-image::before {
+  content: '';
+  position: absolute;
+  inset: 0 -10% -10%;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--tint), transparent);
+  opacity: .7;
+}
+.night-feature-image .night-phone {
+  width: min(72%,245px);
+  margin: 0;
+  border: 1px solid #d8deff80;
+  box-shadow: 0 0 0 3px #252439, 0 0 0 4px #acb1d7, 0 27px 54px -18px #010210f0;
+}
+.night-feature-row { --fan: 0; }
+.night-feature-row:first-child { --fan: -1; }
+.night-feature-row:last-child { --fan: 1; }
+.night-feature-row:nth-child(2) { position: relative; z-index: 1; }
+.night-feature-layout .night-feature-row .night-feature-copy {
+  border-top: 1px solid var(--night-line);
+  padding: 28px 0 0;
+}
+.night-feature-copy h3 { min-height: 2.36em; }
+@media (min-width: 1200px) {
+  :lang(zh) .night-feature-copy h3 { min-height: 0; font-size: clamp(24px,1.91vw,27px); }
+}
+/* The gallery pairs each localized screen with its observing environment. */
+.night-home .sky-shortcuts .astro-glyph { width: clamp(38px,3.8vw,56px); height: auto; }
+.night-home .night-feature-copy .night-eyebrow { display: flex; gap: 12px; align-items: center; font-size: 15px; color: #c4cdea; text-transform: none; overflow-wrap: anywhere; hyphens: auto; }
+.night-feature-copy .astro-glyph { width: 36px; height: 36px; }
+.night-home .night-product-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; }
+.night-product-gallery a { display: grid; grid-template-rows: auto 1fr; position: relative; isolation: isolate; }
+.night-home .night-gallery-image {
+  position: relative;
+  margin: 0;
+  border-radius: 22px;
+  padding: 36px 0 0;
+  height: clamp(320px,29vw,414px);
+  overflow: hidden;
+  background: linear-gradient(#090e1600,#04081955),url('/images/home/aurora-lake.webp') center / cover;
+}
+.night-home .night-product-gallery a:last-child .night-gallery-image {
+  background: radial-gradient(ellipse at bottom,#8374d362,transparent 70%),linear-gradient(#080b1d56,#05071488),url('/images/home/hero-night.webp') center 20% / 180% auto;
+}
+.night-gallery-image .lunar-backdrop {
+  position: absolute;
+  width: 72%;
+  height: auto;
+  right: -18%;
+  top: -13%;
+  transform: rotate(22deg);
+  mask-image: linear-gradient(110deg,#000 32%, #0002 53%,transparent 72%);
+  filter: drop-shadow(0 0 36px #adafff66);
+}
+.night-home .night-gallery-image .night-phone {
+  position: absolute; margin: 0; top: 13%; width: clamp(178px,37%,234px);
+  box-shadow: 0 0 0 3px #151524, 0 0 0 4px #8384a4, 0 18px 45px #05051bc2;
+}
+.gallery-text { position: relative; padding: 26px 0 0 64px; }
+.gallery-text .astro-glyph { position: absolute; left: 0; top: 21px; }
+.night-home .night-product-gallery h3, .night-home #more-features .night-more-grid h3 { font-size: clamp(21px,2vw,28px); margin-bottom: 7px; }
+.night-home .night-more-grid { gap: 10px 32px; margin-top: 38px; }
+.night-home .night-more-grid a { display: grid; grid-template-columns: auto 1fr; gap: 16px; padding-block: 28px; }
+.night-home .night-more-grid a .astro-glyph { margin-top: -4px; }
+.night-home .night-feature-actions { margin: 16px 0 0; padding-top: 32px; border-top: 1px solid var(--night-line); }
+.night-home .night-feature-actions .night-text-link { font-size: 19px; }
+@media (max-width: 940px) {
+  .night-home .night-more-grid a { gap: 12px; }
+  .night-home :is(.night-more-grid,.gallery-text) .astro-glyph { width: 38px; height: 38px; }
+  .gallery-text { padding-left: 50px; }
+  .night-home .night-product-gallery { gap: 18px; }
+}
+@media (max-width: 700px) {
+  .night-home .night-product-gallery { grid-template-columns: minmax(0,1fr); gap: 38px; }
+  .night-home .night-more-grid { margin-top: 26px; gap: 0; }
+  .night-home .night-more-grid a { padding-block: 22px; }
+  .night-home .night-more-grid p { font-size: 15px; }
+  .night-home .sky-shortcuts .astro-glyph { width: 34px; }
+  .night-home .night-feature-actions .night-text-link { font-size: 16px; }
+  .night-home .night-gallery-image { height: clamp(255px,74vw,348px); }
+}
+.night-home .night-tour, .night-home .night-more { overflow: visible; }
+.night-tour video { border: 1px solid var(--night-line); }
+.night-home .night-download { position: relative; isolation: isolate; overflow: clip; }
+.night-home .night-download::before {
+  mask-image: linear-gradient(transparent 16%,#000 36% 64%,transparent 84%);
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -20%;
+  background: radial-gradient(ellipse 27% 40% at 24% 48%,#00ffcc3d, transparent 84%),
+    radial-gradient(ellipse 20% 40% at 78% 46%,#6f63ff55, transparent);
+}
+@media (max-width: 900px) {
+  .night-feature-copy h3 { font-size: 23px; }
+}
+@media (max-width: 700px) {
+  .night-feature-layout { gap: 60px; }
+  .night-home .night-feature-image { margin-bottom: 30px; }
+  .night-home .night-feature-image .night-phone { width: min(56%,220px); }
+  .night-home .night-feature-row .night-feature-copy { padding-top: 20px; }
+  .night-feature-copy h3 { min-height: 0; }
+}
+/* Native scroll timelines reverse on scroll-up and never intercept input. */
+@media (prefers-reduced-motion: no-preference) {
+  .night-feature-row .night-feature-image:hover .night-phone {
+    transform: translateY(-12px) rotateY(calc(var(--fan)*-10deg)) rotateX(4deg);
+  }
+  @supports (animation-timeline: view()) {
+    .night-feature-image, .night-gallery-image,
+    .night-tour video, .night-home :is(.store-review-card,.night-more-grid a), .night-download::before {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 82%;
+    }
+    .night-feature-image { animation-name: fan; animation-range: entry 0% entry 100%; }
+    .night-tour video { animation-name: screen-in; }
+    .night-download::before { animation-name: northern-lights; animation-range: entry 0% exit 100%; }
+    @media (max-width: 700px) {
+      .night-feature-image { animation-name: phone-in; }
+    }
+    .night-home:has(.orbit-toggle[data-paused]) :is(.night-feature-image,.night-gallery-image,.night-tour video,.store-review-card,.night-more-grid a),
+    .night-home:has(.orbit-toggle[data-paused]) .night-download::before { animation: none; }
+  }
+}
+@keyframes fan {
+  from { transform: translate(calc(var(--fan)*-84%),16%) perspective(1150px) rotateY(calc(var(--fan)*-38deg)) rotateZ(calc(var(--fan)*18deg)) scale(.67); }
+  70% { transform: translate(calc(var(--fan)*-6%),2%) rotate(calc(var(--fan)*4deg)) scale(.97); }
+  to { transform: none; }
+}
+@keyframes phone-in {
+  from { transform: perspective(1200px) rotateX(24deg) rotateY(-26deg) translateY(15%) scale(.87); }
+  to { transform: none; }
+}
+@keyframes screen-in {
+  from { transform: perspective(1000px) rotateY(-18deg) scale(.83); }
+  to { transform: none; }
+}
+@keyframes rise {
+  from { transform: translateY(36px); opacity: .5; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes northern-lights {
+  from { transform: translate(-13%,15%) skewX(25deg); }
+  to { transform: translate(12%,-10%) skewX(-23deg); }
+}
+.night-home { overflow: clip; }
+@media (max-width: 700px) {
+  .night-feature-image::before { inset-inline: 0; }
+}
+
+.night-home .try-atlas { margin-left: 20px; color: #ffda9e; }
+.night-home .try-atlas svg { transform: rotate(90deg); }
+.night-home .night-download-icon { width: 80px; height: 80px; box-shadow: 0 12px 40px #0a0f2766; }
+.closing-meteors { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.closing-meteors i {
+  --length: clamp(80px,12vw,200px);
+  --start: .1s;
+  position: absolute; left: 7%; top: 12%; width: var(--length); height: 2px;
+  opacity: 0;
+  background: linear-gradient(90deg,transparent,#bddaff 92%,white);
+  transform-origin: right center;
+}
+.closing-meteors i::after {
+  content: ''; position: absolute; top: -1px; right: -1px; width: 4px; height: 4px;
+  border-radius: 50%; background: white; box-shadow: 0 0 6px white, 0 0 20px 5px #7c95ff;
+}
+.closing-meteors i:nth-child(2) { --start: .85s; top: 26%; left: 69%; --length: 7vw; }
+.closing-meteors i:nth-child(3) { --start: 1.12s; top: 10%; left: 60%; --length: 9vw; }
+.closing-meteors i:nth-child(4) { --start: 1.84s; top: 36%; left: 5%; --length: 5vw; }
+.closing-meteors i:nth-child(5) { --start: 2.3s; top: 18%; left: 22%; --length: 6vw; }
+@media (prefers-reduced-motion:no-preference) {
+  .night-home:not(:has(.orbit-toggle[data-paused])) [data-in-sight] .closing-meteors i {
+    animation: meteor-flight 1.35s var(--start) cubic-bezier(.3,.32,.68,.75) both;
+  }
+  .night-home:not(:has(.orbit-toggle[data-paused])) .astro-glyph { transition: transform .5s cubic-bezier(.2,.7,.25,1); }
+  .night-home:not(:has(.orbit-toggle[data-paused])) a:hover .astro-glyph { transform: rotate(-9deg) scale(1.14); }
+}
+@keyframes meteor-flight {
+  0% { transform: rotate(27deg) translateX(-15vw) scaleX(.15); opacity: 0; }
+  30% { opacity: .96; }
+  62% { transform: rotate(27deg) translateX(5vw); opacity: .86; }
+  100% { transform: rotate(27deg) translateX(16vw) scaleX(.06); opacity: 0; }
+}
+@media (max-width: 700px) {
+  .night-home .night-download-icon { width: 64px; height: 64px; }
+}
+
+.night-home #more-features { padding-bottom: clamp(30px,4vw,58px); }
+.night-home :is(#astronomy-events-title,#store-reviews-title,#guide-title) {
+  font-size: clamp(32px,3.35vw,48px);
+  line-height: 1.18;
+  font-weight: 550;
+  letter-spacing: -.04em;
+  margin: 0;
+}
+.night-home:lang(zh) :is(#astronomy-events-title,#store-reviews-title,#guide-title) { letter-spacing: -.015em; }
+@media (max-width: 700px) {
+  .night-home :is(#astronomy-events-title,#store-reviews-title,#guide-title) { font-size: clamp(27px,7.5vw,33px); }
+}
+
+.night-trust { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 1.45; }
+.night-trust strong { white-space: nowrap; flex: none; color: #ffda9e; font-weight: 500; font-size: 42px; line-height: 1; letter-spacing: -.055em; }
+.night-trust small { display: block; margin-top: 3px; color: var(--night-muted); font-size: 12px; }
+.night-trust-languages { padding-left: 22px; margin-left: 8px; border-left: 1px solid var(--night-line); }
+.night-home .night-guides { padding-block: clamp(34px,4.2vw,68px) clamp(64px,6vw,96px); }
+.night-guides #guide-title { max-width: none; }
+.night-home .night-guides .night-more-grid { margin-top: 42px; gap: 3.2%; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.night-home .night-guides .night-more-grid a {
+  display: block; border: 0; padding: 0;
+}
+.night-home .night-guides a .astro-glyph { width: 55px; height: 55px; margin: 0 0 18px -4px; }
+.night-home .night-guides .night-more-grid h3 { font-size: clamp(19px,1.5vw,23px); letter-spacing: -.015em; }
+.night-guides .night-more-grid p { font-size: 15px; line-height: 1.75; text-wrap: pretty; }
+.night-home .night-guides a:hover .link-direction { color: white; transform: translateX(3px); }
+.night-home .night-download { margin: 0; }
+@media(max-width: 1100px) {
+  .night-home .night-guides .night-more-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 34px 6%; }
+  .night-home .night-guides .night-more-grid a { display: grid; gap: 12px; }
+  .night-home .night-guides a .astro-glyph { width: 44px; height: 44px; margin-bottom: 0; }
+}
+@media(max-width: 700px) {
+  .night-home .night-guides { padding-block: 28px 48px; }
+  .night-home .night-guides .night-more-grid { grid-template-columns: 1fr; gap: 26px; margin-top: 32px; }
+  .night-home .night-guides .night-more-grid h3 { margin-bottom: 5px; }
+  .night-home .night-guides .night-more-grid p { line-height: 1.6; }
+  .night-home .night-guides a .astro-glyph { width: 39px; height: 39px; }
+  .night-trust { gap: 10px; font-size: 13px; }
+  .night-trust strong { font-size: 34px; }
+  .night-trust small { font-size: 11px; }
+  .night-trust-languages { padding-left: 12px; margin: 0; font-size: 12px; }
+}
+
+@media(max-width:500px) {
+  .night-trust:not(:lang(zh)) { display: grid; grid-template-columns: auto 1fr; row-gap: 4px; }
+  .night-trust:not(:lang(zh)) strong { grid-row: 1/3; }
+  .night-trust:not(:lang(zh)) .night-trust-languages { padding: 0; border: none; }
+}

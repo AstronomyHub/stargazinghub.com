@@ -1,47 +1,59 @@
 ---
 import { Image } from 'astro:assets';
-import icon from '../../assets/icon.webp';
+import AppIcon from '../AppIcon.astro';
+import AstroGlyph from '../AstroGlyph.astro';
+import PhotoReveal from './PhotoReveal.astro';
+import fullMoon from '../../assets/full-moon.png';
+import Direction from '../Direction.astro';
 import StoreLinks from './StoreLinks.astro';
 import LanguagePicker from './LanguagePicker.astro';
 import PreviewMotion from './PreviewMotion.astro';
 import AstronomyEvents from '../AstronomyEvents.astro';
 import Testimonials from '../Testimonials.astro';
-import { websiteLocales, adoption } from '../../data/appKnowledge';
+import { adoption } from '../../data/appKnowledge';
 import { getCompass, compassPath } from '../../data/compassContent';
-import { featurePath, faqPath, navCompareLabel } from '../../data/localizedFeatures';
-import { getGrowthNavLabels, growthPath, toolPath } from '../../data/growthHub';
-import { compassToolsPath } from '../../data/compassExtras';
+import { featurePath } from '../../data/localizedFeatures';
+import { growthPath, toolPath } from '../../data/growthHub';
+import ContentHeader from '../ContentHeader.astro';
+import Footer from '../Footer.astro';
+import './journey.css';
+import NorthFinder from './NorthFinder.astro';
+import TonightExample from './TonightExample.astro';
+import OrbitScene from './OrbitScene.astro';
+import SkyShortcuts from './SkyShortcuts.astro';
+import { fieldGuide } from '../../i18n/fieldGuide';
 import { getHomeCopy } from '../../i18n/home';
 import { getMarketingUi, getAccessibilityUi } from '../../i18n/marketing';
 import screenshotsConfig from '../../googleplay-screenshots.config.json';
-import '../../styles/night-home.css';
 
 interface Props { t: any; lang: string; }
 const { t, lang } = Astro.props;
 const copy = getHomeCopy(lang);
 const ui = getMarketingUi(lang);
+const guide = fieldGuide(lang);
+const describe = (key:string) => guide.examples?.[key] ?? t.features[key].description;
 const a11y = getAccessibilityUi(lang);
-const language = websiteLocales.find((locale) => locale.code === lang)!;
 const compass = getCompass(lang);
 const compassLabel = compass.title.split(/[:：·]/)[0].trim();
 const featureHref = (slug: string) => featurePath(lang, slug);
-const steps = [
-  { key: 'satellite', slug: 'light-pollution-map', image: '/press/stargazinghub-light-pollution-map.webp' },
-  { key: 'weather', slug: 'stargazing-forecast', image: '/press/stargazinghub-observing-forecast.webp' },
-  { key: 'starMap', slug: 'sky-map', image: '/press/stargazinghub-star-chart.webp' },
-];
-const screenshotImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/screenshots/*-googleplay/googleplay-{2,5,6}.webp', { eager: true });
+const screenshotImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/screenshots/*-googleplay/googleplay-{1,2,3,4,5,6}.webp', { eager: true });
 const localizedScreenshots = screenshotsConfig[lang as keyof typeof screenshotsConfig] ?? screenshotsConfig.en;
+const screenshot = (index: number) => screenshotImages[localizedScreenshots.files[index - 1]!]!.default;
+const steps = [
+  { key: 'satellite', slug: 'light-pollution-map', image: screenshot(4) },
+  { key: 'weather', slug: 'stargazing-forecast', image: screenshot(1) },
+  { key: 'starMap', slug: 'sky-map', image: screenshot(3) },
+];
 const illustratedFeatures = [
-  { key: 'free', slug: 'sky-recognition', screenshot: 2 },
   { key: 'aurora', slug: 'aurora-forecast', screenshot: 5 },
   { key: 'solar', slug: '3d-moon', screenshot: 6 },
-].map((feature) => ({ ...feature, image: screenshotImages[localizedScreenshots.files[feature.screenshot - 1]]?.default }));
+].map((feature) => ({ ...feature, image: screenshot(feature.screenshot) }));
 const moreFeatures = [
   { key: 'meteor', slug: 'meteor-shower-calendar' },
   { key: 'tools', slug: 'astrophotography-tools' },
 ];
-const growthNav = getGrowthNavLabels(lang);
+const stepIcons = ['sites','forecast','chart'] as const;
+const guideIcons = ['moon','meteors','sites','galaxy'] as const;
 const homeGrowthCards = {
   en: {
     eyebrow: 'Free Web Calculators & 2026–2027 Guides',
@@ -53,21 +65,21 @@ const homeGrowthCards = {
     ],
   },
   zh: {
-    eyebrow: '免费在线天文计算器 & 2026–2027 观星指南',
+    eyebrow: '免费工具与观星指南',
     cards: [
-      { href: toolPath(lang, '/tools/'), title: '银河日历、月相与 FOV 快门计算器', desc: '免登录在线计算银心可见期、无月暗夜日历及相机/望远镜防拖尾参数。' },
-      { href: toolPath(lang, '/events/'), title: '2026–2027 流星雨与世纪日全食日历', desc: '涵盖 12/13 双子座流星雨、象限仪座、英仙座及 2027 年 8 月 6 分 23 秒日全食。' },
-      { href: growthPath(lang, '/destinations/'), title: '全球 40 大观星地与日照金山方位库', desc: '含川西稻城、高美古、合欢山、富士山、马特洪峰等全年黑夜与日出日落方位表。' },
-      { href: growthPath(lang, '/sky/'), title: '16 大经典深空目标今晚几点看得到？', desc: '实时计算仙女座星系 M31、猎户座大星云 M42、银心及南十字座本地升落时间。' },
+      { href: toolPath(lang, '/tools/'), title: '天文计算器', desc: '查银河日历和月相，计算视场（FOV）与防拖尾快门速度。' },
+      { href: toolPath(lang, '/events/'), title: '流星雨与日食日历', desc: '查双子座、象限仪座、英仙座流星雨极大时间和 2027 年日全食攻略。' },
+      { href: growthPath(lang, '/destinations/'), title: '全球 40 处观星地', desc: '查稻城、高美古、合欢山、富士山等地的暗夜时长和日照金山方位。' },
+      { href: growthPath(lang, '/sky/'), title: '今晚能看到什么？', desc: '查仙女座星系 M31、猎户座大星云 M42、银心等 16 个目标的本地升落时间。' },
     ],
   },
   'zh-tw': {
-    eyebrow: '免費線上計算器 & 2026–2027 星空日曆',
+    eyebrow: '免費工具與觀星指南',
     cards: [
-      { href: toolPath(lang, '/tools/'), title: '銀河日曆、月相與 FOV 曝光計算機', desc: '瀏覽器直算銀心可見期、新月無月夜與不拖線 NPF 快門上限。' },
-      { href: toolPath(lang, '/events/'), title: '2026–2027 流星雨與日月食總覽', desc: '掌握 12/13 雙子座、象限儀座、英仙座與 2027 世紀日全食在地仰角。' },
-      { href: growthPath(lang, '/destinations/'), title: '全球 40 大暗空與名峰日出方位庫', desc: '涵蓋合歡山、阿里山、富士山、策馬特與蒂卡波湖全年 12 個月觀星資料。' },
-      { href: growthPath(lang, '/sky/'), title: '16 個必看星座與深空今晚升落測算', desc: '快速查詢 M31、M42、M45 與南十字今晚在你所在城市幾點升起。' },
+      { href: toolPath(lang, '/tools/'), title: '天文計算機', desc: '查銀河日曆與月相，計算視野（FOV）和不拖線的快門速度。' },
+      { href: toolPath(lang, '/events/'), title: '流星雨與日月食', desc: '查 2026–2027 年流星雨極大時間和日全食觀測指南。' },
+      { href: growthPath(lang, '/destinations/'), title: '全球 40 處觀星地', desc: '涵蓋合歡山、阿里山、富士山、策馬特與蒂卡波湖全年 12 個月觀星資料。' },
+      { href: growthPath(lang, '/sky/'), title: '今晚能看到什麼？', desc: '快速查詢 M31、M42、M45 與南十字今晚在你所在城市幾點升起。' },
     ],
   },
   ja: {
@@ -106,6 +118,42 @@ const homeGrowthCards = {
       { href: growthPath(lang, '/sky/'), title: '¿Visible esta noche? 16 objetos clave', desc: 'Elevación local para M31, Orión M42, Pléyades y Núcleo Galáctico.' },
     ],
   },
+  it: {
+    eyebrow: 'Strumenti e guide gratuiti',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Calcolatori astronomici', desc: 'Trova le notti senza luna e calcola il campo visivo e il tempo di posa.' },
+      { href: toolPath(lang, '/events/'), title: 'Meteore ed eclissi', desc: 'Consulta i picchi degli sciami meteorici e le eclissi del 2026–2027.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 luoghi per osservare', desc: 'Confronta ore di buio e direzione dell’alba durante l’anno.' },
+      { href: growthPath(lang, '/sky/'), title: 'Cosa si vede stanotte?', desc: 'Calcola quando sorgono e tramontano 16 oggetti celesti nella tua zona.' },
+    ],
+  },
+  nl: {
+    eyebrow: 'Gratis hulpmiddelen en gidsen',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Astronomische rekentools', desc: 'Zoek maanloze nachten en bereken beeldveld en sluitertijd.' },
+      { href: toolPath(lang, '/events/'), title: 'Meteorenzwermen en eclipsen', desc: 'Bekijk de piekmomenten en verduisteringen in 2026 en 2027.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 donkere locaties', desc: 'Vergelijk de duur van de nacht en de richting van de zonsopkomst.' },
+      { href: growthPath(lang, '/sky/'), title: 'Wat is er vannacht te zien?', desc: 'Bereken de opkomst en ondergang van 16 hemelobjecten voor jouw locatie.' },
+    ],
+  },
+  pl: {
+    eyebrow: 'Bezpłatne narzędzia i poradniki',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Kalkulatory astronomiczne', desc: 'Znajdź bezksiężycowe noce, oblicz pole widzenia i czas naświetlania.' },
+      { href: toolPath(lang, '/events/'), title: 'Meteory i zaćmienia', desc: 'Sprawdź terminy maksimów rojów meteorów i zaćmień w latach 2026–2027.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 miejsc do obserwacji', desc: 'Porównaj długość nocy i kierunek wschodu Słońca w ciągu roku.' },
+      { href: growthPath(lang, '/sky/'), title: 'Co widać tej nocy?', desc: 'Oblicz godziny wschodu i zachodu 16 obiektów dla swojej lokalizacji.' },
+    ],
+  },
+  ru: {
+    eyebrow: 'Бесплатные инструменты и гиды',
+    cards: [
+      { href: toolPath(lang, '/tools/'), title: 'Астрокалькуляторы', desc: 'Найдите безлунные ночи, рассчитайте поле зрения и выдержку.' },
+      { href: toolPath(lang, '/events/'), title: 'Метеоры и затмения', desc: 'Узнайте даты максимумов метеорных потоков и затмений в 2026–2027 годах.' },
+      { href: growthPath(lang, '/destinations/'), title: '40 мест для наблюдений', desc: 'Сравните длину ночи и направление восхода Солнца в разные месяцы.' },
+      { href: growthPath(lang, '/sky/'), title: 'Что видно этой ночью?', desc: 'Рассчитайте время восхода и захода 16 небесных объектов для своего города.' },
+    ],
+  },
   ko: {
     eyebrow: '무료 온라인 천문 계산기 & 2026–2027 가이드',
     cards: [
@@ -117,112 +165,118 @@ const homeGrowthCards = {
   },
 };
 const activeHomeGrowth = homeGrowthCards[lang as keyof typeof homeGrowthCards] ?? homeGrowthCards.en;
-const socials = [
-  { name: 'X', href: 'https://x.com/lpm_app' },
-  { name: 'Bluesky', href: 'https://bsky.app/profile/lightpollutionmap.app' },
-  { name: 'Facebook', href: 'https://www.facebook.com/StargazingHub' },
-];
 ---
 
 <main class="night-home" id="top">
   <section class="night-hero" aria-labelledby="night-title">
-    <img class="night-background" src="/images/home/hero-night.webp" alt="" width="1672" height="941" fetchpriority="high" />
-    <header class="night-nav night-container">
-      <a class="night-brand" href={language.path}><Image src={icon} alt="" width={34} height={34} /><span>{t.brand.name}</span></a>
-      <nav aria-label={a11y.primaryNavigation}>
-        <a class="night-nav-features" href="#features">{t.navbar.features}</a>
-        <button class="night-language-trigger" type="button" data-language-open aria-label={`${ui.languages} · ${language.name}`} aria-haspopup="dialog" aria-controls="language-picker">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>{language.name}</span>
-        </button>
-        <a class="night-button" href="#download">{t.navbar.download}<span aria-hidden="true">↗</span></a>
-      </nav>
-    </header>
+    <OrbitScene lang={lang} />
+    <ContentHeader lang={lang} home />
     <div class="night-hero-layout night-container">
       <div class="night-hero-copy">
-        <p class="night-eyebrow night-reveal">{copy.eyebrow}</p>
-        <h1 id="night-title" class="night-reveal night-delay-1">{copy.headline[0]}<br />{copy.headline[1]}</h1>
+        <h1 id="night-title" class="sky-title"><span>{copy.headline[0]}</span><br /><em>{copy.headline[1]}</em></h1>
         <p class="night-lead night-reveal night-delay-2">{copy.lead}</p>
         <div class="night-reveal night-delay-3">
           <StoreLinks t={t} placement="hero" />
           <p class="night-fine">{t.download.bullets.join(' · ')}</p>
         </div>
       </div>
-      <div class="night-devices night-reveal night-delay-2">
-        <p class="night-caption night-caption-map">{lang === 'en' ? 'LIGHT POLLUTION MAP' : t.features.stats.bortle.value}</p>
-        <p class="night-caption night-caption-forecast">{t.features.weather.title}</p>
-        <div class="night-phone night-phone-map"><img src={steps[0].image} alt={t.features.satellite.title} width="1080" height="1920" decoding="async" /></div>
-        <div class="night-phone night-phone-forecast"><img src={steps[1].image} alt={t.features.weather.title} width="1080" height="1920" decoding="async" /></div>
-      </div>
-      <div class="night-hero-followup night-reveal night-delay-3">
-        <a class="night-text-link" href="#features">{copy.mapCta}<span aria-hidden="true">↓</span></a>
-        <div class="night-trust" data-adoption-as-of={adoption.asOf}>
-          <strong>3M+</strong><div><span>{copy.installs}</span><small>{copy.reported}</small></div><span class="night-trust-languages">{copy.appLanguages}</span>
-        </div>
-      </div>
+    </div>
+    <div class="night-hero-followup night-container">
+      <a class="night-scroll" href="#features">
+        <span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></span>
+        <span class="scroll-label">{copy.mapCta}</span>
+      </a>
+      <a class="night-play" href="#app-tour" data-tour-open>
+        <span><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.6Q3 .7 4.7 1.7l9 5.3q1.6 1 0 2l-9 5.3Q3 15.3 3 13.4Z"/></svg></span>
+        {ui.demo}
+      </a>
     </div>
   </section>
+  <SkyShortcuts lang={lang} />
 
-  <section class="night-bridge">
-    <div class="night-container"><h2>{copy.bridgeTitle}</h2><p>{copy.bridgeBody}</p></div>
-  </section>
-  <section id="features" aria-label={t.navbar.features}>
-    {steps.map((step, index) => (
-      <article class="night-feature-row">
-        <div class="night-container night-feature-layout">
+  <section id="features" class="night-container" aria-labelledby="night-feature-title">
+    <TonightExample lang={lang} title={copy.bridgeTitle} instruction={copy.bridgeBody} />
+    <div class="night-feature-layout">
+      {steps.map((step, index) => (
+        <article class="night-feature-row">
+          <a class="night-feature-image" href={featureHref(step.slug)} data-feature={step.slug} data-placement="features">
+            <div class="night-phone">
+              <Image src={step.image}
+                alt={step.key === 'satellite' ? (lang === 'en' ? 'Light Pollution Map' : t.features.stats.bortle.value) : t.features[step.key].title}
+                width="810" height="1440" quality={90} loading="lazy" decoding="async" />
+            </div>
+          </a>
           <div class="night-feature-copy">
-            <p class="night-eyebrow">0{index + 1} / {t.features[step.key].title}</p>
-            <h2>{copy.steps[index]}</h2>
-            <p class="night-lead">{t.features[step.key].description}</p>
-            <div class="night-feature-actions">
-              <a class="night-button" href="#download">{t.hero.download}<span aria-hidden="true">↓</span></a>
-              <a class="night-text-link" href={featureHref(step.slug)} data-feature={step.slug} data-placement="features">{ui.explore}<span aria-hidden="true">↗</span></a>
+            <p class="night-eyebrow"><AstroGlyph name={stepIcons[index]!} group="step" />{t.features[step.key].title}</p>
+            <h3>{copy.steps[index]}</h3>
+            <p>{describe(step.key)}</p>
+            <a class="night-text-link" href={featureHref(step.slug)} aria-label={`${ui.explore} · ${t.features[step.key].title}`} data-feature={step.slug} data-placement="features">{ui.explore}<Direction /></a>
+            {step.key === 'starMap' && <a class="night-text-link try-atlas" href="#app-tour">{guide.sky}<Direction /></a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <NorthFinder lang={lang} download={t.hero.download} />
+  <section class="night-container night-more" id="more-features">
+    <PhotoReveal lang={lang} image={screenshot(2)} feature={t.features.free} />
+    <div class="night-product-gallery">
+      {illustratedFeatures.map((feature) => (
+        <a href={featureHref(feature.slug)} data-feature={feature.slug} data-placement="more-features">
+          <div class="night-gallery-image">
+            {feature.key === 'solar' && <Image class="lunar-backdrop" src={fullMoon} width={400} alt="" loading="lazy" />}
+            <div class="night-phone">
+              <Image src={feature.image} alt={t.features[feature.key].title} width={540} height={960} loading="lazy" decoding="async" />
             </div>
           </div>
-          <div class="night-feature-image"><div class="night-phone"><img src={step.image} alt={t.features[step.key].title} width="1080" height="1920" loading="lazy" decoding="async" /></div></div>
-        </div>
-      </article>
-    ))}
-    <div class="night-more night-container" id="more-features">
-      <a class="night-text-link" href={featurePath(lang)}>{ui.allFeatures}<span aria-hidden="true">↗</span></a>
-      <div class="night-product-gallery">
-        {illustratedFeatures.map((feature) => (
-          <a href={featureHref(feature.slug)} data-feature={feature.slug} data-placement="more-features">
-            <div class="night-gallery-image"><div class="night-phone">
-              {feature.image && <Image src={feature.image} alt={t.features[feature.key].title} width={540} height={960} loading="lazy" decoding="async" />}
-            </div></div>
-            <h3>{t.features[feature.key].title}<span aria-hidden="true">↗</span></h3>
-            <p>{t.features[feature.key].description}</p>
-          </a>
-        ))}
-      </div>
-      <div class="night-more-grid">
-        {moreFeatures.map((feature) => (
-          <a href={featureHref(feature.slug)} data-feature={feature.slug} data-placement="more-features"><h3>{t.features[feature.key].title}<span aria-hidden="true">↗</span></h3><p>{t.features[feature.key].description}</p></a>
-        ))}
-      </div>
+          <div class="gallery-text">
+            <AstroGlyph name={feature.key === 'solar' ? 'saturn' : 'aurora'}/>
+            <h3>{t.features[feature.key].title}<Direction /></h3>
+            <p>{describe(feature.key)}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+    <div class="night-more-grid">
+      {moreFeatures.map((feature) => (
+        <a href={featureHref(feature.slug)} data-feature={feature.slug} data-placement="more-features">
+          <AstroGlyph name={feature.key==='meteor' ? 'meteors' : 'camera'} group="extra" />
+          <div><h3>{t.features[feature.key].title}<Direction /></h3><p>{describe(feature.key)}</p></div>
+        </a>
+      ))}
+    </div>
+    <div class="night-feature-actions">
+      <a class="night-text-link" href={featurePath(lang)}>{ui.allFeatures}<Direction /></a>
+      <a class="night-button" href="#download">{t.hero.download}<Direction down /></a>
     </div>
   </section>
-  <section class="night-tour night-container" id="app-tour" aria-labelledby="night-tour-title">
-    <div><p class="night-eyebrow">{ui.demo}</p><h2 id="night-tour-title">{ui.tourTitle}</h2><a class="night-text-link" href="#download">{t.hero.download}<span aria-hidden="true">↓</span></a></div>
-    <video controls playsinline preload="none" poster="/press/stargazinghub-field-workflow-poster.jpg" aria-label={ui.tourTitle} width="1920" height="1080"><source src="/press/stargazinghub-field-workflow-2026.mp4" type="video/mp4" /></video>
-  </section>
   <AstronomyEvents lang={lang} />
-  <Testimonials t={t} lang={lang} />
-
-  <section class="night-more night-container" aria-label={activeHomeGrowth.eyebrow}>
-    <p class="night-eyebrow" style="margin-bottom:22px;">{activeHomeGrowth.eyebrow}</p>
+  <section class="night-more night-container night-guides" aria-labelledby="guide-title">
+    <h2 id="guide-title">{activeHomeGrowth.eyebrow}</h2>
     <div class="night-more-grid">
-      {activeHomeGrowth.cards.map((card) => (
-        <a href={card.href}><h3>{card.title}<span aria-hidden="true">↗</span></h3><p>{card.desc}</p></a>
+      {activeHomeGrowth.cards.map((card,index) => (
+        <a href={card.href}>
+          <AstroGlyph name={guideIcons[index]!} group="guide" />
+          <div><h3>{card.title}<Direction /></h3><p>{card.desc}</p></div>
+        </a>
       ))}
     </div>
   </section>
 
+  <Testimonials lang={lang}>
+    <div class="night-trust" data-adoption-as-of={adoption.asOf}>
+      <strong>3M+</strong>
+      <div><span>{copy.installs}</span><small>{copy.reported}</small></div>
+      <span class="night-trust-languages">{copy.appLanguages}</span>
+    </div>
+  </Testimonials>
+
   <section id="download" class="night-download" aria-labelledby="night-download-title">
+    <div class="closing-meteors" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="night-container">
-      <Image src={icon} alt="" class="night-download-icon" width={64} height={64} />
+      <AppIcon class="night-download-icon" />
       <p class="night-eyebrow">{t.brand.name}</p>
-      <h2 id="night-download-title">{copy.downloadTitle[0]}<br />{copy.downloadTitle[1]}</h2>
+      <h2 id="night-download-title">{copy.downloadTitle[0]}<br /><em>{copy.downloadTitle[1]}</em></h2>
       <p class="night-lead">{copy.downloadBody}</p>
       <StoreLinks t={t} placement="download" />
       <p class="night-fine">{t.download.bullets.join(' · ')}</p>
@@ -238,36 +292,55 @@ const socials = [
     <a class="night-compass-link" href={compassPath(lang)}>
       <img src="/compass/icon.png" alt="" width="72" height="72" loading="lazy" />
       <div><p class="night-eyebrow">{compass.fromTeam}</p><h2 id="night-compass-title">{compassLabel}</h2><p>{compass.subtitle}</p><span class="night-compass-availability">{compass.eyebrow}</span></div>
-      <span class="night-compass-arrow" aria-hidden="true">↗</span>
+      <span class="night-compass-arrow" aria-hidden="true"><Direction /></span>
     </a>
   </section>
 </main>
 
-<footer class="night-footer">
-  <div class="night-container">
-    <div class="night-footer-top">
-      <div><a class="night-brand" href={language.path}><Image src={icon} alt="" width={34} height={34} />{t.brand.name}</a><p>{t.footer.description}</p><nav class="night-socials" aria-label={a11y.socialLinks}>{socials.map((social) => <a href={social.href} target="_blank" rel="noopener noreferrer">{social.name}<span aria-hidden="true">↗</span></a>)}</nav></div>
-      <nav class="night-footer-links" aria-label={a11y.footerNavigation}>
-        <a href={featurePath(lang)}>{t.navbar.features}</a><a href={toolPath(lang, '/tools/')}>{growthNav.tools}</a><a href={toolPath(lang, '/events/')}>{growthNav.events}</a><a href={growthPath(lang, '/destinations/')}>{growthNav.destinations}</a><a href={growthPath(lang, '/sky/')}>{growthNav.sky}</a><a href={faqPath(lang)}>FAQ</a><a href="/compare/">{navCompareLabel(lang)}</a><a href={compassPath(lang)}>{compassLabel}</a><a href={compassToolsPath(lang)}>Compass Tools</a><a href="https://lightpollutionmap.app/" target="_blank" rel="noopener noreferrer">LightPollutionMap.app</a>
-        {lang === 'en' && <a href="/press/">Press</a>}<a href="mailto:support@stargazinghub.com">{ui.support}</a><a href="/privacy/">{t.footer.privacy}</a><a href="/terms/">{t.footer.terms}</a>
-      </nav>
-      <button type="button" class="night-language-trigger" data-language-open aria-haspopup="dialog" aria-controls="language-picker">{language.name}<span aria-hidden="true">⌄</span></button>
-    </div>
-    <p class="night-copyright">© {new Date().getFullYear()} {t.brand.name}{lang.startsWith('zh') ? '。' : '. '}{t.footer.copyright}</p>
-  </div>
-</footer>
+<Footer t={t} lang={lang} />
+<dialog class="night-cinema" aria-label={ui.tourTitle}>
+  <button type="button" aria-label={copy.close}>×</button>
+</dialog>
 <LanguagePicker lang={lang} />
 <aside class="night-sticky" aria-label={a11y.downloadOptions} hidden>
-  <Image src={icon} alt="" width={34} height={34} /><div><strong>{t.brand.name}</strong><small>{t.hero.platformLabel}</small></div><a class="night-button" href="#download">{t.navbar.download}<span aria-hidden="true">↗</span></a>
+  <AppIcon /><div><strong>{t.brand.name}</strong><small>{t.hero.platformLabel}</small></div><a class="night-button" href="#download">{t.navbar.download}<Direction down /></a>
 </aside>
 {import.meta.env.DEV && <PreviewMotion />}
 <script>
+  const cinema = document.querySelector<HTMLDialogElement>('.night-cinema');
+  const tour = document.querySelector<HTMLVideoElement>('#app-tour video');
+  const originalParent = tour?.parentElement;
+  if (tour && cinema && originalParent && typeof cinema.showModal === 'function') {
+    originalParent.classList.add('has-cinema');
+    document.querySelectorAll<HTMLAnchorElement>('[data-tour-open]').forEach(launch => {
+      launch.setAttribute('aria-haspopup', 'dialog');
+      launch.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        cinema.append(tour);
+        cinema.showModal();
+        tour.play().catch(() => { /* Native controls remain available. */ });
+      });
+    });
+    cinema.addEventListener('click', (event) => {
+      if (event.target !== tour) cinema.close();
+    });
+    cinema.addEventListener('close', () => {
+      tour.pause();
+      originalParent.append(tour);
+    });
+  }
   const sticky = document.querySelector<HTMLElement>('.night-sticky');
-  const hero = document.querySelector<HTMLElement>('.night-hero');
+  const forecast = document.querySelector<HTMLElement>('.night-trend');
   const download = document.querySelector<HTMLElement>('#download');
-  if (sticky && hero && download) {
+  if (sticky && forecast && download) {
+    new IntersectionObserver(([entry]) => {
+      download.toggleAttribute('data-in-sight', Boolean(entry?.isIntersecting));
+    }, {threshold:.24}).observe(download);
     const refresh = () => {
-      sticky.hidden = !(hero.getBoundingClientRect().bottom < 140 && download.getBoundingClientRect().top > innerHeight);
+      // Keep the download bar clear of the full-width scrubber and playback controls.
+      const chart = forecast.getBoundingClientRect();
+      sticky.hidden = chart.top > innerHeight || chart.bottom > innerHeight - 85 || download.getBoundingClientRect().top <= innerHeight;
     };
     window.addEventListener('scroll', refresh, { passive: true });
     window.addEventListener('resize', refresh);

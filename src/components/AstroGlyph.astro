@@ -1,0 +1,120 @@
+---
+import { getLunarDetails } from '../utils/astronomy-engine';
+import { moonSvgPath } from '../utils/moon-path';
+
+interface Props { group?: string; name: 'moon' | 'galaxy' | 'meteors' | 'sites' | 'camera' | 'compass' | 'forecast' | 'chart' | 'saturn' | 'aurora' }
+const { name, group = 'main' } = Astro.props;
+const tonight = new Date();
+tonight.setHours(21, 0, 0, 0);
+const id = 'glyph-' + group + '-' + name;
+const url = (part:string) => 'url(#'+id+part+')';
+const texture = '/images/home/atlas/';
+const stars = [[17,25,1.4],[72,13,1.6],[89,61,1.8],[22,65,1],[7,49,1],[53,91,1.4],[36,13,.9],[66,79,.8],[85,36,1.3]];
+---
+{/* Use the actual chart thumbnails, the App icon’s white meteor heads and
+    the same local evening phase as the web Moon tool. */}
+<svg class="astro-glyph" width="48" height="48" viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {name === 'moon' && <g transform="translate(-4 -4) scale(.6)">
+    <clipPath id={id+'phase'}><path data-moon-lit d={moonSvgPath(getLunarDetails(tonight).phaseAngleDeg)}/></clipPath>
+    <circle cx="90" cy="90" r="68" fill="#191c32" stroke="#9cabc977" stroke-width="2" />
+    <image href={texture+'moon.webp'} x="6" y="6" width="168" height="168" opacity=".28"/>
+    <g clip-path={url('phase')}>
+      <image href={texture+'moon.webp'} x="6" y="6" width="168" height="168" style="filter:brightness(1.52)"/>
+      <circle cx="90" cy="90" r="68" fill="#ffebc736"/>
+    </g>
+  </g>}
+  {name === 'sites' && <g transform="rotate(-19 50 50)">
+    <image href={texture+'earth.webp'} width="90" height="90" x="5" y="5" style="filter:saturate(1.45)"/>
+    <path d="M15 39C-40 76 133 72 85 39" stroke="#c3e7ff" stroke-width="2.8"/>
+    <circle cx="78" cy="59" r="4.7" fill="white"/>
+  </g>}
+  {name === 'saturn' && <image href={texture+'saturn.webp'} width="100" height="100" transform="rotate(-30 50 50)"/>}
+  {name === 'galaxy' && <>
+    <radialGradient id={id+'core'}>
+      <stop stop-color="#fff9ec"/><stop offset=".19" stop-color="#ffdeb4"/>
+      <stop offset=".42" stop-color="#d8a2ff" stop-opacity=".68"/>
+      <stop offset=".75" stop-color="#8a8cff" stop-opacity=".39"/>
+      <stop offset="1" stop-color="#859eff" stop-opacity="0"/>
+    </radialGradient>
+    <g transform="translate(50 50) rotate(-32) scale(1 .55)">
+      <circle r="57" fill={url('core')}/>
+      {[0,180].map(angle=><g transform={'rotate('+angle+')'}>
+        <path d="M2 0C25 0 25 26 -2 28S-53 15 -49 -15C-64 23 -22 47 8 34S30 -3 2 0" fill="#acbcff"/>
+        <path d="M1 0C-27 -2 -42 -30 -6 -39S50 -26 53 0" stroke="#b698fc" stroke-width="2.6"/>
+        <path d="M0 0Q31 24 -20 21Q27 19 0 0" fill="#fff3e8"/>
+      </g>)}
+      <ellipse rx="19" ry="14" fill={url('core')}/>
+    </g>
+    {stars.map(([x,y,r])=><circle cx={x} cy={y} r={r} fill="#f6f4ff"/>)}
+  </>}
+  {name === 'meteors' && <>
+    <linearGradient id={id+'streak'} x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#fdffff"/><stop offset=".38" stop-color="#bdcdff"/><stop offset="1" stop-color="#7691ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id={id+'fire'}>
+      <stop stop-color="#fff"/><stop offset=".2" stop-color="#eff5ff"/><stop offset="1" stop-color="#7e9eff" stop-opacity="0"/>
+    </radialGradient>
+    {['translate(18 61) rotate(-35)','translate(53 78) rotate(-39) scale(.63)','translate(17 31) rotate(-32) scale(.44)'].map(transform=>
+      <g transform={transform}><path d="M0 -6Q30 -4 95 0Q28 4 0 6A6 6 0 0 1 0 -6" fill={url('streak')}/><circle r="18" fill={url('fire')}/></g>)}
+    <path fill="#fff" d="M34 70Q35 80 44 80Q35 81 34 90Q33 81 24 80Q33 80 34 70M81 30Q82 38 89 38Q82 39 81 46Q80 39 73 38Q80 38 81 30"/>
+  </>}
+  {name === 'camera' && <g stroke="#d1dafa" stroke-width="4">
+    <radialGradient id={id+'glass'}>
+      <stop stop-color="#121631"/><stop offset=".64" stop-color="#38407e"/><stop offset="1" stop-color="#92c7ef"/>
+    </radialGradient>
+    <path d="M10 34V15H30M70 15H90V34M10 66V85H30M90 66V85H70"/>
+    <circle cx="50" cy="50" r="28" fill={url('glass')} stroke="#858cc3" stroke-width="2"/>
+    <circle cx="50" cy="50" r="19" stroke="#11152c" stroke-width="3"/>
+    <path d="M46 34Q46 46 58 46Q46 46 46 58Q46 46 34 46Q46 46 46 34" fill="white" stroke="none"/>
+  </g>}
+  {name === 'chart' && <g>
+    <circle cx="50" cy="50" r="41" fill="#111d36" stroke="#7c97bd" stroke-width="2"/>
+    <path d="M18 69Q50 51 82 69M19 32Q57 50 82 33M50 9Q17 48 50 91Q83 48 50 9" stroke="#869cc0" stroke-width="1.5" opacity=".65"/>
+    <path d="M19 42 35 36 48 49 64 44 79 56 64 70 48 49" stroke="#b0d8ff" stroke-width="3"/>
+    {[[19,42],[35,36],[48,49],[64,44],[79,56],[64,70]].map(([x,y])=><circle cx={x} cy={y} r="4" fill="#fff5dc"/>)}
+  </g>}
+  {name === 'forecast' && <>
+    <path d="M53 10A32 32 0 1 0 87 49A34 34 0 0 1 53 10" fill="#ffe1a9"/>
+    <path d="M73 11Q73 23 84 23Q73 23 73 35Q73 23 62 23Q73 23 73 11" fill="white"/>
+    <path d="M20 84A12 12 0 0 1 19 60A19 19 0 0 1 57 58A13 13 0 0 1 60 84Z" fill="#525e8d" stroke="#d3e1ff" stroke-width="3.5"/>
+  </>}
+  {name === 'aurora' && <>
+    <linearGradient id={id+'veil'} x1=".45" y1="0" x2=".5" y2="1">
+      <stop stop-color="#8592ff" stop-opacity="0"/><stop offset=".62" stop-color="#7fbaf6"/><stop offset="1" stop-color="#7fffd5"/>
+    </linearGradient>
+    <path d="M5 16H95V54Q82 79 70 59C38 16 55 89 5 79Z" fill={url('veil')}/>
+    <path d="M10 90 30 70 38 75 59 52 91 90" stroke="#b7dadf" stroke-width="4" fill="#0c1c28"/>
+  </>}
+  {name === 'compass' && <g transform="translate(50 50)">
+    <circle r="39" stroke-width="3" stroke="#bdcbee"/>
+    <circle r="33" stroke="#8294b9" stroke-dasharray="1 7" stroke-width="5"/>
+    <path d="M16 -25 8 6 -8 -6Z" fill="#ff907e"/>
+    <path d="M-16 25 8 6 -8 -6Z" fill="#c9ceea"/>
+  </g>}
+</svg>
+<script>
+  import { getLunarDetails } from '../utils/astronomy-engine';
+  import { moonSvgPath } from '../utils/moon-path';
+
+  const moons = document.querySelectorAll('[data-moon-lit]');
+  if (moons.length) {
+    const caption = document.querySelector<HTMLElement>('[data-lunar-caption]');
+    const updateMoon = () => {
+      // Use the Moon tool's convention of 21:00 on the visitor's local date.
+      const date = new Date();
+      date.setHours(21, 0, 0, 0);
+      const moon = getLunarDetails(date);
+      moons.forEach(path => path.setAttribute('d', moonSvgPath(moon.phaseAngleDeg)));
+      if (caption) {
+        const display = new Intl.NumberFormat(document.documentElement.lang, { style: 'percent' }).format(moon.illuminationPercent / 100);
+        caption.textContent = caption.dataset.lunarCaption!.replace('%', display);
+        caption.hidden = false;
+      }
+    };
+    updateMoon();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateMoon(); });
+  }
+</script>
+<style>
+  .astro-glyph { flex: none; display: block; }
+</style>

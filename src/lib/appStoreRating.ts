@@ -38,7 +38,10 @@ const unavailableRating = (requestedCountry: string): AppStoreRating => ({
   source: 'unavailable',
 });
 
-const ratingCache = new Map<string, Promise<AppStoreRating>>();
+// Every locale displays the same US storefront data. Share the lookup across
+// one static build, keeping number formatting and attribution locale-specific.
+type StoreSnapshot = { ratingValue: number; ratingCount: number };
+let storefront: Promise<StoreSnapshot | null> | undefined;
 
 const formatRating = (rating: number) => (Math.round(rating * 10) / 10).toFixed(1);
 
@@ -55,51 +58,36 @@ const normalizeLanguage = (language: string) => language.toLowerCase();
 export const getAppStoreRating = async (language = 'en'): Promise<AppStoreRating> => {
   const normalizedLanguage = normalizeLanguage(language);
   const requestedCountry = countryByLanguage[normalizedLanguage] || 'US';
-  const cacheKey = `${normalizedLanguage}:${requestedCountry}`;
-
-  if (!ratingCache.has(cacheKey)) {
-    ratingCache.set(cacheKey, resolveDisplayRating(normalizedLanguage, requestedCountry));
-  }
-
-  return ratingCache.get(cacheKey)!;
+  const usRating = await (storefront ??= fetchAppStoreRating());
+  if (!usRating || usRating.ratingCount < MIN_LOCAL_RATING_COUNT) return unavailableRating(requestedCountry);
+  return {
+    country: 'US',
+    requestedCountry,
+    isReference: requestedCountry !== 'US',
+    ...usRating,
+    displayValue: formatRating(usRating.ratingValue),
+    displayCount: formatCount(usRating.ratingCount, normalizedLanguage),
+    source: 'app-store',
+  };
 };
 
-const resolveDisplayRating = async (
-  language: string,
-  requestedCountry: string,
-): Promise<AppStoreRating> => {
-  const usRating = await fetchAppStoreRating(language, 'US', requestedCountry);
-  if (
-    usRating.source === 'app-store'
-    && typeof usRating.ratingCount === 'number'
-    && usRating.ratingCount >= MIN_LOCAL_RATING_COUNT
-  ) {
-    return {
-      ...usRating,
-      isReference: requestedCountry !== 'US',
-    };
-  }
-
-  return unavailableRating(requestedCountry);
-};
-
-const fetchAppStoreRating = async (
-  language: string,
-  country: string,
-  requestedCountry: string,
-): Promise<AppStoreRating> => {
+const fetchAppStoreRating = async (): Promise<StoreSnapshot | null> => {
   try {
-    const url = `https://itunes.apple.com/lookup?id=${APP_STORE_ID}&country=${country}`;
-    const response = await fetch(url, {
+    const url = `https://itunes.apple.com/lookup?id=${APP_STORE_ID}&country=US`;
+    const lookup = () => fetch(url, {
       headers: {
         accept: 'application/json',
       },
       signal: AbortSignal.timeout(5000),
     });
 
-    if (!response.ok) {
-      return unavailableRating(requestedCountry);
-    }
+    // All languages share this lookup. Retry one connection failure or
+    // timeout, never an HTTP error or an invalid storefront response.
+    const response = await lookup().catch(error => {
+      if (error instanceof TypeError || error?.name === 'TimeoutError') return lookup();
+      throw error;
+    });
+    if (!response.ok) return null;
 
     const payload = await response.json() as {
       results?: Array<{
@@ -111,25 +99,10 @@ const fetchAppStoreRating = async (
     const ratingValue = Number(app?.averageUserRating);
     const ratingCount = Number(app?.userRatingCount);
 
-    if (!Number.isFinite(ratingValue) || ratingValue <= 0 || ratingValue > 5) {
-      return unavailableRating(requestedCountry);
-    }
-
-    const normalizedRatingCount = Number.isFinite(ratingCount) && ratingCount >= 0
-      ? ratingCount
-      : null;
-
-    return {
-      country,
-      requestedCountry,
-      isReference: false,
-      ratingValue,
-      ratingCount: normalizedRatingCount,
-      displayValue: formatRating(ratingValue),
-      displayCount: normalizedRatingCount === null ? '' : formatCount(normalizedRatingCount, language),
-      source: 'app-store',
-    };
+    if (!Number.isFinite(ratingValue) || ratingValue <= 0 || ratingValue > 5) return null;
+    if (!Number.isFinite(ratingCount) || ratingCount < 0) return null;
+    return { ratingValue, ratingCount };
   } catch {
-    return unavailableRating(requestedCountry);
+    return null;
   }
 };

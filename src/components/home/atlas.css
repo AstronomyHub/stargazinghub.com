@@ -1,0 +1,118 @@
+.night-home .night-tour {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  margin-block: clamp(30px,4vw,70px);
+  border: none;
+  padding: 0;
+}
+.night-tour::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -5% 0;
+  mask-image: linear-gradient(transparent,#000 19% 82%,transparent);
+  background: linear-gradient(90deg,#080a17 0%,#090d20d9 28%,transparent 67%),
+    radial-gradient(ellipse 50% 59% at 68% 45%,#142949e0,#0b1023dd 85%),
+    url('/images/home/alpine-sky.webp') 60% 29% / cover;
+}
+.finder-layout {
+  display: grid;
+  grid-template-columns: 39% minmax(0,1fr);
+  grid-template-rows: auto 1.42fr auto 1fr;
+  position: relative;
+  min-height: clamp(650px,55vw,840px);
+  align-items: start;
+  padding-block: clamp(38px,4vw,65px);
+}
+.finder-select { display: flex; grid-row: 1; grid-column: 1; width: max-content; max-width: 140%; gap: clamp(18px,3vw,52px); z-index: 1; }
+.finder-select button, .finder-tools [data-artwork] {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 0;
+  border: none;
+  color: var(--night-muted);
+  background: transparent;
+  text-align: left;
+  line-height: 1.3;
+}
+.finder-select button { overflow-wrap: anywhere; border-bottom: 2px solid transparent; font-weight: 500; }
+.finder-select button[aria-pressed=true] { color: #ffda9e; border-color: currentColor; }
+.finder-select button:hover, .finder-tools [data-artwork]:hover { color: white; }
+.finder-intro, .finder-tools, .finder-links { grid-column: 1; position: relative; z-index: 1; }
+.finder-intro { align-self: end; padding-top: 44px; }
+.finder-intro .night-eyebrow { display: flex; align-items: center; gap: 14px; color: #ffda9e; font-size: 14px; }
+.finder-intro .night-eyebrow::before { content: ''; height: 1px; width: 30px; background: currentColor; }
+.night-home .finder-intro h2 { font-size: clamp(36px,3.9vw,59px); letter-spacing: -.04em; line-height: 1.16; margin-block: 18px; }
+.night-home:lang(zh) .finder-intro h2 { font-size: clamp(32px,3.55vw,51px); letter-spacing: 0; }
+.finder-intro .night-lead { max-width: 24em; color: #c6cde2; }
+.finder-tools, .finder-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0 24px; }
+.finder-tools { margin: 28px 0 16px; }
+.finder-tools [data-trace] { background: #ffda9e; min-height: 48px; color: #131326; font-size: 16px; font-weight: 600; }
+.finder-tools [data-trace]:hover { background: #ffe8bf; }
+.finder-tools [data-trace][aria-pressed=true] { box-shadow: 0 0 32px #ffcb6a42; }
+.finder-tools [data-artwork] { font-size: 14px; gap: 9px; overflow-wrap: anywhere; }
+.finder-tools [data-artwork] span {
+  background: #555c72; display: inline-flex; padding: 3px; width: 34px; border-radius: 20px; flex: none;
+}
+.finder-tools [data-artwork] span::after { content: ''; border-radius: 50%; width: 14px; height: 14px; background: #fff; }
+.finder-tools [data-artwork][aria-pressed=true] span { background: #ffda9e; }
+.finder-tools [data-artwork][aria-pressed=true] span::after { background: #181b30; transform: translateX(14px); }
+.finder-links a { margin: 0; gap: 8px; }
+.finder-disc {
+  position: relative;
+  align-self: stretch;
+  grid-column: 2;
+  grid-row: 1/5;
+  margin: -4% -12% -4% -5%;
+  user-select: none;
+}
+.finder-disc canvas, .fallback-sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+.finder-disc canvas { mix-blend-mode: screen; cursor: pointer; mask-image: radial-gradient(ellipse,#000 62%,transparent 76%); }
+.finder-disc span {
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: clamp(13px,1.25vw,19px);
+  color: #ffdb98;
+  text-shadow: 0 1px 6px #02020e, 0 0 8px #000;
+}
+.finder-disc span:first-of-type { color: #fff; }
+.atlas-credit {
+  grid-column: 2;
+  grid-row: 4;
+  align-self: end;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #a7adc2;
+  z-index: 1;
+  padding-block: 8px;
+}
+.atlas-credit svg { width: 12px; transform: rotate(-45deg); }
+.atlas-credit:hover { color: white; }
+.night-tour:not([data-interactive]) :is(.finder-tools,.finder-select,canvas,[data-star-name]),
+.night-tour[data-interactive] .fallback-sky { visibility: hidden; }
+@media (max-width: 860px) {
+  .night-tour::before { background-position: center; background-image: radial-gradient(ellipse at 50% 55%,#101d3ac7,#080b18 72%),url('/images/home/alpine-sky.webp'); }
+  .finder-layout { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 0; }
+  .finder-select { gap: 4px; width: 100%; justify-content: space-between; }
+  .finder-select button { flex: 1; flex-direction: column; font-size: 14px; gap: 5px; text-align: center; padding-block: 8px; overflow-wrap: anywhere; }
+  .finder-intro { align-self: center; padding-top: 26px; }
+  .finder-intro .night-eyebrow { display: none; }
+  .night-home .finder-intro h2, .night-home:lang(zh) .finder-intro h2 { font-size: clamp(27px,7vw,36px); margin: 0 0 12px; }
+  .finder-intro .night-lead { font-size: 16px; margin: auto; text-wrap: balance; }
+  .finder-disc { width: min(100vw,540px); aspect-ratio: 1.06; margin: 5px auto 0; align-self: center; }
+  .finder-disc span { font-size: 13px; }
+  .finder-tools,.finder-links { justify-content: center; gap: 0 18px; }
+  .finder-tools { margin: 6px 0; }
+  .finder-tools [data-trace] { font-size: 15px; padding-inline: 15px; white-space: normal; }
+  .finder-links a { font-size: 14px; }
+  .atlas-credit { align-self: center; font-size: 11px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .night-home:not(:has(.orbit-toggle[data-paused])) [data-artwork] span::after { transition: transform .2s; }
+}

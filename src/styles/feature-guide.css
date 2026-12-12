@@ -1,0 +1,62 @@
+.content-page .feature-hero {
+  --backdrop: url('/images/home/aurora-lake.webp');
+  padding-block: 28px 48px;
+  background: linear-gradient(90deg,#070a14ef,#070b18aa 53%,#090b2114),
+    linear-gradient(0deg,var(--night-bg),transparent 42%), var(--backdrop) center 64% / cover;
+}
+.content-page .feature-hero[data-scene="sky"] { --backdrop: url('/images/home/alpine-sky.webp'); }
+.content-page .feature-hero[data-scene="orbit"] { --backdrop: url('/images/home/orbit.webp'); }
+.content-page .feature-hero[data-scene="photo"] {
+  --backdrop: url('/images/home/hero-night.webp');
+  background: radial-gradient(ellipse at 78% 40%,#ab765050,transparent 56%),
+    linear-gradient(0deg,var(--night-bg),#10132966 24%,#07091855),
+    var(--backdrop) center 62% / cover;
+}
+.content-page .feature-hero .sg-breadcrumb { margin-bottom: 24px; }
+.content-page .feature-hero .sg-detail-hero-grid { gap: 6%; }
+.content-page .feature-hero[data-scene="photo"] .sg-detail-hero-grid { grid-template-columns: 1.12fr 1fr; }
+.guide-copy { padding-bottom: 4%; }
+.content-page .guide-copy .sg-subpage-title { overflow-wrap: anywhere; font-size: clamp(38px,4.6vw,60px); line-height: 1.13; }
+.content-page .guide-copy .sg-subpage-title:lang(zh) { line-height: 1.22; letter-spacing: -.02em; }
+.guide-copy .sg-subpage-title span { display: block; font-size: .53em; font-weight: 500; letter-spacing: -.01em; color: #e6d5c5; margin: 9px 0 0 -.4em; }
+.content-page .guide-copy .sg-eyebrow { display: flex; gap: 12px; align-items: center; margin: 0 0 20px; font-size: 14px; font-weight: 550; letter-spacing: .05em; }
+.guide-copy .astro-glyph { width: 38px; height: 38px; }
+.guide-copy .sg-subpage-lead { text-wrap: pretty; }
+.content-page .feature-hero .sg-detail-screen { box-shadow: 0 16px 60px #02050d80; }
+.content-page .feature-hero .sg-detail-figure figcaption { color: #d4dbef; text-wrap: pretty; }
+.content-page .guide-body { padding: 0 0 48px; }
+.guide-grid { padding-block: 52px 24px; border-top: 1px solid var(--night-line); display: grid; grid-template-columns: 1.15fr 1fr; gap: 7%; }
+.guide-grid:has(figure) { grid-template-columns: 21% 1.1fr 1fr; gap: 5%; }
+.content-page .guide-grid h2 { margin: 0 0 26px; font-size: clamp(25px,2.5vw,34px); }
+.guide-grid li { display: flex; gap: 18px; color: var(--night-muted); line-height: 1.7; text-wrap: pretty; }
+.guide-grid li+li { margin-top: 18px; }
+.guide-steps li span { color: #ffda9e; font-variant-numeric: tabular-nums; font-size: 14px; margin-top: 2px; }
+.guide-grid aside li::before { content: ''; flex: none; width: 6px; height: 6px; background: #bcceff; transform: rotate(45deg); margin-top: .68em; }
+.guide-resources a { border-block: 1px solid var(--night-line); background: linear-gradient(120deg,#171a31,transparent); transition: border-color .2s; }
+.guide-resources a:hover { border-color: var(--night-accent); }
+@media (max-width: 960px) {
+  .guide-grid:has(figure) { grid-template-columns: 32% 1fr; gap: 32px; }
+  .guide-grid figure { grid-row: span 2; }
+}
+@media (max-width: 850px) {
+  .content-page .feature-hero[data-scene="photo"] { --backdrop: url('/images/tools/hero-night.webp'); }
+  .content-page .feature-hero[data-scene="sky"] { --backdrop: url('/images/tools/alpine-sky.webp'); }
+  .content-page .feature-hero[data-scene="orbit"] { --backdrop: url('/images/home/orbit-mobile.webp'); }
+  .content-page .feature-hero[data-scene="aurora"] { --backdrop: url('/images/tools/aurora-lake.webp'); }
+  .content-page .feature-hero .sg-detail-hero-grid, .content-page .feature-hero[data-scene="photo"] .sg-detail-hero-grid { grid-template-columns: 100%; gap: 28px; }
+  .content-page .feature-hero { padding: 20px 0 32px; }
+  .content-page .feature-hero .sg-breadcrumb { margin-bottom: 20px; }
+  .content-page .guide-copy .sg-eyebrow { margin-bottom: 14px; }
+  .content-page [data-scene="photo"] .guide-copy .sg-eyebrow:has(svg) { display: none; }
+  .content-page .guide-copy .sg-subpage-title { font-size: clamp(33px,8.9vw,43px); }
+  .content-page .guide-copy .sg-subpage-title span { margin-top: 4px; }
+  .guide-copy { padding: 0; }
+  .content-page .guide-copy .sg-subpage-lead { margin-top: 14px; }
+  .content-page .guide-copy .night-stores { margin: 18px 0 0; }
+  .content-page .guide-copy .sg-reviewed { margin-top: 10px; }
+}
+@media (max-width: 680px) {
+  .guide-grid, .guide-grid:has(figure) { grid-template-columns: 100%; gap: 34px; padding-block: 32px 0; }
+  .guide-grid figure { order: 1; }
+  .content-page .guide-grid h2 { margin-bottom: 18px; }
+}

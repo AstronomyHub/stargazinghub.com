@@ -1,0 +1,97 @@
+---
+import { fieldGuide } from '../i18n/fieldGuide';
+interface Props { lang: string; featured?: boolean }
+const { lang, featured = false } = Astro.props;
+const [, hint, original, identified] = fieldGuide(lang).photo;
+const edge = featured ? 28 : 22;
+---
+<div class="comparison" data-comparison data-featured={featured || undefined}>
+    {/* Matching 730 × 740 crops at 1 s and 5 s of the existing App recording,
+        public/press/video-source/03-photo-recognition.mov. */}
+    <div class="photo-frame" style={`--edge: ${edge}%`}>
+      {['original','identified'].map((name,i) => (
+        <picture>
+          {featured && <source media="(max-width: 540px)" srcset={`/images/tools/${name}.webp`}/>}
+          <img width="730" height="740" src={`/images/home/${name}.webp`} alt={i ? identified : original}
+            loading={featured ? "eager" : "lazy"} fetchpriority={featured ? "high" : "auto"} decoding="async"/>
+        </picture>
+      ))}
+      <span aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none">
+          <path d="m15 15-5 5 5 5m10-10 5 5-5 5"/>
+        </svg>
+      </span>
+      <input type="range" min="0" max="100" value={edge} aria-label={original+' / '+identified} aria-describedby="photo-hint"/>
+    </div>
+    <div class="photo-modes">
+      <button type="button" data-view="100">{original}</button>
+      <button type="button" data-view="0">{identified}</button>
+    </div>
+  {featured && <p class="compare-help" id="photo-hint">{hint}</p>}
+</div>
+<script>
+  for (const photo of document.querySelectorAll<HTMLElement>('[data-comparison]')) {
+    const slider = photo.querySelector('input')!;
+    const frame = photo.querySelector<HTMLElement>('.photo-frame')!;
+    const modes = photo.querySelectorAll('button');
+    function update() {
+      const value = slider.valueAsNumber;
+      frame.style.setProperty('--edge',value+'%');
+      slider.setAttribute('aria-valuetext', modes[0]!.textContent+' '+value+'% / '+modes[1]!.textContent+' '+(100-value)+'%');
+      modes.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.view===slider.value)));
+    }
+    modes.forEach(b => b.addEventListener('click',()=>{slider.value=b.dataset.view!; update();}));
+    slider.addEventListener('input',update);
+    update();
+    photo.classList.add('can-compare');
+
+    // An introductory sweep stops as soon as the visitor takes control.
+    if (photo.hasAttribute('data-featured') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const stop = () => photo.classList.remove('previewing');
+      photo.addEventListener('pointerdown', stop, {once:true});
+      photo.addEventListener('focusin', stop, {once:true});
+      photo.addEventListener('animationend', stop, {once:true});
+      photo.classList.add('previewing');
+    }
+  }
+</script>
+<style>
+  .photo-frame { position: relative; aspect-ratio: 730/740; border-radius: 20px; overflow: hidden; box-shadow: 0 14px 48px #040719cc; }
+  .photo-frame img, .photo-frame input { position: absolute; width: 100%; height: 100%; margin: 0; inset: 0; }
+  .photo-frame picture+picture img { clip-path: inset(0 0 0 var(--edge)); }
+  .photo-frame input { opacity: 0; cursor: ew-resize; touch-action: pan-y; appearance: none; }
+  .photo-frame input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+  .photo-frame input::-moz-range-thumb { width: 1px; height: 100%; border: 0; }
+  .photo-frame:focus-within { outline: 2px solid #fbd698; outline-offset: 5px; }
+  .photo-frame span { position: absolute; inset: 0; transform: translateX(var(--edge)); pointer-events: none; }
+  .photo-frame span::before { content: ""; position: absolute; inset: 0 auto 0 -1px; width: 2px; background: white; box-shadow: 0 0 8px #12131d; }
+  .photo-frame svg { max-width: none; position: absolute; top: 58%; left: 0; transform: translate(-50%,-50%); border-radius: 50%; color: #080a17; background: white; box-shadow: 0 2px 16px #11142555; }
+  .comparison:has([aria-pressed=true]) .photo-frame span::before { display: none; }
+  .comparison:has([data-view="0"][aria-pressed=true]) .photo-frame svg { transform: translate(0,-50%); }
+  .comparison:has([data-view="100"][aria-pressed=true]) .photo-frame svg { transform: translate(-100%,-50%); }
+  .photo-modes { display: flex; align-items: center; justify-content: space-between; }
+  .photo-modes::before { content: ''; height: 1px; margin-inline: 12px; background: var(--night-line); flex: 1; }
+  .photo-modes button { color: var(--night-muted); font-size: 14px; padding: 13px 0; }
+  .photo-modes button:first-child { order: -1; }
+  .photo-modes button:is(:hover,[aria-pressed=true]) { color: #ffda9e; }
+  .comparison:not(.can-compare) :is(input,.photo-modes,span) { visibility: hidden; }
+  .comparison[data-featured] { position: relative; width: min(100%,465px); margin-inline: auto; }
+  .comparison[data-featured] .photo-frame { outline: 1px solid #fee3cc54; outline-offset: 4px; border-radius: 15px; box-shadow: 0 24px 65px #05091999; }
+  .comparison[data-featured] .photo-frame:focus-within { outline: 2px solid #ffda9e; }
+  .comparison[data-featured] .photo-modes { position: relative; margin-top: 6px; }
+  .comparison[data-featured] button { font-weight: 550; color: #f1f3ff; min-height: 44px; }
+  .comparison[data-featured] button:is(:hover,[aria-pressed=true]) { color: #ffda9e; }
+  .compare-help { color: var(--night-muted); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+  .comparison:not(.can-compare) .compare-help { visibility: hidden; }
+  @media (max-width: 800px) {
+    .photo-frame { border-radius: 14px; }
+    .photo-frame svg { width: 34px; height: 34px; }
+    .photo-modes button { padding-block: 10px; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .previewing picture+picture img { animation: uncover 1.9s cubic-bezier(.5,0,.15,1) both; }
+    .previewing .photo-frame span { animation: slide 1.9s cubic-bezier(.5,0,.15,1) both; }
+  }
+  @keyframes slide { 0%,15% { transform: translateX(88%); } 73% { transform: translateX(19%); } to { transform: translateX(var(--edge)); } }
+  @keyframes uncover { 0%,15% { clip-path: inset(0 0 0 88%); } 73% { clip-path: inset(0 0 0 19%); } to { clip-path: inset(0 0 0 var(--edge)); } }
+</style>

@@ -128,7 +128,7 @@ const structuredData = [
         </div>
 
         <div class="feature-catalog">
-          {spotlightFeatures.map((feature, index) => {
+          {spotlightFeatures.map((feature) => {
             const media = spotlightMedia[feature.slug];
 
             if (!media) {
@@ -150,7 +150,7 @@ const structuredData = [
                       width="1080"
                       height="1920"
                       class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                      loading={index < 2 ? 'eager' : 'lazy'}
+                      loading="lazy" fetchpriority="low"
                       decoding="async"
                     />
                   </div>

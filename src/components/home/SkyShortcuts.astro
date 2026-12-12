@@ -1,0 +1,47 @@
+---
+import Direction from '../Direction.astro';
+import AstroGlyph from '../AstroGlyph.astro';
+import { growthPath, toolPath } from '../../data/growthHub';
+import { getAccessibilityUi } from '../../i18n/marketing';
+interface Props { lang: string; }
+const { lang } = Astro.props;
+
+type ShortcutCopy = {
+  moon: [string, string];
+  galaxy: [string, string];
+  meteors: [string, string];
+  sites: [string, string];
+};
+const labels: Record<string, ShortcutCopy> = {
+  en: { moon: ['Moon Phase', '% illuminated'], galaxy: ['Milky Way Calendar', 'Find viewing windows'], meteors: ['Meteor Showers', 'Check peak dates'], sites: ['Dark Sky Sites', 'Explore 40 destinations'] },
+  zh: { moon: ['今日月相', '月面照明比例 %'], galaxy: ['银河日历', '查找银心可见时段'], meteors: ['流星雨指南', '查看极大日期'], sites: ['暗空观星地', '探索 40 处观星胜地'] },
+  'zh-tw': { moon: ['今日月相', '月面照明比例 %'], galaxy: ['銀河日曆', '查詢銀心可見時段'], meteors: ['流星雨指南', '查看極大日期'], sites: ['暗空觀星地', '探索 40 個觀星地點'] },
+  ja: { moon: ['今日の月相', '輝面比 %'], galaxy: ['天の川カレンダー', '見える時間を調べる'], meteors: ['流星群ガイド', '極大日を調べる'], sites: ['星空スポット', '世界の40か所を探索'] },
+  ko: { moon: ['오늘의 달', '조명 비율 %'], galaxy: ['은하수 달력', '관측 시간 확인'], meteors: ['유성우', '극대일 확인'], sites: ['별 관측지', '명소 40곳 둘러보기'] },
+  de: { moon: ['Mondphase', '% beleuchtet'], galaxy: ['Milchstraßenkalender', 'Sichtbarkeit prüfen'], meteors: ['Meteorschauer', 'Höhepunkte finden'], sites: ['Dark-Sky-Orte', '40 Reiseziele erkunden'] },
+  fr: { moon: ['Phase lunaire', '% éclairée'], galaxy: ['Voie lactée', 'Calendrier de visibilité'], meteors: ['Pluies de météores', 'Dates des pics'], sites: ['Ciel étoilé', 'Explorer 40 destinations'] },
+  es: { moon: ['Fase lunar', '% iluminada'], galaxy: ['Vía Láctea', 'Calendario de visibilidad'], meteors: ['Lluvias de meteoros', 'Fechas de máxima actividad'], sites: ['Cielos oscuros', 'Explora 40 destinos'] },
+  it: { moon: ['Fase lunare', '% illuminata'], galaxy: ['Via Lattea', 'Calendario di visibilità'], meteors: ['Sciami meteorici', 'Date dei picchi'], sites: ['Cieli bui', 'Esplora 40 mete'] },
+  nl: { moon: ['Maanfase', '% verlicht'], galaxy: ['Melkwegkalender', 'Bekijk de zichtbaarheid'], meteors: ['Meteorenzwermen', 'Bekijk piekdata'], sites: ['Donkere plekken', 'Ontdek 40 bestemmingen'] },
+  pl: { moon: ['Faza Księżyca', 'Oświetlenie %'], galaxy: ['Droga Mleczna', 'Kalendarz widoczności'], meteors: ['Roje meteorów', 'Sprawdź daty maksimum'], sites: ['Ciemne niebo', 'Odkryj 40 miejsc'] },
+  ru: { moon: ['Фаза Луны', 'Освещено %'], galaxy: ['Млечный Путь', 'Календарь видимости'], meteors: ['Метеорные потоки', 'Даты максимумов'], sites: ['Тёмное небо', '40 мест для наблюдений'] },
+};
+const copy = labels[lang] ?? labels.en!;
+const shortcuts = [
+  { key: 'moon', href: toolPath(lang, '/tools/moon-phase/') },
+  { key: 'galaxy', href: toolPath(lang, '/tools/milky-way-calendar/') },
+  { key: 'meteors', href: toolPath(lang, '/meteor-showers/') },
+  { key: 'sites', href: growthPath(lang, '/destinations/') },
+] as const;
+---
+<nav class="sky-shortcuts night-container" aria-label={getAccessibilityUi(lang).primaryNavigation}>
+  {shortcuts.map(({ key, href }) => (
+    <a href={href}>
+      <AstroGlyph name={key} />
+      <span><strong>{copy[key][0]}</strong>
+        {key === 'moon' ? <small data-lunar-caption={copy.moon[1]} hidden></small> : <small>{copy[key][1]}</small>}
+      </span>
+      <Direction />
+    </a>
+  ))}
+</nav>

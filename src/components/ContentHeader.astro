@@ -1,6 +1,6 @@
 ---
-import { Image } from 'astro:assets';
-import icon from '../assets/icon.webp';
+import AppIcon from './AppIcon.astro';
+import Direction from './Direction.astro';
 import { translations } from '../i18n/ui';
 import { getAccessibilityUi, getMarketingUi } from '../i18n/marketing';
 import { websiteLocales } from '../data/appKnowledge';
@@ -8,60 +8,82 @@ import { getCompass, compassPath } from '../data/compassContent';
 import { featurePath, faqPath, navCompareLabel, navToolsLabel } from '../data/localizedFeatures';
 import { getGrowthNavLabels, growthPath, toolPath } from '../data/growthHub';
 import { compassToolsPath } from '../data/compassExtras';
-interface Props { lang: string; }
-const { lang } = Astro.props;
-const t = translations[lang as keyof typeof translations] || translations.en;
+
+interface Props { lang: string; home?: boolean; }
+const { lang, home = false } = Astro.props;
+const t = translations[lang] || translations.en;
 const a11y = getAccessibilityUi(lang);
 const ui = getMarketingUi(lang);
-const locale = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
+const locale = websiteLocales.find((item) => item.code === lang) || websiteLocales[0]!;
 const path = Astro.url.pathname;
 const isCompass = path.includes('/compass-altimeter');
-const isMarketing = isCompass || path.includes('/features') || path.includes('/faq') || path.includes('/compare') || path.includes('/tools') || path.includes('/events') || path.includes('/meteor-showers') || path.includes('/destinations') || path.includes('/sky') || path.includes('/stargazing-weather-app-android');
+const hasDownload = home || isCompass || /\/(features|faq|compare|tools|events|meteor-showers|destinations|sky|stargazing-weather-app-android)(\/|$)/.test(path);
 const compass = getCompass(lang);
-const growthNav = getGrowthNavLabels(lang);
-const currentCompassToolsPath = compassToolsPath(lang);
+const nav = getGrowthNavLabels(lang);
+const primary: [string, string][] = isCompass ? [
+  [compassToolsPath(lang), navToolsLabel(lang)],
+  [growthPath(lang, '/destinations/'), nav.destinations],
+  [locale.path, compass.backToHub],
+] : [
+  [home ? '#features' : featurePath(lang), t.navbar.features],
+  [toolPath(lang, '/tools/'), nav.tools],
+  [toolPath(lang, '/events/'), nav.events],
+  [growthPath(lang, '/destinations/'), nav.destinations],
+  [growthPath(lang, '/sky/'), nav.sky],
+];
+const extra: [string, string][] = isCompass ? [] : [
+  [toolPath(lang, '/meteor-showers/'), nav.meteors],
+  ['/compare/', navCompareLabel(lang)],
+  [faqPath(lang), 'FAQ'],
+];
+const current = (href: string) => path === href || (href !== locale.path && path.startsWith(href)) ? 'page' : undefined;
 ---
-<header class="content-header">
+<header class:list={['site-header', { 'content-header': !home }]}>
   <div class="night-container night-nav">
     <a class="night-brand" href={isCompass ? compassPath(lang) : locale.path}>
-      {isCompass ? <img src="/compass/icon.png" alt="" width="34" height="34" /> : <Image src={icon} alt="" width={34} height={34} />}
+      {isCompass ? <img src="/compass/icon.png" alt="" width="34" height="34" /> : <AppIcon loading="eager" />}
       <span>{isCompass ? compass.title.split(/[:：·]/)[0].trim() : t.brand.name}</span>
     </a>
-    <nav aria-label={a11y.primaryNavigation}>
-      {isCompass ? <>
-        <a class="content-nav-link" href={currentCompassToolsPath} aria-current={path.includes('/tools') ? 'page' : undefined}>{navToolsLabel(lang)}</a>
-        <a class="content-nav-link" href={growthPath(lang, '/destinations/')} aria-current={path.includes('/destinations') ? 'page' : undefined}>{growthNav.destinations}</a>
-        <a class="content-nav-link" href={locale.path}>{compass.backToHub}</a>
-      </> : <>
-        <a class="content-nav-link" href={featurePath(lang)} aria-current={path.includes('/features') ? 'page' : undefined}>{t.navbar.features}</a>
-        <a class="content-nav-link" href={toolPath(lang, '/tools/')} aria-current={path.includes('/tools') ? 'page' : undefined}>{growthNav.tools}</a>
-        <a class="content-nav-link" href={toolPath(lang, '/events/')} aria-current={path.includes('/events') ? 'page' : undefined}>{growthNav.events}</a>
-        <a class="content-nav-link" href={toolPath(lang, '/meteor-showers/')} aria-current={path.includes('/meteor-showers') ? 'page' : undefined}>{growthNav.meteors}</a>
-        <a class="content-nav-link" href={growthPath(lang, '/destinations/')} aria-current={path.includes('/destinations') ? 'page' : undefined}>{growthNav.destinations}</a>
-        <a class="content-nav-link" href={growthPath(lang, '/sky/')} aria-current={path.includes('/sky') ? 'page' : undefined}>{growthNav.sky}</a>
-        <a class="content-nav-link" href="/compare/" aria-current={path.includes('/compare') ? 'page' : undefined}>{navCompareLabel(lang)}</a>
-        <a class="content-nav-link" href={faqPath(lang)} aria-current={path.includes('/faq') ? 'page' : undefined}>FAQ</a>
-      </>}
-      <button class="night-language-trigger" type="button" data-language-open aria-label={`${ui.languages} · ${locale.name}`} aria-haspopup="dialog" aria-controls="language-picker">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>{locale.name}</span>
-      </button>
-      <a class="night-button" href={isMarketing ? '#download' : `${locale.path}#download`}>{t.navbar.download}<span aria-hidden="true">↓</span></a>
+    <nav class="site-links" aria-label={a11y.primaryNavigation}>
+      {primary.map(([href, label]) => <a href={href} aria-current={current(href)}>{label}</a>)}
     </nav>
+    <div class="site-actions">
+      <button class="night-language-trigger" type="button" data-language-open aria-label={`${ui.languages} · ${locale.name}`} aria-haspopup="dialog" aria-controls="language-picker">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.4 12h19.2"/></svg>
+        <span>{lang === 'zh-tw' ? '繁中' : lang === 'zh' ? '简中' : lang.toUpperCase()}</span>
+        <svg class="language-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+      </button>
+      <a class="night-button" href={hasDownload ? '#download' : `${locale.path}#download`}>
+        {t.navbar.download}
+        <Direction down />
+      </a>
+      <details class:list={['site-menu', { 'mobile-only': home || isCompass }]}>
+        <summary aria-label={a11y.primaryNavigation}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </summary>
+        <nav aria-label={a11y.primaryNavigation}>
+          {[...primary, ...extra].map(([href, label], index) => (
+            <a class:list={{'mobile-only': index < primary.length}} href={href} aria-current={current(href)}>{label}<Direction /></a>
+          ))}
+        </nav>
+      </details>
+    </div>
   </div>
-  <nav class="content-mobile-strip" aria-label={a11y.primaryNavigation}>
-    {isCompass ? <>
-      <a href={currentCompassToolsPath} aria-current={path.includes('/tools') ? 'page' : undefined}>{navToolsLabel(lang)}</a>
-      <a href={growthPath(lang, '/destinations/')} aria-current={path.includes('/destinations') ? 'page' : undefined}>{growthNav.destinations}</a>
-      <a href={locale.path}>{compass.backToHub}</a>
-    </> : <>
-      <a href={featurePath(lang)} aria-current={path.includes('/features') ? 'page' : undefined}>{t.navbar.features}</a>
-      <a href={toolPath(lang, '/tools/')} aria-current={path.includes('/tools') ? 'page' : undefined}>{growthNav.tools}</a>
-      <a href={toolPath(lang, '/events/')} aria-current={path.includes('/events') ? 'page' : undefined}>{growthNav.events}</a>
-      <a href={toolPath(lang, '/meteor-showers/')} aria-current={path.includes('/meteor-showers') ? 'page' : undefined}>{growthNav.meteors}</a>
-      <a href={growthPath(lang, '/destinations/')} aria-current={path.includes('/destinations') ? 'page' : undefined}>{growthNav.destinations}</a>
-      <a href={growthPath(lang, '/sky/')} aria-current={path.includes('/sky') ? 'page' : undefined}>{growthNav.sky}</a>
-      <a href="/compare/" aria-current={path.includes('/compare') ? 'page' : undefined}>{navCompareLabel(lang)}</a>
-      <a href={faqPath(lang)} aria-current={path.includes('/faq') ? 'page' : undefined}>FAQ</a>
-    </>}
-  </nav>
 </header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.site-menu');
+  if (menu) {
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Element && !event.target.closest('.site-menu summary')) menu.open = false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    menu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+    });
+  }
+</script>

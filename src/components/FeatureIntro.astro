@@ -1,0 +1,71 @@
+---
+import AstroGlyph from './AstroGlyph.astro';
+import PhotoComparison from './PhotoComparison.astro';
+import '../styles/feature-guide.css';
+
+interface Props {
+  lang: string;
+  slug: string;
+  copy: { title: string; shortTitle: string; summary: string; capabilities: readonly string[]; useCases: readonly string[] };
+  media: { src: string; alt: string; caption: string; width: number; height: number };
+  capabilitiesTitle: string;
+  casesTitle: string;
+}
+const { lang, slug, copy, media, capabilitiesTitle, casesTitle } = Astro.props;
+const photo = slug === 'sky-recognition';
+const glyphs = {
+  'sky-map': 'chart', 'sky-recognition': 'camera', 'light-pollution-map': 'sites',
+  'aurora-forecast': 'aurora', '3d-moon': 'moon', 'stargazing-forecast': 'forecast',
+  'meteor-shower-calendar': 'meteors', 'astrophotography-tools': 'camera',
+  'satellite-tracker': 'sites', 'comet-tracker': 'meteors', 'tonights-best': 'saturn',
+  'observing-tools': 'compass', 'sunset-glow-forecast': 'forecast',
+} as const;
+const glyph = glyphs[slug as keyof typeof glyphs] ?? 'chart';
+const sky = ['sky-map', 'tonights-best', 'astrophotography-tools', 'meteor-shower-calendar', 'comet-tracker'].includes(slug);
+const orbit = ['satellite-tracker', '3d-moon', 'light-pollution-map'].includes(slug);
+// Preserve the full localized heading, including the offline qualifier.
+const qualifier = photo ? copy.title.match(/\s*[（(][^()（）]+[）)]$/)?.[0] : undefined;
+---
+<section class="sg-subpage-hero feature-hero" data-scene={photo ? 'photo' : sky ? 'sky' : orbit ? 'orbit' : 'aurora'}>
+  <div class="sg-shell">
+    <slot name="breadcrumb" />
+    <div class="sg-detail-hero-grid night-reveal">
+      <div class="guide-copy">
+        <p class="sg-eyebrow"><AstroGlyph name={glyph} group="feature"/>{copy.shortTitle}</p>
+        <h1 class="sg-subpage-title">{qualifier ? copy.title.slice(0,-qualifier.length) : copy.title}{qualifier && <span>{qualifier}</span>}</h1>
+        <p class="sg-subpage-lead">{copy.summary}</p>
+        <slot />
+      </div>
+      {photo ? <PhotoComparison lang={lang} featured /> : (
+        <figure class="sg-detail-figure">
+          <div class="sg-detail-screen">
+            <img src={media.src} alt={media.alt} width={media.width} height={media.height} loading="eager" fetchpriority="high" decoding="async"/>
+          </div>
+          <figcaption>{media.caption}</figcaption>
+        </figure>
+      )}
+    </div>
+  </div>
+</section>
+<section class="sg-subpage-section guide-body">
+  <div class="sg-shell guide-grid">
+    {photo && <figure class="sg-detail-figure">
+      <div class="sg-detail-screen">
+        <img src={media.src} alt={media.alt} width={media.width} height={media.height} loading="lazy" decoding="async"/>
+      </div>
+      <figcaption>{media.caption}</figcaption>
+    </figure>}
+    <div>
+      <h2>{capabilitiesTitle}</h2>
+      <ul class="guide-steps">
+        {copy.capabilities.map((item,i) => <li><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{item}</li>)}
+      </ul>
+    </div>
+    <aside>
+      <h2>{casesTitle}</h2>
+      <ul>
+        {copy.useCases.map(item => <li>{item}</li>)}
+      </ul>
+    </aside>
+  </div>
+</section>

@@ -67,6 +67,9 @@ for (const file of files(root).filter((f) => f.endsWith('.html'))) {
 
   for (const el of doc.querySelectorAll('a[href], link[href], script[src], img[src], source[src]')) {
     const ref = el.getAttribute('href') || el.getAttribute('src');
+    if (el.localName === 'a' && ref?.startsWith('#') && ref.length > 1 && !ids.has(ref.slice(1))) {
+      report(`missing anchor target ${ref}`);
+    }
     if (!ref || /^(?:#|data:|blob:|mailto:|tel:|javascript:)/i.test(ref)) continue;
     const target = new URL(ref, pageUrl);
     if (['http:', 'https:'].includes(target.protocol) && !resolves(target)) {

@@ -1,0 +1,22 @@
+Stargazing Hub | Orbital scene
+
+The WebGL illustration and its two fallback renders use the following NASA Earth
+Observatory textures. The lighting, atmospheric effects and motion are simulated.
+This scene does not show current cloud cover, sunset times or light pollution.
+
+earth.webp and earth-small.webp
+NASA Earth Observatory, Black Marble 2016, global color map, 3 km.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+
+clouds.webp
+NASA Earth Observatory, The Blue Marble (2002), clouds layer by Reto Stöckli.
+https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/
+
+orbit.webp and orbit-mobile.webp
+Still frames rendered from the same scene with the above textures.
+
+"Stargaze tonight" photograph
+Milky Way and observer, National Park Service / Jacob W. Frank.
+https://www.nps.gov/articles/000/astronomy.htm
+https://www.nps.gov/articles/000/images/20362281009_e3ec7972b2_k.jpg
+The atmospheric shading is an illustration of the sample conditions.

@@ -231,8 +231,16 @@ const structuredDataList = [
 <html lang={documentLanguage} class:list={[isHomepage ? 'home-document' : 'content-document']}>
   <head>
     <meta charset="UTF-8" />
+    {currentPath.endsWith('/features/') && (
+      <link rel="preload" as="image" href="/images/home/aurora-lake.webp" media="(min-width: 701px)" fetchpriority="high" />
+      <link rel="preload" as="image" href="/images/tools/aurora-lake.webp" media="(max-width: 700px)" fetchpriority="high" />
+    )}
+    <link rel="preload" as="font" href="/fonts/dm-sans-latin-wght-normal.woff2" type="font/woff2" crossorigin />
+    {isHomepage && !['zh', 'zh-tw', 'ja', 'ko', 'ru'].includes(lang) && (
+      <link rel="preload" as="font" href="/fonts/instrument-serif-latin-400-italic.woff2" type="font/woff2" crossorigin />
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/images/icon.png" />
+    <link rel="icon" sizes="16x16 32x32 48x48 64x64" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
 
     <!-- Canonical URL -->

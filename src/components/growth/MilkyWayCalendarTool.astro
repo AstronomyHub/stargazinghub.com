@@ -1,4 +1,5 @@
 ---
+import Direction from '../Direction.astro';
 import ContentDownload from '../ContentDownload.astro';
 import EmbedCodeBox from './EmbedCodeBox.astro';
 import Footer from '../Footer.astro';
@@ -13,6 +14,7 @@ import {
   GALACTIC_CORE_RA_HOURS,
 } from '../../utils/astronomy-engine';
 import '../../styles/growth-hub.css';
+import '../../styles/instruments.css';
 
 interface Props {
   lang: string;
@@ -25,11 +27,15 @@ const t = translations[lang as keyof typeof translations] || translations.en;
 const monthNames = getMonthNames(loc);
 
 // Default SSR benchmark snapshot (June next peak + live tonight summary for Mount Fuji)
-const buildNow = new Date();
+
 const defaultLat = 35.3606;
 const defaultLng = 138.7274;
 const defaultOffset = 9;
+const buildNow = new Date(Date.now() + defaultOffset * 3600000);
 const initialSummary = computeMonthlyMilkyWaySummary(2027, 6, defaultLat, defaultLng, defaultOffset);
+const snapshot = initialSummary[0]!;
+const longest = Math.max(...initialSummary.map(day => day.darkVisibleHours),1);
+const pointX = (day: number) => 100 * (day - .5) / initialSummary.length;
 const tonightBenchmark = computeTargetNightSummary(
   buildNow.getUTCFullYear(),
   buildNow.getUTCMonth() + 1,
@@ -91,7 +97,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: 'Daily Milky Way Core & Moon Interference Table',
     colDate: 'Date', colDarkHours: 'Dark Core Window', colMaxAlt: 'Peak Alt', colMoon: 'Moon Light', colWindow: 'Rise → Transit → Set', colStatus: 'Verdict',
     primeLbl: 'Prime Dark Night', okLbl: 'Visible', moonLbl: 'Bright Moon / Low',
-    ctaCompass: 'Check Ridge Azimuth in Compass Altimeter →',
+    ctaCompass: 'Check Ridge Azimuth in Compass Altimeter',
     faqTitle: 'Frequently Asked Questions',
     faqs: [
       { q: 'When is the Milky Way Galactic Core visible in 2026–2027?', a: 'In Northern mid-latitudes, the bright Galactic Core shines pre-dawn late Feb–April, spans midnight May–July, sits in the evening sky Aug–Oct, and sits behind the Sun Dec–Jan.' },
@@ -109,7 +115,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: '逐日银心暗夜窗口与月光对照表',
     colDate: '日期', colDarkHours: '有效黑夜时长', colMaxAlt: '最高仰角', colMoon: '月面照度', colWindow: '升起 → 中天 → 落下', colStatus: '评级',
     primeLbl: '绝佳暗夜', okLbl: '可拍银河', moonLbl: '月光强或偏低',
-    ctaCompass: '用海拔指南针确认山脊方位与日照时刻 →',
+    ctaCompass: '用海拔指南针确认山脊方位与日照时刻',
     faqTitle: '常见问题',
     faqs: [
       { q: '北半球每年什么时候能拍到银河银心？', a: '2 月下旬至 4 月需凌晨下半夜拍，5–7 月午夜全夜高悬，8–10 月入夜前半夜即可直接拍摄；12 月到次年 1 月银心位于太阳背后白天升落，夜晚不可见。' },
@@ -127,7 +133,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: '逐日銀心暗夜時數與月相表',
     colDate: '日期', colDarkHours: '有效黑夜時數', colMaxAlt: '最高仰角', colMoon: '月面亮度', colWindow: '升起 → 中天 → 落下', colStatus: '評級',
     primeLbl: '絕佳暗夜', okLbl: '可拍攝', moonLbl: '月光強或過低',
-    ctaCompass: '前往海拔指南針現場工具確認方位 →',
+    ctaCompass: '前往海拔指南針現場工具確認方位',
     faqTitle: '常見問題',
     faqs: [{ q: '合歡山幾月最適合拍夏季銀河？', a: '4–5 月凌晨適合銀河拱橋；6–8 月入夜不久銀心即高掛南方，搭配新月前後暗空效果最震撼。' }],
     hrsSuffix: ' 小時',
@@ -142,7 +148,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: '日別 天の川・月明かり一覧',
     colDate: '日付', colDarkHours: '暗い観察時間', colMaxAlt: '最大高度', colMoon: '月齢照度', colWindow: '出 → 南中 → 没', colStatus: '判定',
     primeLbl: 'ベスト暗夜', okLbl: '観察可能', moonLbl: '月明/低空',
-    ctaCompass: '高度計コンパスで山稜の方角を確認 →',
+    ctaCompass: '高度計コンパスで山稜の方角を確認',
     faqTitle: 'よくある質問',
     faqs: [{ q: '日本で天の川が撮りやすい時期はいつですか？', a: '3〜5月は未明の東〜南東に低いアーチ状で現れ、6〜8月は夜半頃に高く昇ります。' }],
     hrsSuffix: '時間',
@@ -157,7 +163,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: 'Tageskalender: Dunkelstunden & Mondlicht',
     colDate: 'Datum', colDarkHours: 'Dunkle Sichtbarkeit', colMaxAlt: 'Max. Höhe', colMoon: 'Mondlicht', colWindow: 'Auf → Peak → Unter', colStatus: 'Bewertung',
     primeLbl: 'Top Dark-Sky-Nacht', okLbl: 'Sichtbar', moonLbl: 'Mond / Zu tief',
-    ctaCompass: 'Bergrücken-Azimut mit Kompass prüfen →',
+    ctaCompass: 'Bergrücken-Azimut mit Kompass prüfen',
     faqTitle: 'Häufige Fragen',
     faqs: [{ q: 'Wann ist die Milchstraße in Deutschland sichtbar?', a: 'Das helle Zentrum zeigt sich von Ende Februar bis April vor Sonnenaufgang, Mai bis Juli um Mitternacht und August bis Oktober am Abend.' }],
     hrsSuffix: ' Std.',
@@ -172,7 +178,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: 'Calendrier quotidien : nuit noire & Lune',
     colDate: 'Date', colDarkHours: 'Fenêtre sombre', colMaxAlt: 'Hauteur max', colMoon: 'Lune', colWindow: 'Lever → Transit → Coucher', colStatus: 'Verdict',
     primeLbl: 'Nuit idéale', okLbl: 'Visible', moonLbl: 'Lune forte / bas',
-    ctaCompass: 'Vérifier l’azimut avec Boussole Altimètre →',
+    ctaCompass: 'Vérifier l’azimut avec Boussole Altimètre',
     faqTitle: 'Questions fréquentes',
     faqs: [{ q: 'Quand photographier la Voie Lactée en France ?', a: 'De fin février à avril avant l’aube, de mai à juillet en milieu de nuit, et d’août à octobre dès la fin du crépuscule.' }],
     hrsSuffix: 'h',
@@ -187,7 +193,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: 'Tabla diaria de oscuridad y luz lunar',
     colDate: 'Fecha', colDarkHours: 'Ventana oscura', colMaxAlt: 'Alt. Máx.', colMoon: 'Luz Lunar', colWindow: 'Salida → Tránsito → Puesta', colStatus: 'Estado',
     primeLbl: 'Noche Prime', okLbl: 'Visible', moonLbl: 'Luna alta / bajo',
-    ctaCompass: 'Comprobar azimut en Brújula Altímetro →',
+    ctaCompass: 'Comprobar azimut en Brújula Altímetro',
     faqTitle: 'Preguntas frecuentes',
     faqs: [{ q: '¿Qué meses son mejores para ver el centro galáctico?', a: 'En el hemisferio norte, de marzo a abril antes del amanecer, mayo a julio en medianoche y agosto a octubre al anochecer.' }],
     hrsSuffix: 'h',
@@ -202,7 +208,7 @@ const dict: Record<ToolLocale, {
     monthGridTitle: '일별 은하수 관측 창 & 달빛 테이블',
     colDate: '날짜', colDarkHours: '어두운 관측 시간', colMaxAlt: '최고 고도', colMoon: '달 밝기', colWindow: '출 → 남중 → 몰', colStatus: '추천도',
     primeLbl: '최적 암야', okLbl: '관측 가능', moonLbl: '달빛/고도 낮음',
-    ctaCompass: '고도계 나침반으로 산 능선 방위 확인 →',
+    ctaCompass: '고도계 나침반으로 산 능선 방위 확인',
     faqTitle: '자주 묻는 질문',
     faqs: [{ q: '한국에서 은하수 촬영하기 가장 좋은 시기는 언제인가요?', a: '3~5월은 새벽 동남쪽 하늘, 6~8월은 자정 전후 남쪽 하늘, 9~10월은 초저녁 서남쪽에서 가장 잘 보입니다.' }],
     hrsSuffix: '시간',
@@ -215,10 +221,12 @@ const clientI18n = {
   okLbl: copy.okLbl,
   moonLbl: copy.moonLbl,
   hrsSuffix: copy.hrsSuffix,
+  hours: copy.colDarkHours,
+  illumination: copy.colMoon,
 };
 ---
 
-<main class="gh-main" id="mw-tool-root" data-i18n={JSON.stringify(clientI18n)}>
+<main class="gh-main instrument milky" id="mw-tool-root" data-i18n={JSON.stringify(clientI18n)}>
   <section class="gh-hero">
     <div class="gh-shell">
       <nav class="gh-breadcrumb" aria-label="Breadcrumb">
@@ -230,7 +238,6 @@ const clientI18n = {
           <li aria-current="page">{copy.eyebrow}</li>
         </ol>
       </nav>
-      <p class="gh-eyebrow">{copy.eyebrow}</p>
       <h1 class="gh-h1">{copy.title}</h1>
       <p class="gh-lead">{copy.lead}</p>
     </div>
@@ -238,69 +245,95 @@ const clientI18n = {
 
   <section class="gh-section">
     <div class="gh-shell">
-      <div class="gh-card-elevated">
-        <div class="gh-controls-row">
-          <label class="gh-field">
-            <span>{copy.presetLabel}</span>
-            <select id="mw-preset">
-              {cityOptions.map((c) => (
-                <option value={`${c.lat},${c.lng},${c.offset}`} selected={c.slug === 'mount-fuji'}>{c.label}</option>
-              ))}
-            </select>
-          </label>
-          <label class="gh-field">
-            <span>{copy.latLabel}</span>
-            <input id="mw-lat" type="number" step="0.001" min="-89" max="89" value={defaultLat} />
-          </label>
-          <label class="gh-field">
-            <span>{copy.lngLabel}</span>
-            <input id="mw-lng" type="number" step="0.001" min="-180" max="180" value={defaultLng} />
-          </label>
-          <label class="gh-field">
-            <span>{copy.tzLabel}</span>
-            <input id="mw-tz" type="number" step="0.5" min="-12" max="14" value={defaultOffset} />
-          </label>
-          <label class="gh-field">
-            <span>{copy.yearLabel}</span>
-            <select id="mw-year">
-              <option value="2026">2026</option>
-              <option value="2027" selected>2027</option>
-            </select>
-          </label>
-          <label class="gh-field">
-            <span>{copy.monthLabel}</span>
-            <select id="mw-month">
-              {monthNames.map((mName, idx) => (
-                <option value={idx + 1} selected={idx + 1 === 6}>{mName}</option>
-              ))}
-            </select>
-          </label>
-        </div>
+      <div class="workbench">
+        <div class="mw-inputs">
+          <div class="gh-controls-row">
+            <label class="gh-field">
+              <span>{copy.presetLabel}</span>
+              <select id="mw-preset">
+                {cityOptions.map((c) => (
+                  <option value={`${c.lat},${c.lng},${c.offset}`} selected={c.slug === 'mount-fuji'}>{c.label}</option>
+                ))}
+              </select>
+            </label>
+            <label class="gh-field">
+              <span>{copy.latLabel}</span>
+              <input id="mw-lat" type="number" step="0.0001" min="-89" max="89" value={defaultLat} />
+            </label>
+            <label class="gh-field">
+              <span>{copy.lngLabel}</span>
+              <input id="mw-lng" type="number" step="0.0001" min="-180" max="180" value={defaultLng} />
+            </label>
+            <label class="gh-field">
+              <span>{copy.tzLabel}</span>
+              <input id="mw-tz" type="number" step="0.5" min="-12" max="14" value={defaultOffset} />
+            </label>
+            <label class="gh-field">
+              <span>{copy.yearLabel}</span>
+              <select id="mw-year">
+                <option value="2026">2026</option>
+                <option value="2027" selected>2027</option>
+              </select>
+            </label>
+            <label class="gh-field">
+              <span>{copy.monthLabel}</span>
+              <select id="mw-month">
+                {monthNames.map((mName, idx) => (
+                  <option value={idx + 1} selected={idx + 1 === 6}>{mName}</option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-        <div class="gh-actions">
-          <button type="button" id="mw-gps-btn" class="gh-btn">{copy.gpsBtn}</button>
-          <a href={compassPath(loc)} class="gh-btn gh-btn-secondary">{copy.ctaCompass}</a>
+          <div class="gh-actions">
+            <button type="button" id="mw-gps-btn" class="gh-btn">{copy.gpsBtn}</button>
+            <a href={compassPath(loc)} class="gh-btn gh-btn-secondary">{copy.ctaCompass}<Direction /></a>
+          </div>
         </div>
-
-        <h2 class="gh-h2" style="font-size:1.15rem;margin-bottom:0.85rem;">{copy.tonightTitle}</h2>
-        <dl class="gh-metrics">
-          <div>
-            <dt>{copy.riseLbl}</dt>
-            <dd id="mw-tonight-rise">{tonightBenchmark.riseTime ?? '--'}</dd>
+        <div class="month-view">
+          <div class="month-readout">
+            <output id="mw-day" for="mw-scrub">{snapshot.dateStr}</output>
+            <span>{copy.colDarkHours} <b id="mw-hours">{snapshot.darkVisibleHours}{copy.hrsSuffix}</b></span>
+            <span>{copy.colMoon} <b id="mw-light">{snapshot.moonIlluminationPercent}%</b></span>
           </div>
-          <div>
-            <dt>{copy.transitLbl}</dt>
-            <dd id="mw-tonight-transit">{tonightBenchmark.transitTime ?? '--'}</dd>
+          <div class="month-plot">
+            <div id="mw-bars" aria-hidden="true">
+              {initialSummary.map(d => <span style={{height: 100*d.darkVisibleHours/longest+'%'}}/>)}
+            </div>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polyline id="mw-curve" points={initialSummary.map(d => pointX(d.day)+','+(100-d.moonIlluminationPercent)).join(' ')}
+                stroke="#ffda9e" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" fill="none"/>
+            </svg>
+            <span id="mw-marker" aria-hidden="true" style={{left: pointX(snapshot.day)+'%', '--moon': 100-snapshot.moonIlluminationPercent+'%'}}></span>
+            <input id="mw-scrub" type="range" min="1" max={initialSummary.length} value={snapshot.day} aria-label={copy.colDate}/>
           </div>
-          <div>
-            <dt>{copy.setLbl}</dt>
-            <dd id="mw-tonight-set">{tonightBenchmark.setTime ?? '--'}</dd>
+          <div class="month-scale" aria-hidden="true">
+            {[1,8,15,22,initialSummary.length].map(day => <span style={{left: pointX(day)+'%'}}>{String(day).padStart(2,'0')}</span>)}
           </div>
-          <div>
-            <dt>{copy.maxAltLbl}</dt>
-            <dd id="mw-tonight-alt">{tonightBenchmark.maxAltitudeDeg}°</dd>
-          </div>
-        </dl>
+          <div class="mw-window">{copy.colWindow} <b id="mw-window">{[snapshot.riseTime,snapshot.transitTime,snapshot.setTime].map(t=>t??'--').join(' → ')}</b></div>
+        </div>
+        <div class="mw-tonight">
+          <time id="mw-local-date">{buildNow.toISOString().slice(0,10)}</time>
+          <h2 class="gh-h2" style="font-size:1.15rem;margin-bottom:0.85rem;">{copy.tonightTitle}</h2>
+          <dl class="gh-metrics">
+            <div>
+              <dt>{copy.riseLbl}</dt>
+              <dd id="mw-tonight-rise">{tonightBenchmark.riseTime ?? '--'}</dd>
+            </div>
+            <div>
+              <dt>{copy.transitLbl}</dt>
+              <dd id="mw-tonight-transit">{tonightBenchmark.transitTime ?? '--'}</dd>
+            </div>
+            <div>
+              <dt>{copy.setLbl}</dt>
+              <dd id="mw-tonight-set">{tonightBenchmark.setTime ?? '--'}</dd>
+            </div>
+            <div>
+              <dt>{copy.maxAltLbl}</dt>
+              <dd id="mw-tonight-alt">{tonightBenchmark.maxAltitudeDeg}°</dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </div>
   </section>
@@ -370,6 +403,7 @@ const clientI18n = {
 <Footer t={t} lang={lang} />
 
 <script>
+  import type { MonthlyMilkyWayDay } from '../../utils/astronomy-engine';
   import {
     computeMonthlyMilkyWaySummary,
     computeTargetNightSummary,
@@ -393,12 +427,56 @@ const clientI18n = {
   const tonightSet = document.getElementById('mw-tonight-set');
   const tonightAlt = document.getElementById('mw-tonight-alt');
 
-  const now = new Date();
-  if (yearEl && (now.getFullYear() === 2026 || now.getFullYear() === 2027)) {
-    yearEl.value = String(now.getFullYear());
+  const scrub = document.querySelector<HTMLInputElement>('#mw-scrub')!;
+  const marker = document.getElementById('mw-marker')!;
+  const bars = document.getElementById('mw-bars')!;
+  let monthDays: MonthlyMilkyWayDay[] = [];
+  function inspectDay() {
+    const day = monthDays[scrub.valueAsNumber-1];
+    if (!day) return;
+    const hours = day.darkVisibleHours + i18n.hrsSuffix;
+    document.getElementById('mw-window')!.textContent = [day.riseTime,day.transitTime,day.setTime].map(t=>t??'--').join(' → ');
+    const light = day.moonIlluminationPercent + '%';
+    document.getElementById('mw-day')!.textContent = day.dateStr;
+    document.getElementById('mw-hours')!.textContent = hours;
+    document.getElementById('mw-light')!.textContent = light;
+    marker.style.left = ((day.day - .5) * 100 / monthDays.length) + '%';
+    marker.style.setProperty('--moon', (100 - day.moonIlluminationPercent) + '%');
+    scrub.setAttribute('aria-valuetext', [day.dateStr, i18n.hours+' '+hours, i18n.illumination+' '+light].join(', '));
+  }
+  function plot(days: MonthlyMilkyWayDay[]) {
+    monthDays = days;
+    const longest = Math.max(...days.map(d => d.darkVisibleHours), 1);
+    const preferred = days.filter(d => d.bestNight);
+    const best = (preferred.length ? preferred : days).reduce((a,b) =>
+      b.darkVisibleHours > a.darkVisibleHours ||
+      (b.darkVisibleHours===a.darkVisibleHours && b.moonIlluminationPercent<a.moonIlluminationPercent) ? b : a);
+    scrub.max = String(days.length);
+    const today = days.find(d => d.dateStr === document.getElementById('mw-local-date')!.textContent);
+    scrub.value = String(today?.day ?? best.day);
+    root!.querySelector('.month-scale')!.replaceChildren(...[1,8,15,22,days.length].map(day => {
+      const tick = document.createElement('span');
+      tick.textContent = String(day).padStart(2,'0');
+      tick.style.left = ((day - .5) * 100 / days.length)+'%';
+      return tick;
+    }));
+    bars.replaceChildren(...days.map(d => {
+      const bar = document.createElement('span');
+      bar.style.height = (100*d.darkVisibleHours/longest)+'%';
+      return bar;
+    }));
+    const points = days.map(d => ((d.day-.5)*100/days.length)+','+(100-d.moonIlluminationPercent));
+    document.getElementById('mw-curve')!.setAttribute('points',points.join(' '));
+    inspectDay();
+  }
+  scrub.addEventListener('input',inspectDay);
+
+  const now = new Date(Date.now() + Number(tzEl?.value ?? 0) * 3600000);
+  if (yearEl && (now.getUTCFullYear() === 2026 || now.getUTCFullYear() === 2027)) {
+    yearEl.value = String(now.getUTCFullYear());
   }
   if (monthEl) {
-    monthEl.value = String(now.getMonth() + 1);
+    monthEl.value = String(now.getUTCMonth() + 1);
   }
 
   function render() {
@@ -409,11 +487,14 @@ const clientI18n = {
     const month = Number(monthEl?.value || 6);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || !Number.isFinite(offset)) return;
 
-    const today = new Date();
+    const today = new Date(Date.now() + offset * 3600000);
+    if (Number.isNaN(today.getTime())) return;
+    const localDate = document.querySelector<HTMLTimeElement>('#mw-local-date')!;
+    localDate.dateTime = localDate.textContent = today.toISOString().slice(0,10);
     const tonight = computeTargetNightSummary(
-      today.getFullYear(),
-      today.getMonth() + 1,
-      today.getDate(),
+      today.getUTCFullYear(),
+      today.getUTCMonth() + 1,
+      today.getUTCDate(),
       lat,
       lng,
       offset,
@@ -427,6 +508,7 @@ const clientI18n = {
 
     if (!tbody) return;
     const days = computeMonthlyMilkyWaySummary(year, month, lat, lng, offset);
+    plot(days);
     tbody.innerHTML = '';
     for (const d of days) {
       const tr = document.createElement('tr');

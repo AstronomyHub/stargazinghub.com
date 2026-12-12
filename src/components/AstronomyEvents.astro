@@ -1,273 +1,239 @@
 ---
+import Direction from './Direction.astro';
 import { astronomyEvents, astronomyEventsReviewedAt } from '../data/astronomyEvents';
-import { getAstronomyEventCopy } from '../i18n/astronomyEvents';
-import { getGrowthNavLabels, toolPath } from '../data/growthHub';
+import { astroEvents, eventBuiltLocales } from '../data/eventsData';
+import { calendarName, getAstronomyEventCopy } from '../i18n/astronomyEvents';
+import { getGrowthNavLabels, normalizeToolLocale, toolPath } from '../data/growthHub';
+import { eventClock, upcoming } from '../utils/observing-calendar';
 
-interface Props {
-  lang?: string;
-}
-
-const { lang = 'en' } = Astro.props;
+interface Props { lang: string }
+const { lang } = Astro.props;
 const copy = getAstronomyEventCopy(lang);
-const growthNav = getGrowthNavLabels(lang);
-const recentCutoff = Date.now() - 6 * 60 * 60 * 1000;
-const upcomingEvents = astronomyEvents.filter((event) => new Date(event.startsAt).getTime() >= recentCutoff);
-
-const dateFormatter = new Intl.DateTimeFormat(copy.localeTag, {
-  year: 'numeric',
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
-
-const timeFormatter = new Intl.DateTimeFormat(copy.localeTag, {
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZone: 'UTC',
-});
-
-const formatDate = (date: Date) => {
-  const formatted = dateFormatter.format(date);
-  return lang === 'zh' || lang === 'zh-tw'
-    ? formatted.replace(/(\d)(?=[年月日])/g, '$1 ').replace(/([年月])(?=\d)/g, '$1 ')
-    : formatted;
-};
-
-const sourceSeparator = lang === 'zh' || lang === 'zh-tw' || lang === 'ja' ? '：' : ': ';
+const loc = normalizeToolLocale(lang);
+const utc = eventClock(copy.localeTag,'UTC');
+const events = upcoming(astroEvents, Date.now());
+const sourceSeparator = ['zh','zh-tw','ja'].includes(lang) ? '：' : ': ';
 ---
-
-{upcomingEvents.length > 0 && (
-  <section class="astronomy-events home-section relative isolate overflow-hidden px-6" id="events" aria-labelledby="astronomy-events-title" data-motion-section>
-    <div class="home-events-grid relative z-10 mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start lg:gap-20">
-      <header class="astronomy-events-intro home-section-header" data-motion-header>
-        <h2 id="astronomy-events-title">{copy.title}</h2>
-        <p>{copy.subtitle}</p>
-        <div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:baseline;">
-          <a class="home-events-link" href="#download" data-feature="astronomy-events" data-placement="events">
-            {copy.featureLink}
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a class="home-events-link" href={toolPath(lang, '/events/')}>
-            {growthNav.events}
-            <span aria-hidden="true">→</span>
-          </a>
+{events.length > 0 && (
+  <section class="astronomy-events night-container" id="events" aria-labelledby="astronomy-events-title" data-locale={copy.localeTag}>
+    <div class="event-horizon" aria-hidden="true">
+      <div class="meteor-sky">
+        {['a','b','c','d','e'].map(key => <i class={'trail-'+key}></i>)}
+      </div>
+    </div>
+    <header class="event-intro">
+      <h2 id="astronomy-events-title">{copy.title}</h2>
+      <p>{copy.subtitle.split(/(?<=，)/).map(part => <span>{part}</span>)}</p>
+      <div class="event-links">
+        <a class="night-text-link" href={toolPath(lang, '/events/')}>{getGrowthNavLabels(lang).events}<Direction /></a>
+        <a class="night-text-link" href="#download" data-feature="astronomy-events" data-placement="events">{copy.featureLink}<Direction down /></a>
+      </div>
+    </header>
+    <div class="almanac">
+      <div class="almanac-controls">
+        <span>{copy.peak}</span>
+        <div role="group" aria-label={copy.peak} hidden>
+          <button type="button" aria-pressed="false" data-zone="local">{copy.local}</button>
+          <button type="button" aria-pressed="true" data-zone="utc">UTC</button>
         </div>
-      </header>
-
-      <div class="astronomy-events-list" role="list" data-motion-panel>
-        {upcomingEvents.map((event) => {
-          const startsAt = new Date(event.startsAt);
+      </div>
+      <ol aria-live="polite">
+        {events.map((event, index) => {
+          const { slug, peakUtc } = event;
+          const source = astronomyEvents.find(item => item.startsAt === peakUtc);
+          const href = toolPath(eventBuiltLocales(event).includes(loc) ? loc : 'en', '/events/'+slug+'/');
+          const date = utc(peakUtc);
           return (
-            <article class="astronomy-event-row" role="listitem" data-event-id={event.id} data-motion-item>
-              <time datetime={event.startsAt}>
-                <strong>{formatDate(startsAt)}</strong>
-                <span>{timeFormatter.format(startsAt)} UTC</span>
+            <li class="astronomy-event-row" hidden={index>=3} data-event-id={source?.id ?? slug} data-peak={peakUtc}>
+              <time datetime={peakUtc} aria-label={date.full}>
+                <strong>{date.day}</strong>
+                <span>{date.month}</span>
               </time>
               <div>
-                <h3>{copy.names[event.name]}</h3>
-                <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer">
-                  {copy.source}{sourceSeparator}{event.sourceLabel}
-                  <span aria-hidden="true">↗</span>
-                </a>
+                <h3><a href={href}>{calendarName(lang,slug,event.locales.en.shortName)}<Direction /></a></h3>
+                <div class="event-meta">
+                  <span class="event-hour">{date.time}</span>
+                  <span class="event-zone">{date.zone}</span>
+                  {source && <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" title={copy.checked} data-reviewed-at={astronomyEventsReviewedAt}>
+                    {copy.source}{sourceSeparator}{source.sourceLabel}<Direction external />
+                  </a>}
+                </div>
               </div>
-            </article>
+            </li>
           );
         })}
-        <p class="astronomy-events-reviewed" data-reviewed-at={astronomyEventsReviewedAt}>{copy.checked}</p>
-      </div>
+      </ol>
     </div>
   </section>
 )}
-
+<script>
+  import { eventClock, upcoming } from '../utils/observing-calendar';
+  const section = document.querySelector<HTMLElement>('#events[data-locale]');
+  if (section) {
+    const controls = section.querySelector<HTMLElement>('[role="group"]')!;
+    const buttons = controls.querySelectorAll('button');
+    const events = [...section.querySelectorAll<HTMLElement>('[data-peak]')].map(row => ({
+      row, peakUtc: row.dataset.peak!,
+    }));
+    let local = true;
+    function refresh() {
+      const visible = upcoming(events,Date.now()).slice(0,3);
+      section!.hidden = !visible.length;
+      const clock = eventClock(section!.dataset.locale!,local ? undefined : 'UTC');
+      for (const event of events) {
+        const {row,peakUtc} = event;
+        row.hidden = !visible.includes(event);
+        if (row.hidden) continue;
+        const date = clock(peakUtc);
+        const time = row.querySelector('time')!;
+        time.setAttribute('aria-label',date.full);
+        time.querySelector('strong')!.textContent = date.day;
+        time.querySelector('span')!.textContent = date.month;
+        row.querySelector('.event-hour')!.textContent = date.time;
+        row.querySelector('.event-zone')!.textContent = date.zone ?? '';
+      }
+      buttons.forEach(button => button.setAttribute('aria-pressed',String((button.dataset.zone==='local')===local)));
+    }
+    refresh();
+    controls.hidden = false;
+    buttons.forEach(button => button.addEventListener('click',()=>{
+      local = button.dataset.zone === 'local';
+      refresh();
+    }));
+    document.addEventListener('visibilitychange',()=>{if (!document.hidden) refresh();});
+    const sky = new IntersectionObserver(([entry])=>{
+      if (!entry?.isIntersecting) return;
+      section.toggleAttribute('data-arrived',true);
+      sky.disconnect();
+    }, {threshold:.22});
+    sky.observe(section);
+  }
+</script>
 <style>
-  .astronomy-events {
-    padding-block: clamp(5.5rem, 8vw, 8rem);
-  }
-
-  .astronomy-events::before {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.045), transparent) top / 100% 1px no-repeat;
-    content: '';
-  }
-
-  .astronomy-events-intro {
-    max-width: 34rem;
-  }
-
-  @media (min-width: 1024px) {
-    .astronomy-events-intro {
-      position: sticky;
-      top: 22vh;
-      margin-bottom: 0;
-    }
-  }
-
-  .astronomy-events-intro h2 {
-    margin: 0;
-    font-size: clamp(2.5rem, 4.1vw, 4rem);
-    letter-spacing: -0.045em;
-    line-height: 1;
-  }
-
-  .astronomy-events-intro p {
-    max-width: 32rem;
-    margin: 1.35rem 0 0;
-    color: var(--text-secondary);
-    font-size: 1.04rem;
-    line-height: 1.7;
-  }
-
-  .astronomy-events-intro .home-events-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-top: 1.6rem;
-    padding-bottom: 0.3rem;
-    border-bottom: 1px solid rgb(34 211 238 / 0.45);
-    color: var(--nitrogen-cyan);
-    font-size: 0.84rem;
-    font-weight: 650;
-    text-decoration: none;
-    transition: gap 200ms ease, color 200ms ease, border-color 200ms ease;
-  }
-
-  .astronomy-events-intro .home-events-link:hover {
-    gap: 0.95rem;
-    border-color: white;
-    color: var(--text-primary);
-  }
-
-  .astronomy-events-list {
-    position: relative;
-    overflow: hidden;
-    padding: 0.7rem;
-    border: 1px solid rgb(255 255 255 / 0.11);
-    border-radius: 1.35rem;
-    background:
-      linear-gradient(150deg, rgb(255 255 255 / 0.052), rgb(255 255 255 / 0.016)),
-      rgb(5 5 24 / 0.68);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.065),
-      0 24px 70px rgb(0 0 20 / 0.2);
-  }
-
-  .astronomy-event-row {
-    position: relative;
+  .astronomy-events:not([hidden]) {
     display: grid;
-    grid-template-columns: minmax(8.25rem, 0.65fr) minmax(0, 1fr);
-    gap: 1.25rem;
+    grid-template-columns: 40% minmax(0,1fr);
     align-items: center;
-    min-width: 0;
-    padding: 1.5rem 1.45rem;
-    border-radius: 1.15rem;
-    transition: background 240ms ease;
+    gap: 10%;
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    padding-block: clamp(64px,7vw,106px);
   }
-
-  .astronomy-event-row + .astronomy-event-row {
-    margin-top: 0.35rem;
-  }
-
-  .astronomy-event-row:hover {
-    background: rgb(255 255 255 / 0.055);
-  }
-
-  .astronomy-event-row::before {
+  .event-horizon {
     position: absolute;
-    top: 50%;
-    left: 0.35rem;
-    width: 0.3rem;
-    height: 0.3rem;
-    border-radius: 50%;
-    background: var(--nitrogen-cyan);
-    box-shadow: 0 0 1.1rem rgb(34 211 238 / 0.75);
-    content: '';
-    opacity: 0;
-    transform: translateY(-50%);
-    transition: opacity 240ms ease;
+    z-index: -1;
+    width: 100vw;
+    max-width: none;
+    left: 50%;
+    transform: translateX(-50%);
+    inset-block: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent,#000 17% 84%,transparent);
+    background: radial-gradient(ellipse at 47% 51%,#19274899,transparent 70%);
   }
-
-  .astronomy-event-row:hover::before {
-    opacity: 1;
+  .meteor-sky {
+    position: absolute;
+    inset: 0 47% 0 0;
+    mask-image: linear-gradient(90deg,#000 76%,transparent 100%);
+    background: linear-gradient(90deg,#070a1699,#09112215 60%,#0f163a22),
+      linear-gradient(#080c1d9c,transparent 55%),url('/images/home/hero-night.webp') right bottom / cover;
   }
-
-  .astronomy-event-row time,
-  .astronomy-event-row > div {
-    min-width: 0;
-  }
-
-  .astronomy-event-row time strong,
-  .astronomy-event-row time span {
+  .meteor-sky i {
+    position: absolute;
     display: block;
+    height: 1px;
+    width: clamp(60px,11vw,188px);
+    background: linear-gradient(90deg,transparent,#a1c6ff88 66%,white);
+    transform-origin: right;
+    rotate: 145deg;
+    opacity: .65;
   }
-
-  .astronomy-event-row time strong {
-    color: var(--text-primary);
-    font-size: 0.96rem;
-    font-variant-numeric: tabular-nums;
+  .meteor-sky i::after {
+    position: absolute; content:''; right:0; top:-1px;
+    height:3px; width:3px; border-radius:100%; background:#fff;
+    box-shadow:0 0 5px #fff,0 0 12px 3px #80b4ffad;
   }
-
-  .astronomy-event-row time span,
-  .astronomy-event-row a,
-  .astronomy-events-reviewed {
-    color: var(--text-muted);
-    font-size: 0.72rem;
+  .trail-a { top: 34%; left: 41%; --delay: .1s; }
+  .trail-b { top: 58%; left: 32%; scale: .72; --delay: 1.25s; }
+  .trail-c { top: 23%; left: 19%; scale: .47; --delay: .8s; }
+  .trail-d { top: 64%; left: 46%; scale: .38; --delay: 2.2s; }
+  .trail-e { top: 25%; left: 53%; scale: .58; --delay: 1.8s; }
+  .event-intro { align-self: start; padding: 24px 0 90px; }
+  .event-intro:lang(zh) p span { display: inline-block; max-width: 100%; }
+  .event-intro p { margin-block: 16px 8px; max-width: 21em; font-size: 17px; line-height: 1.75; color: #d0d6e8; text-wrap: pretty; }
+  .event-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+  .event-links a { margin: 0; font-weight: 500; color: white; }
+  .event-links a:first-child { color: #ffda9e; }
+  .event-links a:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .almanac-controls {
+    display: flex; align-items:center; justify-content:space-between;
+    flex-wrap: wrap; gap: 0 16px; color: var(--night-muted); font-size: 14px;
+    padding-bottom: 8px;
   }
-
-  .astronomy-event-row time span {
-    margin-top: 0.25rem;
+  .almanac-controls div:not([hidden]) { display: flex; gap: 18px; }
+  .almanac-controls button { min-height: 44px; color: #abb3ca; position: relative; }
+  .almanac-controls button:hover { color: white; }
+  .almanac-controls button[aria-pressed=true] { color: #ffda9e; }
+  .almanac-controls button[aria-pressed=true]::after {
+    content: ''; position: absolute; inset: auto 0 2px; height: 2px; background: currentColor;
   }
-
-  .astronomy-event-row h3 {
-    margin: 0;
-    color: var(--text-primary);
-    font-family: var(--font-body);
-    font-size: 1.12rem;
-    line-height: 1.25;
-  }
-
-  .astronomy-event-row a {
-    display: inline-flex;
+  .almanac ol { list-style: none; margin: 0; padding: 0; }
+  .astronomy-event-row:not([hidden]) {
+    position: relative;
+    border-top: 1px solid var(--night-line);
+    display: grid;
+    grid-template-columns: clamp(90px,9vw,124px) minmax(0,1fr);
     align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.38rem;
-    text-decoration: none;
+    padding-block: 21px;
   }
-
-  .astronomy-event-row a:hover {
-    color: var(--nitrogen-cyan);
+  .astronomy-event-row time { display: grid; justify-items: start; gap: 4px; font-variant-numeric: tabular-nums; }
+  .astronomy-event-row time strong { font-weight: 450; font-size: clamp(34px,3vw,44px); letter-spacing: -.045em; line-height: 1; color:#ffda9e; }
+  .astronomy-event-row time span { font-size: 13px; line-height: 1.4; color: var(--night-muted); }
+  .astronomy-event-row h3 { font-size: clamp(20px,1.8vw,26px); line-height: 1.27; padding-right: 34px; letter-spacing: -.015em; }
+  .astronomy-event-row h3 a::after { content: ''; position: absolute; inset: 0; }
+  .astronomy-event-row h3 :global(svg) { position:absolute; right: 0; top: calc(50% - 10px); width:20px; height:20px; color:var(--night-accent); }
+  .astronomy-event-row h3 a:is(:hover,:focus-visible) { color:#ffda9e; }
+  .event-meta { display: flex; flex-wrap: wrap; align-items:center; gap: 2px 8px; margin-top: 7px; line-height: 1.5; }
+  .event-hour { font-variant-numeric: tabular-nums; font-size:16px; }
+  .event-zone, .event-meta a { color:var(--night-muted); font-size:13px; }
+  .event-meta a { position: relative; display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
+  .event-meta a::after { position:absolute; content:''; inset:-10px -3px; }
+  .event-meta a:hover { color:white; }
+  .event-meta :global(svg) { width: 13px; height:13px; }
+  @media(max-width: 940px) {
+    .astronomy-events:not([hidden]) { grid-template-columns: 36% minmax(0,1fr); gap: 6%; }
+    .event-intro p { font-size: 16px; }
+    .event-links { column-gap: 16px; }
+    .event-links a { font-size: 14px; }
+    .almanac-controls { font-size: 13px; }
   }
-
-  .astronomy-events-reviewed {
-    margin: 0.5rem 0 0;
-    padding: 0.9rem 1.35rem 0.65rem;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
-    letter-spacing: 0.03em;
+  @media (max-width: 740px) {
+    .astronomy-events:not([hidden]) { display: block; padding: 0 0 30px; }
+    .event-horizon { height: 330px; mask-image: linear-gradient(transparent,#000 18% 82%,transparent); }
+    .meteor-sky { inset: 0; mask-image:none; }
+    .almanac { margin-top: 18px; }
+    .trail-a { left: 60%; top: 18%; }
+    .trail-b { left: 40%; top: 62%; }
+    .trail-d { left: 65%; }
+    .event-intro { padding: 66px 0 74px; }
+    .event-intro p { max-width: 18em; text-wrap: pretty; }
+    .astronomy-event-row:not([hidden]) { grid-template-columns: max(76px,23%) minmax(0,1fr); padding-block: 16px; }
+    .astronomy-event-row h3 { font-size: 19px; }
+    .astronomy-event-row time strong { font-size: 32px; }
+    .astronomy-event-row time span, .event-meta a, .event-zone { font-size: 12px; }
+    .event-meta { margin-top: 4px; gap: 0 6px; padding-right: 20px; }
+    .event-meta a { margin-left: 2px; }
+    .event-hour { font-size: 14px; }
   }
-
-  @media (max-width: 640px) {
-    .astronomy-events {
-      padding-block: 4.75rem;
+  @media (prefers-reduced-motion:no-preference) {
+    :global(.night-home:not(:has(.orbit-toggle[data-paused]))) [data-arrived] .meteor-sky i {
+      animation: streak 1.65s var(--delay) ease-out backwards;
     }
-
-    .astronomy-event-row {
-      grid-template-columns: minmax(6.75rem, 0.7fr) minmax(0, 1fr);
-      gap: 0.8rem;
-      padding: 1.15rem 1rem;
-    }
-
-    .astronomy-event-row time strong {
-      font-size: 0.82rem;
-    }
-
-    .astronomy-event-row h3 {
-      font-size: 0.94rem;
-    }
-
-    .astronomy-events-reviewed {
-      padding-inline: 1rem;
+    @keyframes streak {
+      from { transform: translateX(-140%) scaleX(.08); opacity:0; }
+      47% { opacity:1; }
+      to { transform: translateX(0); }
     }
   }
 </style>

@@ -413,9 +413,19 @@ const presets = [
             </dl>
           </div>
 
-          <div class="compass-dial-wrap" aria-label="Sun, Moon and Shadow Compass Dial">
-            <svg viewBox="0 0 240 240" class="compass-dial" role="img" aria-label="Compass bearing visualization">
-              <circle cx="120" cy="120" r="102" fill="#091318" stroke="rgba(223,231,225,0.22)" stroke-width="1.5" />
+          <div class="compass-dial-wrap" aria-label={ui.sunMoonTitle}>
+            <svg viewBox="0 0 240 240" class="compass-dial" role="img" aria-label={ui.sunMoonTitle}>
+              <defs>
+                <radialGradient id="dial-surface">
+                  <stop stop-color="#273455"/><stop offset="1" stop-color="#0b1022"/>
+                </radialGradient>
+              </defs>
+              <circle cx="120" cy="120" r="116" fill="#0b1022" stroke="#abbcee4d"/>
+              {Array.from({ length: 72 }, (_,i) => (
+                <path d={i%6===0 ? 'M120 6v10' : 'M120 6v4'} transform={`rotate(${i*5} 120 120)`}
+                  stroke={i%6===0 ? '#e7cf9d' : '#818db1'} stroke-width={i%6===0 ? 1.7 : .75}/>
+              ))}
+              <circle cx="120" cy="120" r="102" fill="url(#dial-surface)" stroke="rgba(223,231,225,0.22)" stroke-width="1.5" />
               <circle cx="120" cy="120" r="64" fill="none" stroke="rgba(223,231,225,0.12)" stroke-dasharray="3 4" />
               <text x="120" y="30" text-anchor="middle" fill="#d9bd76" font-size="12" font-weight="700">N 0°</text>
               <text x="210" y="124" text-anchor="middle" fill="#b8c2bc" font-size="11">E</text>
@@ -429,9 +439,9 @@ const presets = [
               <circle cx="120" cy="120" r="4" fill="#eef2ee" />
             </svg>
             <p class="dial-legend">
-              <span class="leg-sun">● Sun</span>
-              <span class="leg-moon">● Moon</span>
-              <span class="leg-shadow">-- Shadow</span>
+              <span class="leg-sun">● {ui.sunLabel}</span>
+              <span class="leg-moon">● {ui.moonLabel}</span>
+              <span class="leg-shadow">┄ {ui.shadowLabel}</span>
             </p>
           </div>
         </div>
@@ -458,7 +468,7 @@ const presets = [
       </article>
 
       <!-- App CTA -->
-      <aside class="tool-app-banner">
+      <aside class="tool-app-banner" id="download">
         <div>
           <img src="/compass/icon.png" alt="Compass Altimeter" width="56" height="56" loading="lazy" />
           <div>
@@ -651,29 +661,28 @@ const presets = [
 
 <style>
   .compass-tools-page {
-    background: #071014;
-    color: #eef2ee;
+    background: var(--night-bg);
+    color: var(--night-ink);
     padding-bottom: 4.5rem;
   }
   .tools-shell {
-    width: min(100% - 2.5rem, 68rem);
+    width: min(88%, 1120px);
     margin-inline: auto;
   }
   .tools-hero {
-    padding: 3.5rem 0 2.5rem;
-    border-bottom: 1px solid rgba(223, 231, 225, 0.16);
-    background: linear-gradient(120deg, rgba(8, 19, 28, 0.96), rgba(13, 27, 34, 0.92));
+    padding: 28px 0 110px;
+    background: var(--page-landscape);
   }
   .tools-back {
     display: inline-block;
     margin-bottom: 1.4rem;
-    color: #b8c2bc;
+    color: var(--night-muted);
     font-size: 0.88rem;
   }
-  .tools-back:hover { color: #eef2ee; }
+  .tools-back:hover { color: var(--night-ink); }
   .tools-eyebrow {
     margin: 0 0 0.65rem;
-    color: #d9bd76;
+    color: var(--night-accent);
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -681,29 +690,33 @@ const presets = [
   }
   .tools-hero h1 {
     margin: 0;
-    max-width: 24ch;
-    font-size: clamp(2rem, 4.2vw, 3.25rem);
-    line-height: 1.08;
+    max-width: 840px;
+    text-wrap: balance;
+    font-size: clamp(1.85rem, 3.55vw, 3rem);
+    line-height: 1.2;
     letter-spacing: -0.04em;
   }
   .tools-lead {
     margin: 1.1rem 0 0;
     max-width: 64ch;
-    color: #b8c2bc;
+    color: var(--night-muted);
     font-size: 1.02rem;
     line-height: 1.65;
   }
   .tools-workspace {
-    padding-top: 2.5rem;
+    margin-top: -78px;
+    position: relative;
   }
   .tools-stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
   }
   .tool-card {
+    overflow-wrap: anywhere;
     border: 1px solid rgba(223, 231, 225, 0.18);
-    border-radius: 0.9rem;
-    background: #0d171a;
+    border-radius: 22px;
+    background: linear-gradient(135deg,#181c32ed,#0e1224f5 70%);
     padding: clamp(1.35rem, 3vw, 2rem);
   }
   .tool-card-head h2 {
@@ -713,7 +726,7 @@ const presets = [
   }
   .tool-card-head p {
     margin: 0.45rem 0 1.4rem;
-    color: #87938d;
+    color: var(--text-muted);
     font-size: 0.92rem;
   }
   .tool-grid-3 {
@@ -735,21 +748,27 @@ const presets = [
     gap: 0.4rem;
   }
   .tool-field span {
-    color: #b8c2bc;
+    color: var(--night-muted);
     font-size: 0.8rem;
     font-weight: 600;
   }
   .tool-field input,
   .tool-field select {
+    min-width: 0;
     min-height: 2.75rem;
     border: 1px solid rgba(223, 231, 225, 0.22);
     border-radius: 0.55rem;
-    background: #071014;
-    color: #eef2ee;
+    background: var(--night-bg);
+    color: var(--night-ink);
     padding: 0.5rem 0.75rem;
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-variant-numeric: tabular-nums;
   }
+  .tool-field { min-width: 0; }
+  .tool-field :is(select,input) { width: 100%; color-scheme: dark; }
+  .tool-card:first-child .tool-metrics { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .tool-card:first-child .tool-metrics > div { background: none; border: none; padding: 0; }
+  .tool-card:first-child .tool-metrics dd { color: #f2ddb9; font-size: clamp(17px,1.6vw,22px); }
   .tool-metrics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -759,16 +778,16 @@ const presets = [
   .tool-metrics > div {
     border: 1px solid rgba(223, 231, 225, 0.14);
     border-radius: 0.65rem;
-    background: rgba(7, 16, 20, 0.7);
+    background: var(--night-bg);
     padding: 0.85rem 1rem;
   }
   .tool-metrics dt {
-    color: #87938d;
+    color: var(--text-muted);
     font-size: 0.75rem;
   }
   .tool-metrics dd {
     margin: 0.25rem 0 0;
-    color: #eef2ee;
+    color: var(--night-ink);
     font-size: 1rem;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
@@ -783,7 +802,7 @@ const presets = [
     text-align: center;
   }
   .compass-dial {
-    width: min(100%, 15.5rem);
+    width: min(100%, 19rem);
     height: auto;
     margin-inline: auto;
     display: block;
@@ -791,10 +810,11 @@ const presets = [
   .dial-legend {
     display: flex;
     justify-content: center;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 6px 14px;
     margin: 0.75rem 0 0;
     font-size: 0.78rem;
-    color: #b8c2bc;
+    color: var(--night-muted);
   }
   .leg-sun { color: #fbbf24; }
   .leg-moon { color: #93c5fd; }
@@ -807,21 +827,21 @@ const presets = [
     margin-top: 1rem;
   }
   .tool-btn {
-    min-height: 2.5rem;
-    border: 1px solid #d9bd76;
-    border-radius: 0.55rem;
-    background: #d9bd76;
-    color: #101714;
+    min-height: 2.75rem;
+    border: 1px solid var(--night-accent);
+    border-radius: 99px;
+    background: var(--night-accent);
+    color: #0a0a1c;
     padding: 0.5rem 1rem;
     font-size: 0.84rem;
     font-weight: 700;
   }
   .tool-btn-secondary {
     background: transparent;
-    color: #d9bd76;
+    color: var(--night-accent);
   }
   .tool-text-link {
-    color: #d9bd76;
+    color: var(--night-accent);
     font-size: 0.86rem;
     font-weight: 600;
   }
@@ -834,7 +854,7 @@ const presets = [
   }
   .tool-dms-label {
     display: block;
-    color: #87938d;
+    color: var(--text-muted);
     font-size: 0.78rem;
   }
   .tool-dms-value {
@@ -846,7 +866,7 @@ const presets = [
   }
   .tool-gps-status {
     margin: 0.9rem 0 0;
-    color: #87938d;
+    color: var(--text-muted);
     font-size: 0.85rem;
   }
   .tool-app-banner {
@@ -855,9 +875,9 @@ const presets = [
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    border: 1px solid rgba(217, 189, 118, 0.35);
+    border: 1px solid var(--night-line);
     border-radius: 0.9rem;
-    background: #111d20;
+    background: var(--night-raised);
     padding: clamp(1.35rem, 3vw, 2rem);
   }
   .tool-app-banner > div:first-child {
@@ -876,15 +896,25 @@ const presets = [
   }
   .tool-app-banner p:last-child {
     margin: 0.35rem 0 0;
-    color: #b8c2bc;
+    color: var(--night-muted);
     font-size: 0.9rem;
   }
+  .tool-app-banner :global(.night-stores) { margin: 0; }
+  @media (max-width: 440px) {
+    .tool-app-banner :global(.night-stores) { flex-direction: column; width: 100%; }
+  }
+  @media (max-width: 960px) {
+    .tool-card:first-child .tool-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
   @media (max-width: 768px) {
-    .tool-grid-3,
-    .tool-grid-2,
-    .tool-metrics,
-    .tool-sunmoon-layout {
-      grid-template-columns: 1fr;
-    }
+    .tools-shell { width: calc(100% - 40px); }
+    .tools-hero { padding-top: 20px; }
+    .tool-card { padding: 18px 14px; }
+    .tool-grid-3 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .tool-grid-3 label:last-child { grid-column: 1/-1; }
+    .tool-metrics > div { padding: 12px; }
+    .tool-sunmoon-layout { grid-template-columns: minmax(0,1fr); }
+    .tool-grid-2,.tool-grid-3 { align-items: end; }
+    .tool-metrics dd { font-size: 15px; }
   }
 </style>

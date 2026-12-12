@@ -1,0 +1,104 @@
+---
+import { Image, getImage } from 'astro:assets';
+import milkyWay from '../../assets/first-run-milky-way.jpg';
+import moon from '../../assets/first-run-moon.png';
+import strings from '../../i18n/first-run.json';
+import { hours, duration, peak, scoreAt, gradeAt, clockTime, moonlightAt } from '../../utils/night-profile';
+import './tonight.css';
+
+interface Props { lang: string; title: string; instruction: string }
+const { lang, title, instruction } = Astro.props;
+const t = strings[lang as keyof typeof strings] ?? strings.en;
+const moonTexture = await getImage({ src: moon, width: 128, format: 'webp' });
+const start = hours[peak]!;
+const samples = duration * 10;
+const path = Array.from({ length: samples + 1 }, (_, i) =>
+  `${i ? 'L' : 'M'}${i * 10} ${(100 - scoreAt(i / 10)).toFixed(2)}`).join('');
+---
+<div class="night-bridge" data-preview>
+  <figure class="summit">
+    <div class="summit-sky">
+      <Image src={milkyWay} alt="" widths={[640, 960, 1365]} sizes="(max-width: 700px) 110vw, 76vw" quality={88} loading="lazy" />
+      <canvas data-moon={moonTexture.src} aria-hidden="true"></canvas>
+    </div>
+    <figcaption>NPS / Jacob W. Frank</figcaption>
+  </figure>
+  <header class="preview-title">
+    <h2 id="night-feature-title">{title}</h2>
+    <p class="night-lead" id="night-instruction">{instruction}</p>
+  </header>
+  <div class="tonight-example" data-nosnippet data-ratings={JSON.stringify(t.ratings)} data-levels={JSON.stringify(t.levels)}>
+    <div class="condition-sample">
+      <div class="sample-score"><span data-score>{start.score}</span><span>%</span></div>
+      <div class="sample-heading">
+        <span>{t.title}<small>{t.example}</small></span>
+        <strong data-grade={gradeAt(start.score)}>{t.ratings[gradeAt(start.score)]}</strong>
+      </div>
+    </div>
+    <dl class="night-readings">
+      <div>
+        <dt>
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a5 5 0 1 1 .5-9.98A6.1 6.1 0 0 1 19 11a4 4 0 0 1-1 8H7ZM7.5 9A5 5 0 0 1 11 11"/></svg>
+          {t.cloud}
+        </dt>
+        <dd data-cloud>{start.cloud}%</dd>
+      </div>
+      <div>
+        <dt>
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11.5A8 8 0 0 1 10 3Z"/></svg>
+          {t.moon}
+        </dt>
+        <dd data-light>{t.levels[moonlightAt(peak)]}</dd>
+      </div>
+      <div>
+        <dt>
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M4 20v-6h5V9h6v11m0-7h5v7M12 5V2M6.5 7 4 4.5M17.5 7 20 4.5"/></svg>
+          {t.light}
+        </dt>
+        <dd>{t.low}</dd>
+      </div>
+    </dl>
+    <div class="night-trend" style={`--at:${100*peak/duration}%; --level:${start.score}%`}>
+      <div class="time-scale">
+        <svg class="night-curve" width="1200" height="100" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="curve-ink">
+              <stop stop-color="#ffa374" /><stop offset=".15" stop-color="#f8d290" />
+              <stop offset=".27" stop-color="#94efd0" /><stop offset=".5" stop-color="#94e4e6" />
+              <stop offset=".82" stop-color="#91beff" /><stop offset="1" stop-color="#ccabed" />
+            </linearGradient>
+            <linearGradient id="curve-fade" x2="0" y2="1">
+              <stop stop-color="white" stop-opacity=".23" /><stop offset="1" stop-color="white" stop-opacity="0" />
+            </linearGradient>
+            <mask id="curve-shading"><rect width="1200" height="100" fill="url(#curve-fade)"/></mask>
+          </defs>
+          <path d={path+'V100H0Z'} mask="url(#curve-shading)" fill="url(#curve-ink)" />
+          <path d={path} stroke="url(#curve-ink)" fill="none" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        </svg>
+        {hours.map(({score}, i) => (
+          <i class="hour-point" style={`left:${100*i/duration}%;bottom:${score}%`} aria-hidden="true"></i>
+        ))}
+        <div class="time-needle" aria-hidden="true">
+          <span data-time>{clockTime(peak)}</span><i></i>
+        </div>
+        <div class="hour-ticks" aria-hidden="true">
+          {hours.map((_, i) => <span>{clockTime(i)}</span>)}
+        </div>
+        <input type="range" min="0" max={duration} step=".25" value={peak} aria-label={t.slider}
+          aria-valuetext={clockTime(peak)} aria-describedby="night-instruction" disabled />
+      </div>
+      <div class="preview-actions">
+        <button type="button" data-play-night data-play={t.play} data-pause={t.pause} disabled>
+          <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 2.6Q3 .7 4.7 1.7l9 5.3q1.6 1 0 2l-9 5.3Q3 15.3 3 13.4Z"/><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg>
+          <span>{t.play}</span>
+        </button>
+        <button type="button" data-best disabled>{t.peak}<strong>{clockTime(peak)}</strong></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  import { startNightPreview } from './tonight';
+  const preview = document.querySelector<HTMLElement>('[data-preview]');
+  if (preview) startNightPreview(preview);
+</script>

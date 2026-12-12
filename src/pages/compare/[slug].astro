@@ -1,4 +1,6 @@
 ---
+import PhotoComparison from '../../components/PhotoComparison.astro';
+import '../../styles/feature-guide.css';
 import Layout from '../../layouts/Layout.astro';
 import ContentDownload from '../../components/ContentDownload.astro';
 import StoreLinks from '../../components/home/StoreLinks.astro';
@@ -15,6 +17,7 @@ export function getStaticPaths() {
 }
 
 const { guide } = Astro.props;
+const photo = guide.slug === 'identify-stars-from-photo';
 const t = translations.en;
 const pageUrl = new URL(`/compare/${guide.slug}/`, siteUrl).toString();
 const markdownUrl = `/compare/${guide.slug}.md`;
@@ -64,7 +67,7 @@ const structuredData = [
   structuredData={structuredData}
 >
   <main class="sg-subpage">
-    <section class="sg-subpage-hero">
+    <section class:list={["sg-subpage-hero", { "feature-hero": photo }]} data-scene={photo ? "photo" : undefined}>
       <div class="sg-shell">
         <nav aria-label="Breadcrumb" class="sg-breadcrumb">
           <ol class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
@@ -76,11 +79,14 @@ const structuredData = [
           </ol>
         </nav>
 
-        <div class="sg-index-intro night-reveal">
-          <p class="sg-eyebrow">{guide.eyebrow}</p>
-          <h1 class="sg-subpage-title">{guide.title}</h1>
-          <p class="sg-subpage-lead">{guide.summary}</p>
-          <StoreLinks t={t} placement={`compare-${guide.slug}`} />
+        <div class:list={["night-reveal", photo ? "sg-detail-hero-grid" : "sg-index-intro"]}>
+          <div class:list={[{ "guide-copy": photo }]}>
+            <p class="sg-eyebrow">{guide.eyebrow}</p>
+            <h1 class="sg-subpage-title">{guide.title}</h1>
+            <p class="sg-subpage-lead">{guide.summary}</p>
+            <StoreLinks t={t} placement={`compare-${guide.slug}`} />
+          </div>
+          {photo && <PhotoComparison featured lang="en"/>}
         </div>
       </div>
     </section>

@@ -1,4 +1,5 @@
 ---
+import Direction from '../Direction.astro';
 import ContentDownload from '../ContentDownload.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
@@ -26,7 +27,7 @@ const copy = {
     constHead: 'Iconic Constellations',
     magLbl: 'Mag',
     focalLbl: 'Ideal Focal',
-    openLbl: 'Check Tonight’s Visibility →',
+    openLbl: 'Check Tonight’s Visibility',
   },
   zh: {
     eyebrow: '深空目标与星座观测指南',
@@ -36,7 +37,7 @@ const copy = {
     constHead: '全天五大核心亮星座',
     magLbl: '星等',
     focalLbl: '推荐焦距',
-    openLbl: '查看今晚升起时间 →',
+    openLbl: '查看今晚升起时间',
   },
   'zh-tw': {
     eyebrow: '星空圖鑑與深空目標查詢',
@@ -46,7 +47,7 @@ const copy = {
     constHead: '經典星座',
     magLbl: '亮度',
     focalLbl: '建議焦段',
-    openLbl: '測算今晚可見時段 →',
+    openLbl: '測算今晚可見時段',
   },
   ja: {
     eyebrow: '天体・星座観察ガイド 16選',
@@ -56,7 +57,7 @@ const copy = {
     constHead: '代表的な星座',
     magLbl: '等級',
     focalLbl: '推奨焦点',
-    openLbl: '今夜の見頃を計算 →',
+    openLbl: '今夜の見頃を計算',
   },
 }[loc];
 ---
@@ -71,7 +72,6 @@ const copy = {
           <li aria-current="page">{copy.eyebrow}</li>
         </ol>
       </nav>
-      <p class="gh-eyebrow">{copy.eyebrow}</p>
       <h1 class="gh-h1">{copy.title}</h1>
       <p class="gh-lead">{copy.lead}</p>
     </div>
@@ -97,7 +97,7 @@ const copy = {
                 <p style="font-size:0.8rem;color:var(--night-accent);margin-bottom:0.4rem;">{l.constellationLabel} · {l.bestMonths}</p>
                 <p>{l.summary}</p>
               </div>
-              <span class="gh-card-cta">{copy.openLbl}</span>
+              <span class="gh-card-cta">{copy.openLbl}<Direction /></span>
             </a>
           );
         })}
@@ -124,7 +124,7 @@ const copy = {
                 <p style="font-size:0.8rem;color:var(--night-accent);margin-bottom:0.4rem;">{l.bestMonths}</p>
                 <p>{l.summary}</p>
               </div>
-              <span class="gh-card-cta">{copy.openLbl}</span>
+              <span class="gh-card-cta">{copy.openLbl}<Direction /></span>
             </a>
           );
         })}
