@@ -1,0 +1,329 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContentDownload from '../components/ContentDownload.astro';
+import Footer from '../components/Footer.astro';
+import { siteUrl } from '../data/appKnowledge';
+import { translations } from '../i18n/ui';
+
+const t = translations.en;
+const pageUrl = new URL('/bortle-scale/', siteUrl).toString();
+const contentReviewedAt = '2026-11-27';
+
+const classes = [
+  {
+    className: 'Class 1',
+    quality: 'Excellent dark-sky site',
+    nelm: '7.6–8.0',
+    brightness: '≈21.7–22.0',
+    detail:
+      'The Milky Way casts visible shadows. Zodiacal light and the gegenschein are obvious. M33 is a direct-vision object. Airglow is visible on the horizon.',
+  },
+  {
+    className: 'Class 2',
+    quality: 'Typical truly dark site',
+    nelm: '7.1–7.5',
+    brightness: '≈21.5–21.7',
+    detail:
+      'The Milky Way is highly structured and the zodiacal light is bright enough to be obvious in spring and autumn. M33 is easy with averted vision.',
+  },
+  {
+    className: 'Class 3',
+    quality: 'Rural sky',
+    nelm: '6.6–7.0',
+    brightness: '≈21.3–21.5',
+    detail:
+      'Some light pollution is visible on the horizon. The Milky Way still shows complex structure overhead, and M33 is a moderate averted-vision target.',
+  },
+  {
+    className: 'Class 4',
+    quality: 'Rural / suburban transition',
+    nelm: '6.1–6.5',
+    brightness: '≈20.4–21.3',
+    detail:
+      'Light domes are obvious over nearby towns. The Milky Way is still impressive overhead but fades well before the horizon. M33 is difficult.',
+  },
+  {
+    className: 'Class 5',
+    quality: 'Suburban sky',
+    nelm: '5.6–6.0',
+    brightness: '≈19.1–20.4',
+    detail:
+      'The Milky Way is weak and washed out near the horizon, if visible at all. Clouds are noticeably brighter than the surrounding sky. M33 is invisible.',
+  },
+  {
+    className: 'Class 6',
+    quality: 'Bright suburban sky',
+    nelm: '5.1–5.5',
+    brightness: '≈18.5–19.1',
+    detail:
+      'The Milky Way is only visible near the zenith. The sky within about 35° of the horizon is greyish, and zodiacal light is not visible.',
+  },
+  {
+    className: 'Class 7',
+    quality: 'Suburban / urban transition',
+    nelm: '4.6–5.0',
+    brightness: '≈18.0–18.5',
+    detail:
+      'The entire sky background has a greyish-white tone. The Milky Way is invisible or nearly so, and only bright constellations stand out.',
+  },
+  {
+    className: 'Class 8',
+    quality: 'City sky',
+    nelm: '4.1–4.5',
+    brightness: 'below ≈18.0',
+    detail:
+      'You can read newsprint outdoors. Only the brightest constellations and a few bright deep-sky objects are visible with optical aid.',
+  },
+  {
+    className: 'Class 9',
+    quality: 'Inner-city sky',
+    nelm: '4.0 or fainter',
+    brightness: 'far below ≈18.0',
+    detail:
+      'The whole sky is brightly lit. Only the Moon, planets and a handful of the brightest stars are visible, often with the Milky Way completely lost.',
+  },
+];
+
+const faqs = [
+  {
+    question: 'What is the Bortle scale?',
+    answer:
+      'The Bortle scale is a nine-class descriptive scale for how dark a night sky is, published by John E. Bortle in Sky & Telescope in February 2001. Class 1 is a pristine dark-sky site and class 9 is an inner-city sky. Each class describes what a trained observer can expect to see, from zodiacal light and Milky Way structure down to a handful of stars.',
+  },
+  {
+    question: 'How do Bortle classes relate to SQM readings?',
+    answer:
+      'There is no official conversion. Observers commonly use an approximate mapping between Bortle classes and sky brightness in magnitudes per square arcsecond, as listed in the table above: about 21.7–22.0 for class 1 and below about 18.0 for classes 8 and 9. A sky-quality meter measures brightness directly, while the Bortle class is a human judgement that also weighs the Milky Way and light domes.',
+  },
+  {
+    question: 'What is a good Bortle class for stargazing?',
+    answer:
+      'Class 4 or darker is where the Milky Way becomes convincing for most people. Class 5 can still show bright deep-sky objects from a park outside a city, and classes 1–3 are what dedicated dark-sky trips aim for. Anything at class 7 or brighter is mostly a Moon, planet and bright-star experience.',
+  },
+  {
+    question: 'Does a darker Bortle class always mean better observing?',
+    answer:
+      'Sky darkness is only one factor. Cloud cover, transparency, moonlight and seeing can ruin an otherwise perfect class 2 site, and a class 5 site on an exceptionally transparent night can beat a hazy class 3 site. Check the forecast and the Moon before driving.',
+  },
+  {
+    question: 'Can I measure my own Bortle class?',
+    answer:
+      'You can estimate it by comparing what you see with the descriptions in the table, or read a modelled light pollution layer for your coordinates and compare candidate sites. The scale is a guide rather than a measurement, so two observers at the same site may pick different classes.',
+  },
+  {
+    question: 'Where can I check light pollution for a location?',
+    answer:
+      'The free web map at lightpollutionmap.app shows modelled light pollution and sky brightness for any coordinate, and Stargazing Hub carries light pollution, Moon, Milky Way and aurora layers for comparing candidate observing sites on iOS and Android.',
+  },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Bortle Scale Explained: 9 Sky Brightness Classes',
+    description:
+      'Definition, nine-class table and practical guidance for the Bortle dark-sky scale, including the approximate SQM correspondence and naked-eye limiting magnitude.',
+    url: pageUrl,
+    inLanguage: 'en',
+    dateModified: contentReviewedAt,
+    about: { '@id': `${siteUrl}/#mobile-application` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    name: 'Bortle dark-sky scale classes',
+    url: pageUrl,
+    hasDefinedTerm: classes.map((item) => ({
+      '@type': 'DefinedTerm',
+      name: `${item.className} — ${item.quality}`,
+      description: `Naked-eye limiting magnitude ${item.nelm}; sky brightness ${item.brightness} mag/arcsec². ${item.detail}`,
+      inDefinedTermSet: pageUrl,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'Bortle Scale', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title="Bortle Scale Explained: 9 Sky Brightness Classes (2026) | Stargazing Hub"
+  description="What the Bortle dark-sky scale means: all nine classes with naked-eye limiting magnitude and approximate SQM brightness, plus how to use a light pollution map."
+  image="/press/stargazinghub-light-pollution-map.webp"
+  lang="en"
+  structuredData={structuredData}
+>
+  <main class="sg-subpage">
+    <section class="sg-subpage-hero">
+      <div class="sg-shell">
+        <nav aria-label="Breadcrumb" class="sg-breadcrumb">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+            <li><a href="/" class="transition-colors hover:text-white">Stargazing Hub</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[var(--text-secondary)]" aria-current="page">Bortle Scale</li>
+          </ol>
+        </nav>
+
+        <div class="sg-index-intro night-reveal">
+          <p class="sg-eyebrow">Reference</p>
+          <h1 class="sg-subpage-title">Bortle scale: nine classes of night-sky darkness.</h1>
+          <p class="sg-subpage-lead">
+            The Bortle scale describes how much of the night sky survives light pollution at a given site. Class 1 is a pristine
+            dark-sky site; class 9 is an inner-city sky where only the Moon, planets and a few stars remain. This page lists all
+            nine classes, the numbers observers commonly attach to them, and how to use a class when choosing an observing site.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-tight">
+      <div class="sg-shell sg-info-panel">
+        <h2 class="text-2xl sm:text-3xl">Definition</h2>
+        <p class="mt-4 leading-relaxed text-[var(--text-secondary)]">
+          The Bortle scale was published by John E. Bortle in <em>Sky &amp; Telescope</em> in February 2001 as a descriptive
+          nine-class scale of night-sky quality. It is not a measurement you take with an instrument: each class describes what a
+          trained observer can see — zodiacal light, the gegenschein, Milky Way structure, light domes and how bright clouds look —
+          so two observers at the same site can reasonably choose neighbouring classes.
+        </p>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <h2 class="mb-6 text-2xl sm:text-3xl">The nine Bortle classes</h2>
+        <div class="overflow-x-auto rounded-lg border border-white/10 bg-[#0c1923]">
+          <table class="w-full min-w-[760px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-white/15 bg-white/[0.04] text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                <th scope="col" class="px-4 py-3">Class</th>
+                <th scope="col" class="px-4 py-3 text-[var(--sg-accent)]">Sky quality</th>
+                <th scope="col" class="px-4 py-3">Naked-eye limiting magnitude</th>
+                <th scope="col" class="px-4 py-3">Approx. SQM (mag/arcsec²)</th>
+                <th scope="col" class="px-4 py-3">What you can expect to see</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-[var(--text-secondary)]">
+              {classes.map((item) => (
+                <tr>
+                  <th scope="row" class="px-4 py-3 font-semibold text-white">{item.className}</th>
+                  <td class="px-4 py-3">{item.quality}</td>
+                  <td class="px-4 py-3">{item.nelm}</td>
+                  <td class="px-4 py-3">{item.brightness}</td>
+                  <td class="px-4 py-3 leading-relaxed">{item.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-xs text-[var(--text-muted)]">
+          The Bortle class is descriptive; the limiting magnitude and SQM columns are the approximate values observers commonly use
+          when comparing the scale with sky-quality meter readings.
+        </p>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-tight">
+      <div class="sg-shell grid gap-8 md:grid-cols-2">
+        <article class="sg-info-panel">
+          <h2 class="text-2xl">How to read a light pollution map</h2>
+          <ul class="mt-5 space-y-3 text-[var(--text-secondary)]">
+            <li class="border-l border-[var(--sg-accent)] pl-4 leading-relaxed">
+              Read the modelled sky brightness at the exact coordinate you plan to stand on, not at the nearest city centre.
+            </li>
+            <li class="border-l border-[var(--sg-accent)] pl-4 leading-relaxed">
+              Compare several candidate sites on the same date so one bright neighbour does not decide the trip.
+            </li>
+            <li class="border-l border-[var(--sg-accent)] pl-4 leading-relaxed">
+              Check the Moon and cloud forecast for the same night; a bright Moon erases most of the gain from driving to a darker site.
+            </li>
+            <li class="border-l border-[var(--sg-accent)] pl-4 leading-relaxed">
+              Use terrain: a ridge or a valley that blocks a nearby town can read better on site than the model suggests.
+            </li>
+          </ul>
+        </article>
+        <article class="sg-info-panel">
+          <h2 class="text-2xl">What each class is good for</h2>
+          <ul class="mt-5 space-y-3 text-[var(--text-secondary)]">
+            <li class="border-l border-white/25 pl-4 leading-relaxed">Class 1–3: Milky Way structure, zodiacal light, meteor showers at their best.</li>
+            <li class="border-l border-white/25 pl-4 leading-relaxed">Class 4–5: a convincing Milky Way overhead and bright deep-sky objects in binoculars.</li>
+            <li class="border-l border-white/25 pl-4 leading-relaxed">Class 6–7: bright planets, the Moon and a few star clusters; useful for learning constellations.</li>
+            <li class="border-l border-white/25 pl-4 leading-relaxed">Class 8–9: lunar, planetary and bright-star observing, plus bright satellite passes.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <h2 class="mb-6 text-2xl sm:text-3xl">Questions &amp; answers</h2>
+        <div>
+          {faqs.map((faq, index) => (
+            <details class="faq-question" open={index === 0}>
+              <summary><h2>{faq.question}</h2><span aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>{faq.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-related">
+      <div class="sg-shell">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 class="text-2xl sm:text-3xl">Keep planning</h2>
+          <a href="/compare/" class="sg-inline-link">All comparisons →</a>
+        </div>
+        <div class="grid gap-x-10 md:grid-cols-2">
+          <a href="/features/light-pollution-map/" class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline">
+            <span>
+              <span class="block text-xl font-semibold text-white">Light pollution and planning layers</span>
+              <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">Compare candidate sites with light pollution, weather, Moon, Milky Way and aurora layers.</span>
+            </span>
+            <span class="mt-1 shrink-0 text-[var(--text-muted)]" aria-hidden="true">→</span>
+          </a>
+          <a href="/features/stargazing-forecast/" class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline">
+            <span>
+              <span class="block text-xl font-semibold text-white">Stargazing forecast and stargazing index</span>
+              <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">Check cloud cover, seeing, transparency and moonlight before a dark-sky trip.</span>
+            </span>
+            <span class="mt-1 shrink-0 text-[var(--text-muted)]" aria-hidden="true">→</span>
+          </a>
+          <a href="https://lightpollutionmap.app/" target="_blank" rel="noopener noreferrer" class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline">
+            <span>
+              <span class="block text-xl font-semibold text-white">LightPollutionMap.app</span>
+              <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">Free browser map for checking modelled light pollution at any coordinate.</span>
+            </span>
+            <span class="mt-1 shrink-0 text-[var(--text-muted)]" aria-hidden="true">↗</span>
+          </a>
+          <a href="/compare/astronomy-weather-apps/" class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline">
+            <span>
+              <span class="block text-xl font-semibold text-white">Astronomy weather apps compared</span>
+              <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">Why seeing, transparency and moonlight matter beyond cloud cover.</span>
+            </span>
+            <span class="mt-1 shrink-0 text-[var(--text-muted)]" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <ContentDownload placement="bortle-scale" />
+  </main>
+  <Footer t={t} lang="en" />
+</Layout>

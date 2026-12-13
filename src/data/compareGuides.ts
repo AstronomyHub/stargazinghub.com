@@ -6,8 +6,16 @@ export interface ComparisonRow {
   alternative: string;
 }
 
+export interface QuickVerdict {
+  bestFor: string;
+  price: string;
+  keyDifference: string;
+}
+
 export interface CompareGuide {
   slug: string;
+  /** Stable cross-language key used for hreflang alternates. */
+  translationKey: string;
   title: string;
   shortTitle: string;
   eyebrow: string;
@@ -21,11 +29,21 @@ export interface CompareGuide {
   faqs: Array<{ question: string; answer: string }>;
   relatedFeatureSlugs: string[];
   keywords: string[];
+  quickVerdict: QuickVerdict;
 }
 
 export const compareGuides: CompareGuide[] = [
   {
     slug: 'stargazing-hub-vs-stellarium',
+    translationKey: 'stargazing-hub-vs-stellarium',
+    quickVerdict: {
+      bestFor:
+        'Stargazing Hub if you need to decide whether tonight is worth driving out; Stellarium if you want the deepest planetarium simulation, especially on desktop.',
+      price:
+        'Stargazing Hub: free with optional Pro features on iOS and Android. Stellarium: free open-source desktop software; Stellarium Mobile is free with a paid Plus tier.',
+      keyDifference:
+        'Stargazing Hub pairs the sky map with hourly astronomy weather and light pollution planning. Stellarium simulates the sky itself and leaves weather to another app.',
+    },
     title: 'Stargazing Hub vs. Stellarium: Trip Planner vs. Planetarium',
     shortTitle: 'vs. Stellarium',
     eyebrow: 'App Comparison',
@@ -94,6 +112,15 @@ export const compareGuides: CompareGuide[] = [
   },
   {
     slug: 'astronomy-weather-apps',
+    translationKey: 'astronomy-weather-apps',
+    quickVerdict: {
+      bestFor:
+        'Stargazing Hub if you pick between several dark-sky sites and want clouds, seeing and moonlight tied to a map; table-only astronomy weather sites if you observe from one fixed pier.',
+      price:
+        'Stargazing Hub: free with optional Pro features on iOS and Android. Dedicated astronomy weather sites such as Clear Outside are free to use in a browser.',
+      keyDifference:
+        'Stargazing Hub combines the hourly astronomy forecast with light pollution layers, terrain horizons and sky-map planning in one app; table-only sites stop at the forecast grid.',
+    },
     title: 'Astronomy Weather Apps: Stargazing Hub vs. Clear Outside',
     shortTitle: 'Astronomy Weather Apps',
     eyebrow: 'Forecast Comparison',
@@ -151,6 +178,15 @@ export const compareGuides: CompareGuide[] = [
   },
   {
     slug: 'identify-stars-from-photo',
+    translationKey: 'identify-stars-from-photo',
+    quickVerdict: {
+      bestFor:
+        'Anyone holding a saved night-sky photo, test frame or trip shot that needs to be identified after the fact, without pointing a phone at the sky.',
+      price:
+        'Stargazing Hub: free with optional Pro features on iOS and Android. Live-only AR star finders are usually free with ads or subscriptions.',
+      keyDifference:
+        'Stargazing Hub solves the star field from an imported photo on the device and opens it on the sky map; live AR apps only work while the camera is pointed at the sky.',
+    },
     title: 'How to Identify Stars & Constellations From a Night-Sky Photo',
     shortTitle: 'Identify Stars From Photo',
     eyebrow: 'Field Guide',
@@ -208,6 +244,15 @@ export const compareGuides: CompareGuide[] = [
   },
   {
     slug: 'best-free-stargazing-app',
+    translationKey: 'best-free-stargazing-app',
+    quickVerdict: {
+      bestFor:
+        'Beginners and casual observers who want one free app that answers "can I see stars tonight?" before anything else.',
+      price:
+        'Free on iOS and Android, with optional Pro tiers for advanced weather models, deeper catalogs and specialist layers.',
+      keyDifference:
+        'Most free apps are star charts that render stars regardless of clouds; Stargazing Hub starts from the hourly forecast and light pollution map.',
+    },
     title: 'How to Choose a Free Stargazing App in 2026',
     shortTitle: 'Best Free Stargazing App',
     eyebrow: 'Buyer & User Guide',
@@ -262,6 +307,200 @@ export const compareGuides: CompareGuide[] = [
     relatedFeatureSlugs: ['stargazing-forecast', 'light-pollution-map', 'satellite-tracker', 'observing-tools'],
     keywords: ['best free stargazing app', 'free star map app iOS Android', 'astronomy app 2026', 'stargazing app comparison'],
   },
+  {
+    slug: 'stargazing-hub-vs-star-walk-2',
+    translationKey: 'stargazing-hub-vs-star-walk-2',
+    title: 'Stargazing Hub vs. Star Walk 2: Which Stargazing App Suits a Real Night Out?',
+    shortTitle: 'vs. Star Walk 2',
+    eyebrow: 'App Comparison',
+    metaDescription:
+      'Compare Stargazing Hub and Star Walk 2 on AR sky pointing, hourly astronomy weather, light pollution planning, photo star identification, platforms and price.',
+    summary:
+      'Star Walk 2 (Vito Technology) is an AR-first star map: point the phone at the sky and it labels stars, planets, constellations, satellites and deep-sky objects. Stargazing Hub also draws the sky above your horizon, but starts one step earlier by answering whether tonight is worth driving out: hourly clouds, seeing, transparency, moonlight and light pollution.',
+    citableSummary:
+      'Stargazing Hub and Star Walk 2 are both sky-map apps with AR pointing. Stargazing Hub adds an hourly astronomy forecast, a stargazing index, light pollution planning layers and on-device photo star identification; Star Walk 2 concentrates on sky visualization, constellation models and astronomy news.',
+    competitorLabel: 'Star Walk 2 (AR star map)',
+    quickVerdict: {
+      bestFor:
+        'Star Walk 2 if you mainly want to point at the sky and learn constellations. Stargazing Hub if you plan trips around weather, moonlight and dark-sky sites.',
+      price:
+        'Stargazing Hub: free on iOS and Android with optional Pro features. Star Walk 2: the Plus version is free, ad-supported and offers an optional subscription (US$0.99/month with a one-week trial at the time of writing); a paid Star Walk 2 Pro app is listed at US$2.99. Regional pricing varies.',
+      keyDifference:
+        'Star Walk 2 shows you the sky. Stargazing Hub tells you whether the sky is worth going out for, and where to go, before it shows you the sky.',
+    },
+    comparisonRows: [
+      {
+        criterion: 'Primary focus',
+        stargazingHub: 'Observing-trip decisions (go / no-go, where, when) plus a terrain-aware sky map',
+        alternative: 'Real-time AR star map, 3D constellation models and astronomy news',
+      },
+      {
+        criterion: 'Answers “is tonight worth going out?”',
+        stargazingHub: 'Yes — stargazing index with hourly cloud cover, seeing, transparency and moonlight across several models',
+        alternative: 'No — the app renders the sky regardless of weather; pair it with a separate forecast',
+      },
+      {
+        criterion: 'Light pollution and site comparison',
+        stargazingHub: 'Light pollution, Moon, Milky Way and aurora layers for comparing candidate sites',
+        alternative: 'Single-location sky view; multi-site light pollution planning is not part of its published feature list',
+      },
+      {
+        criterion: 'AR pointing',
+        stargazingHub: 'Yes — AR alignment plus terrain and horizon masking',
+        alternative: 'Yes — Star Spotter follows the device with the gyroscope',
+      },
+      {
+        criterion: 'Identify stars from a saved photo',
+        stargazingHub: 'Yes — import a night-sky photo, solve the field on device, open it on the sky map',
+        alternative: 'Live pointing only; a saved photo cannot be plate-solved in the app',
+      },
+      {
+        criterion: 'Astrophotography planning',
+        stargazingHub: 'Camera, lens, telescope and smart-telescope FOV frames, mosaic planning, polar scope and guiding accuracy',
+        alternative: 'Not its focus; framing is done by eye in the sky view',
+      },
+      {
+        criterion: 'Satellites and comets',
+        stargazingHub: 'ISS and Starlink pass forecasts with time, elevation and bearing, plus a bright comet tracker',
+        alternative: 'Shows satellites and comets in the sky map and covers events in its “What’s new” section',
+      },
+      {
+        criterion: 'Platforms',
+        stargazingHub: 'iOS and Android',
+        alternative: 'iOS and Android',
+      },
+    ],
+    whenToChooseStargazingHub: [
+      'You plan a drive to a darker site and want clouds, seeing, transparency, moonlight and light pollution checked before you leave.',
+      'You photograph the night sky and need FOV framing, mosaic planning or a photo from last night identified.',
+      'You want ISS, Starlink and bright comet passes with local times instead of a live sky view alone.',
+    ],
+    whenAnotherToolFits: [
+      'You enjoy AR exploration and 3D constellation models more than forecast tables, and the sky is usually clear where you observe.',
+      'You want a single, polished planetarium-style experience and do not need hourly astronomy weather.',
+    ],
+    faqs: [
+      {
+        question: 'Does Star Walk 2 include a stargazing forecast or hourly cloud cover?',
+        answer:
+          'No. Star Walk 2 is built around sky visualization, constellation models, a time machine and astronomy news. Hourly cloud cover, seeing, transparency and moonlight come from a separate weather app; Stargazing Hub includes them next to the sky map.',
+      },
+      {
+        question: 'Which app is better for a beginner?',
+        answer:
+          'For learning constellations by pointing at the sky, Star Walk 2 is very approachable. For the question beginners actually ask first — “is it worth going outside tonight?” — Stargazing Hub answers with a stargazing index before showing the sky.',
+      },
+      {
+        question: 'Can Stargazing Hub identify stars in a photo I already took?',
+        answer:
+          'Yes. It solves the star field of an imported night-sky photo locally on the device and opens the same area on the sky map. Star Walk 2 works with live pointing rather than saved photos.',
+      },
+      {
+        question: 'Are both apps free?',
+        answer:
+          'Stargazing Hub has a free version on iOS and Android with optional Pro features. Star Walk 2 Plus is free with ads and offers an optional subscription to unlock additional content and remove ads, and a separately sold Star Walk 2 Pro app is available. Check the store page in your region for current prices.',
+      },
+    ],
+    relatedFeatureSlugs: ['sky-map', 'stargazing-forecast', 'light-pollution-map', 'sky-recognition'],
+    keywords: ['Stargazing Hub vs Star Walk 2', 'Star Walk 2 alternative', 'best stargazing app 2026', 'AR star map with weather'],
+  },
+  {
+    slug: 'stargazing-hub-vs-planit',
+    translationKey: 'stargazing-hub-vs-planit',
+    title: 'Stargazing Hub vs. PlanIt Pro: Trip Check vs. Photo Previsualization',
+    shortTitle: 'vs. PlanIt Pro',
+    eyebrow: 'App Comparison',
+    metaDescription:
+      'Compare Stargazing Hub and PlanIt Pro (巧摄专业版) for trip go/no-go checks, sun and Moon ephemeris, Milky Way planning, viewfinder simulation and price.',
+    summary:
+      'PlanIt Pro — sold as 巧摄专业版 in the Chinese App Store — is an iOS landscape-photography planner: sun and Moon ephemeris, Milky Way search, star trails, viewfinder simulation over maps and elevation data. Stargazing Hub covers the night-sky side of the same trip: is the sky clear, where is it dark, and what is visible above the horizon tonight.',
+    citableSummary:
+      'PlanIt Pro (巧摄专业版) is an iOS-only, one-time-purchase photo planning app built around sun and Moon ephemeris, Milky Way search and viewfinder simulation. Stargazing Hub is a free iOS and Android observing app built around hourly astronomy weather, light pollution planning, a terrain-aware sky map and photo star identification.',
+    competitorLabel: 'PlanIt Pro / 巧摄专业版 (Photo planner)',
+    quickVerdict: {
+      bestFor:
+        'PlanIt Pro if you previsualize landscape and Milky Way frames on iOS. Stargazing Hub if you want cross-platform go/no-go weather plus dark-sky site planning.',
+      price:
+        'Stargazing Hub: free on iOS and Android with optional Pro features. PlanIt Pro: iOS only, one-time purchase (US$9.99 in the US store and CN¥68 in the Chinese store at the time of writing); a free companion app, 巧摄现场版, also exists.',
+      keyDifference:
+        'PlanIt Pro plans the frame. Stargazing Hub plans the night: weather, moonlight, light pollution and what clears your horizon.',
+    },
+    comparisonRows: [
+      {
+        criterion: 'Platforms',
+        stargazingHub: 'iOS and Android',
+        alternative: 'iOS only',
+      },
+      {
+        criterion: 'Core job',
+        stargazingHub: 'Decide whether to go out, where to go and what is visible tonight',
+        alternative: 'Previsualize a landscape, city or Milky Way frame before the shoot',
+      },
+      {
+        criterion: 'Hourly astronomy weather',
+        stargazingHub: 'Stargazing index plus cloud cover, seeing, transparency and moonlight from several models',
+        alternative: 'Ephemeris and geometry tools; an hourly cloud and seeing forecast is not part of its published feature list',
+      },
+      {
+        criterion: 'Sun and Moon planning',
+        stargazingHub: 'Moon phase, 3D Moon, sunrise and sunset glow, Sun and Moon direction in the sky map',
+        alternative: 'Deep ephemeris: sunrise, sunset, moonrise, moonset with directions, twilight, Sun and Moon finder, eclipses, tides, rainbow prediction',
+      },
+      {
+        criterion: 'Milky Way planning',
+        stargazingHub: 'Milky Way layer on the planning map and the sky map',
+        alternative: 'Dedicated Milky Way search and night planning tools',
+      },
+      {
+        criterion: 'Viewfinder and framing',
+        stargazingHub: 'Camera, lens, telescope and smart-telescope FOV frames on the real sky map, plus mosaic planning',
+        alternative: 'VR, AR, photo and street-view viewfinder simulation with DoF, hyperfocal and exposure/ND calculators',
+      },
+      {
+        criterion: 'Light pollution and dark-sky sites',
+        stargazingHub: 'Light pollution planning layers for comparing candidate observing sites',
+        alternative: 'Location scouting with GPS, elevation, distance, elevation gain and clear-view checks; pair with Stargazing Hub or lightpollutionmap.app for skyglow',
+      },
+      {
+        criterion: 'Offline use',
+        stargazingHub: 'Sky photo recognition is solved on device; forecasts need a connection to refresh',
+        alternative: 'Downloadable offline elevation files and offline map tiles',
+      },
+    ],
+    whenToChooseStargazingHub: [
+      'You want a stargazing index, multi-model hourly weather and a light pollution map on either iOS or Android to pick a night and a site.',
+      'You need ISS, Starlink and bright comet passes, or you want a photo from the field identified on the spot.',
+      'You would rather start free and add Pro features only if you need them.',
+    ],
+    whenAnotherToolFits: [
+      'You are an iOS landscape photographer who needs sun and Moon bearings, DoF, exposure and ND calculations, tides or star-trail sequencing in one paid toolkit.',
+      'You work fully offline at remote locations and need downloaded elevation data and map tiles.',
+    ],
+    faqs: [
+      {
+        question: 'Is PlanIt Pro available on Android?',
+        answer:
+          'No. PlanIt Pro (巧摄专业版) is an iOS app. Stargazing Hub runs on both iOS and Android.',
+      },
+      {
+        question: 'Do I need both apps for a Milky Way shoot?',
+        answer:
+          'They answer different questions. Use Stargazing Hub to pick a dark, clear night and to check Moon and horizon conditions; use PlanIt Pro to place the Milky Way over a specific foreground and to previsualize the composition. Many photographers keep one free planning app and one paid previsualization app.',
+      },
+      {
+        question: 'Does Stargazing Hub include photographic calculators?',
+        answer:
+          'Yes. It includes field-of-view framing for cameras, telescopes and smart telescopes, mosaic planning, equivalent focal length, guiding accuracy and a polar scope helper. PlanIt Pro goes further into exposure, ND filter, depth-of-field and hyperfocal calculations.',
+      },
+      {
+        question: 'How much does each app cost?',
+        answer:
+          'Stargazing Hub is free with optional Pro features. PlanIt Pro is a one-time purchase (US$9.99 and CN¥68 at the time of writing), with a free companion app called 巧摄现场版. Store prices change by region and promotion, so confirm in the store before buying.',
+      },
+    ],
+    relatedFeatureSlugs: ['astrophotography-tools', 'light-pollution-map', 'sky-map', 'sunset-glow-forecast'],
+    keywords: ['Stargazing Hub vs PlanIt', 'PlanIt Pro alternative', '巧摄 vs 天文通', 'Milky Way planning app iOS Android'],
+  },
 ];
 
 export function getCompareBySlug(slug: string) {
@@ -280,6 +519,12 @@ Last updated: ${appUpdatedAt}
 ## Overview
 
 ${guide.summary}
+
+## Quick Verdict
+
+- Best for: ${guide.quickVerdict.bestFor}
+- Price: ${guide.quickVerdict.price}
+- Key difference: ${guide.quickVerdict.keyDifference}
 
 ## Side-by-Side Comparison
 

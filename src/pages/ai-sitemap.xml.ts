@@ -1,6 +1,7 @@
 import { absoluteUrl, featurePages } from '../data/appKnowledge';
 import { stargazingWeatherAppAndroid } from '../data/stargazingWeatherAppAndroid';
 import { compareGuides } from '../data/compareGuides';
+import { localizedCompareGuides, localizedCompareLocales } from '../data/compareGuidesLocalized';
 import { astroEvents } from '../data/eventsData';
 import { destinations } from '../data/destinationsData';
 import { skyTargets } from '../data/skyTargetsData';
@@ -44,6 +45,11 @@ export function GET() {
       `/compare/${guide.slug}/`,
       `/compare/${guide.slug}.md`,
     ]),
+    ...localizedCompareLocales.flatMap((lang) => [
+      `/${lang}/compare/`,
+      ...localizedCompareGuides(lang).map((guide) => `/${lang}/compare/${guide.slug}/`),
+    ]),
+    '/bortle-scale/',
     ...featurePages.flatMap((feature) => [
       `/features/${feature.slug}/`,
       `/features/${feature.slug}.md`,

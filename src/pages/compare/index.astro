@@ -3,11 +3,13 @@ import Layout from '../../layouts/Layout.astro';
 import ContentDownload from '../../components/ContentDownload.astro';
 import Footer from '../../components/Footer.astro';
 import { compareGuides } from '../../data/compareGuides';
+import { compareAlternateLinks } from '../../data/compareGuidesLocalized';
 import { siteUrl } from '../../data/appKnowledge';
 import { translations } from '../../i18n/ui';
 
 const t = translations.en;
 const pageUrl = new URL('/compare/', siteUrl).toString();
+const alternateLinks = compareAlternateLinks();
 const contentReviewedAt = '2026-11-27';
 
 const structuredData = [
@@ -41,6 +43,7 @@ const structuredData = [
   description="Compare Stargazing Hub with planetarium and astronomy weather apps, and learn how on-device photo star identification works."
   image="/press/stargazinghub-observing-forecast.webp"
   lang="en"
+  alternateLinks={alternateLinks}
   structuredData={structuredData}
 >
   <main class="sg-subpage">

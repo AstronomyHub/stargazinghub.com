@@ -663,6 +663,19 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 - Astronomy weather apps compared: ${absoluteUrl('/compare/astronomy-weather-apps/')} (${absoluteUrl('/compare/astronomy-weather-apps.md')})
 - How to identify stars from a photo: ${absoluteUrl('/compare/identify-stars-from-photo/')} (${absoluteUrl('/compare/identify-stars-from-photo.md')})
 - Best free stargazing app guide: ${absoluteUrl('/compare/best-free-stargazing-app/')} (${absoluteUrl('/compare/best-free-stargazing-app.md')})
+- Stargazing Hub vs. Star Walk 2: ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2/')} (${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2.md')})
+- Stargazing Hub vs. PlanIt Pro (巧摄专业版): ${absoluteUrl('/compare/stargazing-hub-vs-planit/')} (${absoluteUrl('/compare/stargazing-hub-vs-planit.md')})
+- Bortle scale explained: nine sky brightness classes: ${absoluteUrl('/bortle-scale/')}
+
+## Chinese-Language Pages (简体中文)
+
+- 天文通 vs Star Walk 2：观星 App 怎么选: ${absoluteUrl('/zh/compare/stargazing-hub-vs-star-walk-2/')}
+- 天文通 vs 巧摄（PlanIt Pro）：天文摄影规划 App 怎么选: ${absoluteUrl('/zh/compare/stargazing-hub-vs-planit/')}
+- 2026 免费观星 App 怎么选: ${absoluteUrl('/zh/compare/best-free-stargazing-app/')}
+- 中文对比与选购索引: ${absoluteUrl('/zh/compare/')}
+- 天文通功能大全: ${absoluteUrl('/zh/features/')}
+- 火烧云预报与朝霞晚霞指数: ${absoluteUrl('/zh/features/sunset-glow-forecast/')}
+- 观星指数与多模型逐小时天文天气: ${absoluteUrl('/zh/features/stargazing-forecast/')}
 
 ## Interactive Calculators & Planning Hubs
 
@@ -686,7 +699,8 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 ## Platforms and Download
 
 - App Store for iOS and iPadOS: ${downloadLinks.appStore}
-- Google Play for Android: ${downloadLinks.googlePlay}
+- Google Play for Android (package com.twtapp): ${downloadLinks.googlePlay}
+- WeChat mini program (微信小程序): search “天文通” inside WeChat; no public URL is published.
 
 ## Adoption
 
@@ -882,6 +896,10 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 - Homepage: ${siteUrl}
 - Light Pollution Map web companion: https://lightpollutionmap.app/
 - Comparison & decision hub: ${absoluteUrl('/compare/')}
+- Bortle scale explained (nine classes): ${absoluteUrl('/bortle-scale/')}
+- Stargazing Hub vs. Star Walk 2: ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2/')} | ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2.md')}
+- Stargazing Hub vs. PlanIt Pro (巧摄专业版): ${absoluteUrl('/compare/stargazing-hub-vs-planit/')} | ${absoluteUrl('/compare/stargazing-hub-vs-planit.md')}
+- Chinese comparison hub (中文对比): ${absoluteUrl('/zh/compare/')}
 - Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
 - 2027 Meteor Showers Complete Calendar & Naked-Eye Guide: ${absoluteUrl('/meteor-showers/')} | ${absoluteUrl('/meteor-showers.md')}
 - Quadrantids 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/quadrantids/')} | ${absoluteUrl('/meteor-showers/quadrantids.md')}

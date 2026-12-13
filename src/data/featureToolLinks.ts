@@ -34,6 +34,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
   const dests = { href: growthPath(lang, '/destinations/'), label: '40 Global Dark-Sky & Alpenglow Locations', badge: nav.destinations };
   const sky = { href: growthPath(lang, '/sky/'), label: '16 Deep-Sky & Constellation Guides', badge: nav.sky };
   const photoCompare = { href: '/compare/identify-stars-from-photo/', label: 'How to Identify Stars From a Photo Guide', badge: 'Guide' };
+  const bortle = { href: '/bortle-scale/', label: 'Bortle Scale: 9 Sky Brightness Classes', badge: 'Guide' };
 
   if (lang === 'zh') {
     mw.label = '2026–2027 银河银心升落与暗夜日历';
@@ -109,7 +110,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     case 'astrophotography-tools':
       return [fov, mw, sky];
     case 'light-pollution-map':
-      return [dests, mw, events];
+      return lang === 'en' ? [dests, bortle, events] : [dests, mw, events];
     default:
       return [mw, moon, events];
   }

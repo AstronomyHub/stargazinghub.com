@@ -1,6 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import FeatureIntro from '../../../components/FeatureIntro.astro';
+import FeatureDeepDive from '../../../components/FeatureDeepDive.astro';
 import ContentDownload from '../../../components/ContentDownload.astro';
 import StoreLinks from '../../../components/home/StoreLinks.astro';
 import Footer from '../../../components/Footer.astro';
@@ -12,6 +13,7 @@ import {
   localizedFeatureLocales,
 } from '../../../data/localizedFeatures';
 import { getFeatureContextualHeading, getFeatureContextualLinks } from '../../../data/featureToolLinks';
+import { deepDiveDatasetId, getFeatureDeepDive } from '../../../data/featureDeepDives';
 import { translations } from '../../../i18n/ui';
 
 export function getStaticPaths() {
@@ -32,6 +34,7 @@ const contextualLinks = getFeatureContextualLinks(feature.slug, lang);
 const localeInfo = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
 const contentReviewedAt = '2026-11-27';
 const pageUrl = new URL(featurePath(lang, feature.slug), siteUrl).toString();
+const deepDive = getFeatureDeepDive(lang, feature.slug);
 
 const mediaBySlug: Record<string, { src: string; width: number; height: number }> = {
   'sky-map': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
@@ -107,6 +110,38 @@ const structuredData = [
       { '@type': 'ListItem', position: 3, name: copy.shortTitle, item: pageUrl },
     ],
   },
+  ...(deepDive
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          inLanguage: localeInfo.hreflang,
+          mainEntity: deepDive.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+          })),
+        },
+        ...(deepDive.dataset
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'Dataset',
+                '@id': deepDiveDatasetId(featurePath(lang, feature.slug)),
+                name: deepDive.dataset.name,
+                description: deepDive.dataset.description,
+                url: pageUrl,
+                inLanguage: localeInfo.hreflang,
+                isAccessibleForFree: true,
+                creator: { '@id': new URL('/#organization', siteUrl).toString() },
+                variableMeasured: deepDive.dataset.variableMeasured,
+                temporalCoverage: deepDive.dataset.temporalCoverage,
+                measurementTechnique: deepDive.dataset.measurementTechnique,
+              },
+            ]
+          : []),
+      ]
+    : []),
 ];
 ---
 
@@ -157,6 +192,8 @@ const structuredData = [
         </div>
       </div>
     </section>
+
+    {deepDive && <FeatureDeepDive deepDive={deepDive} />}
 
     <section class="sg-subpage-section">
       <div class="sg-shell">

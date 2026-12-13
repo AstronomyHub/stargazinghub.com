@@ -3,6 +3,7 @@ import AppIcon from './AppIcon.astro';
 import Direction from './Direction.astro';
 import { getCompass, compassPath } from '../data/compassContent';
 import { featurePath, faqPath, navCompareLabel } from '../data/localizedFeatures';
+import { comparePath } from '../data/compareGuidesLocalized';
 import { getGrowthNavLabels, growthPath, toolPath } from '../data/growthHub';
 import { compassToolsPath, getCompassExtra } from '../data/compassExtras';
 import { getAccessibilityUi, getMarketingUi } from '../i18n/marketing';
@@ -33,7 +34,7 @@ const socials = [
       <nav class="night-footer-links" aria-label={a11y.footerNavigation}>
         <div>
           <a href={featurePath(lang)}>{t.navbar.features}</a>
-          <a href="/compare/">{navCompareLabel(lang)}</a>
+          <a href={comparePath(lang)}>{navCompareLabel(lang)}</a>
           <a href={faqPath(lang)}>FAQ</a>
           <a href="mailto:support@stargazinghub.com">{ui.support}</a>
           {lang === 'en' && <a href="/press/">Press</a>}

@@ -1,0 +1,33 @@
+---
+interface Props {
+  heading: string;
+  labels: { bestFor: string; price: string; keyDifference: string };
+  verdict: { bestFor: string; price: string; keyDifference: string };
+}
+
+const { heading, labels, verdict } = Astro.props;
+
+const rows = [
+  { label: labels.bestFor, value: verdict.bestFor },
+  { label: labels.price, value: verdict.price },
+  { label: labels.keyDifference, value: verdict.keyDifference },
+];
+---
+
+<section class="sg-subpage-section sg-subpage-section-tight" aria-labelledby="compare-verdict-heading">
+  <div class="sg-shell">
+    <h2 id="compare-verdict-heading" class="mb-6 text-2xl sm:text-3xl">{heading}</h2>
+    <div class="overflow-x-auto rounded-lg border border-white/10 bg-[#0c1923]">
+      <table class="w-full min-w-[560px] border-collapse text-left text-sm">
+        <tbody class="divide-y divide-white/10 text-[var(--text-secondary)]">
+          {rows.map((row) => (
+            <tr>
+              <th scope="row" class="w-[28%] px-5 py-4 font-semibold text-white">{row.label}</th>
+              <td class="px-5 py-4 leading-relaxed">{row.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

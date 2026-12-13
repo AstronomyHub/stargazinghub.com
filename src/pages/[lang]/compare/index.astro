@@ -1,0 +1,117 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ContentDownload from '../../../components/ContentDownload.astro';
+import Footer from '../../../components/Footer.astro';
+import { siteUrl, websiteLocales } from '../../../data/appKnowledge';
+import {
+  compareAlternateLinks,
+  comparePath,
+  getLocalizedCompareBundle,
+  localizedCompareLocales,
+} from '../../../data/compareGuidesLocalized';
+import { translations } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return localizedCompareLocales.map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+const { lang } = Astro.props;
+const t = translations[lang as keyof typeof translations] || translations.en;
+const bundle = getLocalizedCompareBundle(lang);
+if (!bundle) throw new Error(`Missing localized compare bundle for ${lang}`);
+const localeInfo = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
+const contentReviewedAt = '2026-11-27';
+const pageUrl = new URL(comparePath(lang), siteUrl).toString();
+const alternateLinks = compareAlternateLinks();
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: bundle.indexStructuredName,
+    description: bundle.indexStructuredDescription,
+    url: pageUrl,
+    inLanguage: localeInfo.hreflang,
+    dateModified: contentReviewedAt,
+    hasPart: bundle.guides.map((guide) => ({
+      '@type': 'WebPage',
+      name: guide.title,
+      url: new URL(comparePath(lang, guide.slug), siteUrl).toString(),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: bundle.brandName, item: new URL(localeInfo.path, siteUrl).toString() },
+      { '@type': 'ListItem', position: 2, name: bundle.compareLabel, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={bundle.indexTitle}
+  description={bundle.indexDescription}
+  image="/press/stargazinghub-observing-forecast.webp"
+  lang={lang}
+  alternateLinks={alternateLinks}
+  structuredData={structuredData}
+>
+  <main class="sg-subpage">
+    <section class="sg-subpage-hero">
+      <div class="sg-shell">
+        <nav aria-label="Breadcrumb" class="sg-breadcrumb">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+            <li><a href={localeInfo.path} class="transition-colors hover:text-white">{bundle.brandName}</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[var(--text-secondary)]" aria-current="page">{bundle.compareLabel}</li>
+          </ol>
+        </nav>
+
+        <div class="sg-index-intro night-reveal">
+          <p class="sg-eyebrow">{bundle.indexEyebrow}</p>
+          <h1 class="sg-subpage-title">{bundle.indexHeading}</h1>
+          <p class="sg-subpage-lead">{bundle.indexLead}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell grid gap-6 md:grid-cols-2">
+        {bundle.guides.map((guide) => (
+          <article class="sg-feature-tile p-7">
+            <a href={comparePath(lang, guide.slug)} class="group flex h-full flex-col justify-between gap-5 no-underline">
+              <div>
+                <p class="sg-eyebrow">{guide.eyebrow}</p>
+                <h2 class="mt-2 text-2xl font-semibold text-white transition-colors group-hover:text-[var(--sg-accent)]">
+                  {guide.title}
+                </h2>
+                <p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{guide.metaDescription}</p>
+              </div>
+              <span class="text-sm font-medium text-[var(--sg-accent)]">{bundle.readGuide}</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-tight">
+      <div class="sg-shell sg-info-panel">
+        <h2 class="text-2xl sm:text-3xl">平台与价格说明</h2>
+        <p class="mt-4 leading-relaxed text-[var(--text-secondary)]">
+          天文通提供 iOS（App Store，包含中国区与全球版）与 Android（Google Play，包名 com.twtapp）版本，也可以在微信里搜索「天文通」使用微信小程序查看同样的观星指数与火烧云预报。
+        </p>
+        <p class="mt-3 leading-relaxed text-[var(--text-muted)]">
+          文中的竞品价格与功能均以各产品官方商店页或官网在 2026 年 11 月的公开信息为准；价格随地区、促销与版本调整，购买前请再次核对商店页。
+        </p>
+      </div>
+    </section>
+
+    <ContentDownload lang={lang} placement={`${lang}-compare-index`} />
+  </main>
+  <Footer t={t} lang={lang} />
+</Layout>

@@ -6,6 +6,7 @@ import { getAccessibilityUi, getMarketingUi } from '../i18n/marketing';
 import { websiteLocales } from '../data/appKnowledge';
 import { getCompass, compassPath } from '../data/compassContent';
 import { featurePath, faqPath, navCompareLabel, navToolsLabel } from '../data/localizedFeatures';
+import { comparePath } from '../data/compareGuidesLocalized';
 import { getGrowthNavLabels, growthPath, toolPath } from '../data/growthHub';
 import { compassToolsPath } from '../data/compassExtras';
 
@@ -33,7 +34,7 @@ const primary: [string, string][] = isCompass ? [
 ];
 const extra: [string, string][] = isCompass ? [] : [
   [toolPath(lang, '/meteor-showers/'), nav.meteors],
-  ['/compare/', navCompareLabel(lang)],
+  [comparePath(lang), navCompareLabel(lang)],
   [faqPath(lang), 'FAQ'],
 ];
 const current = (href: string) => path === href || (href !== locale.path && path.startsWith(href)) ? 'page' : undefined;

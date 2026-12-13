@@ -3,9 +3,11 @@ import PhotoComparison from '../../components/PhotoComparison.astro';
 import '../../styles/feature-guide.css';
 import Layout from '../../layouts/Layout.astro';
 import ContentDownload from '../../components/ContentDownload.astro';
+import CompareVerdict from '../../components/CompareVerdict.astro';
 import StoreLinks from '../../components/home/StoreLinks.astro';
 import Footer from '../../components/Footer.astro';
 import { compareGuides } from '../../data/compareGuides';
+import { compareAlternateLinks } from '../../data/compareGuidesLocalized';
 import { featurePages, siteUrl } from '../../data/appKnowledge';
 import { translations } from '../../i18n/ui';
 
@@ -20,6 +22,8 @@ const { guide } = Astro.props;
 const photo = guide.slug === 'identify-stars-from-photo';
 const t = translations.en;
 const pageUrl = new URL(`/compare/${guide.slug}/`, siteUrl).toString();
+const alternateLinks = compareAlternateLinks(guide.translationKey);
+const verdictLabels = { bestFor: 'Best for', price: 'Price', keyDifference: 'Key difference' };
 const markdownUrl = `/compare/${guide.slug}.md`;
 const contentReviewedAt = '2026-11-27';
 
@@ -64,6 +68,7 @@ const structuredData = [
   image="/press/stargazinghub-observing-forecast.webp"
   lang="en"
   markdownUrl={markdownUrl}
+  alternateLinks={alternateLinks}
   structuredData={structuredData}
 >
   <main class="sg-subpage">
@@ -90,6 +95,12 @@ const structuredData = [
         </div>
       </div>
     </section>
+
+    <CompareVerdict
+      heading="Quick verdict"
+      labels={verdictLabels}
+      verdict={guide.quickVerdict}
+    />
 
     <section class="sg-subpage-section">
       <div class="sg-shell">

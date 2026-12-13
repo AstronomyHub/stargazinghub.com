@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import FeatureIntro from '../../components/FeatureIntro.astro';
+import FeatureDeepDive from '../../components/FeatureDeepDive.astro';
 import ContentDownload from '../../components/ContentDownload.astro';
 import StoreLinks from '../../components/home/StoreLinks.astro';
 import Footer from '../../components/Footer.astro';
@@ -11,6 +12,7 @@ import {
   siteUrl,
 } from '../../data/appKnowledge';
 import { featureAlternateLinksFor } from '../../data/localizedFeatures';
+import { deepDiveDatasetId, getFeatureDeepDive } from '../../data/featureDeepDives';
 import { getFeatureContextualHeading, getFeatureContextualLinks } from '../../data/featureToolLinks';
 import { translations } from '../../i18n/ui';
 
@@ -183,6 +185,7 @@ const limitations = (limitationIndexes[feature.slug] ?? [0])
   .map((index) => accuracyAndSafetyNotes[index])
   .filter((item): item is string => typeof item === 'string');
 const featureImageUrl = new URL(media.src, siteUrl).toString();
+const deepDive = getFeatureDeepDive('en', feature.slug);
 
 const structuredData = [
   {
@@ -232,6 +235,36 @@ const structuredData = [
       },
     ],
   },
+  ...(deepDive
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: deepDive.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+          })),
+        },
+        ...(deepDive.dataset
+          ? [
+              {
+                '@context': 'https://schema.org',
+                '@type': 'Dataset',
+                '@id': deepDiveDatasetId(`/features/${feature.slug}/`),
+                name: deepDive.dataset.name,
+                description: deepDive.dataset.description,
+                url: featureUrl,
+                isAccessibleForFree: true,
+                creator: { '@id': new URL('/#organization', siteUrl).toString() },
+                variableMeasured: deepDive.dataset.variableMeasured,
+                temporalCoverage: deepDive.dataset.temporalCoverage,
+                measurementTechnique: deepDive.dataset.measurementTechnique,
+              },
+            ]
+          : []),
+      ]
+    : []),
 ];
 ---
 
@@ -282,6 +315,8 @@ const structuredData = [
         </div>
       </div>
     </section>
+
+    {deepDive && <FeatureDeepDive deepDive={deepDive} />}
 
     <section class="sg-subpage-section">
       <div class="sg-shell">

@@ -1,0 +1,205 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import ContentDownload from '../../../components/ContentDownload.astro';
+import CompareVerdict from '../../../components/CompareVerdict.astro';
+import StoreLinks from '../../../components/home/StoreLinks.astro';
+import Footer from '../../../components/Footer.astro';
+import { siteUrl, websiteLocales } from '../../../data/appKnowledge';
+import {
+  compareAlternateLinks,
+  comparePath,
+  getLocalizedCompareBundle,
+  localizedCompareLocales,
+} from '../../../data/compareGuidesLocalized';
+import { featurePath, getLocalizedFeatureBundle } from '../../../data/localizedFeatures';
+import { translations } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return localizedCompareLocales.flatMap((lang) => {
+    const bundle = getLocalizedCompareBundle(lang);
+    return (bundle?.guides ?? []).map((guide) => ({
+      params: { lang, slug: guide.slug },
+      props: { lang, guide },
+    }));
+  });
+}
+
+const { lang, guide } = Astro.props;
+const t = translations[lang as keyof typeof translations] || translations.en;
+const bundle = getLocalizedCompareBundle(lang);
+if (!bundle) throw new Error(`Missing localized compare bundle for ${lang}`);
+const featureBundle = getLocalizedFeatureBundle(lang);
+const localeInfo = websiteLocales.find((item) => item.code === lang) || websiteLocales[0];
+const contentReviewedAt = '2026-11-27';
+const pageUrl = new URL(comparePath(lang, guide.slug), siteUrl).toString();
+const alternateLinks = compareAlternateLinks(guide.translationKey);
+const relatedFeatures = guide.relatedFeatureSlugs
+  .map((slug) => ({ slug, copy: featureBundle.features[slug] }))
+  .filter((item) => Boolean(item.copy));
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: guide.title,
+    description: guide.metaDescription,
+    url: pageUrl,
+    inLanguage: localeInfo.hreflang,
+    dateModified: contentReviewedAt,
+    about: { '@id': `${siteUrl}/#mobile-application` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: guide.faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: bundle.brandName, item: new URL(localeInfo.path, siteUrl).toString() },
+      { '@type': 'ListItem', position: 2, name: bundle.compareLabel, item: new URL(comparePath(lang), siteUrl).toString() },
+      { '@type': 'ListItem', position: 3, name: guide.shortTitle, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Layout
+  title={`${guide.title} | ${bundle.brandName}`}
+  description={guide.metaDescription}
+  image="/press/stargazinghub-observing-forecast.webp"
+  lang={lang}
+  alternateLinks={alternateLinks}
+  structuredData={structuredData}
+>
+  <main class="sg-subpage localized-feature">
+    <section class="sg-subpage-hero">
+      <div class="sg-shell">
+        <nav aria-label="Breadcrumb" class="sg-breadcrumb">
+          <ol class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+            <li><a href={localeInfo.path} class="transition-colors hover:text-white">{bundle.brandName}</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href={comparePath(lang)} class="transition-colors hover:text-white">{bundle.compareLabel}</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[var(--text-secondary)]" aria-current="page">{guide.shortTitle}</li>
+          </ol>
+        </nav>
+
+        <div class="sg-index-intro night-reveal">
+          <p class="sg-eyebrow">{guide.eyebrow}</p>
+          <h1 class="sg-subpage-title">{guide.title}</h1>
+          <p class="sg-subpage-lead">{guide.summary}</p>
+          <StoreLinks t={t} placement={`${lang}-compare-${guide.slug}`} />
+          <p class="sg-reviewed">
+            {bundle.reviewedPrefix}<time datetime={contentReviewedAt}>{contentReviewedAt}</time>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <CompareVerdict
+      heading={bundle.verdictHeading}
+      labels={bundle.verdictLabels}
+      verdict={guide.quickVerdict}
+    />
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <h2 class="mb-6 text-2xl sm:text-3xl">{bundle.comparisonHeading}</h2>
+        <div class="overflow-x-auto rounded-lg border border-white/10 bg-[#0c1923]">
+          <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+            <thead>
+              <tr class="border-b border-white/15 bg-white/[0.04] text-xs uppercase tracking-wider text-[var(--text-muted)]">
+                <th scope="col" class="px-5 py-4">{bundle.tableHeaders.criterion}</th>
+                <th scope="col" class="px-5 py-4 text-[var(--sg-accent)]">{bundle.tableHeaders.hub}</th>
+                <th scope="col" class="px-5 py-4">{guide.competitorLabel}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10 text-[var(--text-secondary)]">
+              {guide.comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row" class="px-5 py-4 font-semibold text-white">{row.criterion}</th>
+                  <td class="px-5 py-4">{row.stargazingHub}</td>
+                  <td class="px-5 py-4 text-[var(--text-muted)]">{row.alternative}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-tight">
+      <div class="sg-shell grid gap-8 md:grid-cols-2">
+        <article class="sg-info-panel">
+          <h2 class="text-2xl">{bundle.chooseHeading}</h2>
+          <ul class="mt-5 space-y-3 text-[var(--text-secondary)]">
+            {guide.whenToChooseStargazingHub.map((item) => (
+              <li class="border-l border-[var(--sg-accent)] pl-4 leading-relaxed">{item}</li>
+            ))}
+          </ul>
+        </article>
+
+        <article class="sg-info-panel">
+          <h2 class="text-2xl">{bundle.alternativeHeading}</h2>
+          <ul class="mt-5 space-y-3 text-[var(--text-secondary)]">
+            {guide.whenAnotherToolFits.map((item) => (
+              <li class="border-l border-white/25 pl-4 leading-relaxed">{item}</li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section">
+      <div class="sg-shell">
+        <h2 class="mb-6 text-2xl sm:text-3xl">{bundle.faqHeading}</h2>
+        <div>
+          {guide.faqs.map((faq, index) => (
+            <details class="faq-question" open={index === 0}>
+              <summary><h2>{faq.question}</h2><span aria-hidden="true">+</span></summary>
+              <div class="faq-answer">
+                <p>{faq.answer}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-related">
+      <div class="sg-shell">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl">{bundle.relatedHeading}</h2>
+            <p class="mt-2 text-[var(--text-secondary)]">{bundle.relatedLead}</p>
+          </div>
+          <a href={comparePath(lang)} class="sg-inline-link">{bundle.viewAll}</a>
+        </div>
+        <div class="grid gap-x-10 md:grid-cols-2">
+          {relatedFeatures.map((feature) => (
+            <a
+              href={featurePath(lang, feature.slug)}
+              class="group flex items-start justify-between gap-6 border-t border-white/10 py-6 no-underline"
+            >
+              <span>
+                <span class="block text-xl font-semibold text-white transition-colors group-hover:text-[var(--sg-accent)]">{feature.copy.shortTitle}</span>
+                <span class="mt-2 block text-sm leading-relaxed text-[var(--text-muted)]">{feature.copy.metaDescription}</span>
+              </span>
+              <span class="mt-1 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-white" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+        <a href={localeInfo.path} class="sg-inline-link mt-8 inline-block">{bundle.backHome}</a>
+      </div>
+    </section>
+
+    <ContentDownload lang={lang} placement={`${lang}-compare-${guide.slug}-download`} />
+  </main>
+  <Footer t={t} lang={lang} />
+</Layout>
