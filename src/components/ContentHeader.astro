@@ -18,7 +18,7 @@ const ui = getMarketingUi(lang);
 const locale = websiteLocales.find((item) => item.code === lang) || websiteLocales[0]!;
 const path = Astro.url.pathname;
 const isCompass = path.includes('/compass-altimeter');
-const hasDownload = home || isCompass || /\/(features|faq|compare|tools|events|meteor-showers|destinations|sky|stargazing-weather-app-android)(\/|$)/.test(path);
+const hasDownload = home || isCompass || /\/(features|faq|compare|bortle-scale|tools|events|meteor-showers|destinations|sky|stargazing-weather-app-android)(\/|$)/.test(path);
 const compass = getCompass(lang);
 const nav = getGrowthNavLabels(lang);
 const primary: [string, string][] = isCompass ? [

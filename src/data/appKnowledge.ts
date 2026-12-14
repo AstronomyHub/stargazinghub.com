@@ -1,3 +1,5 @@
+import { getFeatureDeepDive, renderFeatureDeepDiveMarkdown } from './featureDeepDives.ts';
+
 export const siteUrl = 'https://stargazinghub.com';
 export const appUpdatedAt = '2026-11-27';
 
@@ -583,6 +585,9 @@ export function getFeatureBySlug(slug: string) {
 }
 
 export function buildFeatureMarkdown(feature: FeaturePage) {
+  const deepDive = getFeatureDeepDive('en', feature.slug);
+  const deepDiveSection = deepDive ? `\n${renderFeatureDeepDiveMarkdown(deepDive, 2)}\n` : '';
+
   return `# ${feature.title}
 
 > ${feature.citableSummary}
@@ -602,7 +607,7 @@ ${feature.capabilities.map((item) => `- ${item}`).join('\n')}
 ## Common Use Cases
 
 ${feature.useCases.map((item) => `- ${item}`).join('\n')}
-
+${deepDiveSection}
 ## Related Tools
 
 ${feature.relatedTools.map((item) => `- ${item}`).join('\n')}
@@ -728,8 +733,10 @@ ${websiteLocales.map((locale) => `- ${locale.name} (${locale.hreflang}): ${absol
 
 export function buildLlmsFullText() {
   const featureSections = featurePages
-    .map(
-      (feature) => `## ${feature.title}
+    .map((feature) => {
+      const deepDive = getFeatureDeepDive('en', feature.slug);
+      const deepDiveBlock = deepDive ? `\n${renderFeatureDeepDiveMarkdown(deepDive, 3)}\n` : '';
+      return `## ${feature.title}
 
 ${feature.citableSummary}
 
@@ -744,7 +751,7 @@ ${feature.capabilities.map((item) => `- ${item}`).join('\n')}
 ### Use cases
 
 ${feature.useCases.map((item) => `- ${item}`).join('\n')}
-
+${deepDiveBlock}
 ### Related tools
 
 ${feature.relatedTools.map((item) => `- ${item}`).join('\n')}
@@ -766,8 +773,8 @@ Weather, aurora activity, satellite predictions and image recognition are planni
 
 HTML: ${absoluteUrl(`/features/${feature.slug}/`)}
 Markdown: ${absoluteUrl(`/features/${feature.slug}.md`)}
-`
-    )
+`;
+    })
     .join('\n');
 
   const faqText = faqItems

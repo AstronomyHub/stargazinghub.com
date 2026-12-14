@@ -99,17 +99,18 @@ const structuredData = [
       </div>
     </section>
 
-    <section class="sg-subpage-section sg-subpage-section-tight">
-      <div class="sg-shell sg-info-panel">
-        <h2 class="text-2xl sm:text-3xl">平台与价格说明</h2>
-        <p class="mt-4 leading-relaxed text-[var(--text-secondary)]">
-          天文通提供 iOS（App Store，包含中国区与全球版）与 Android（Google Play，包名 com.twtapp）版本，也可以在微信里搜索「天文通」使用微信小程序查看同样的观星指数与火烧云预报。
-        </p>
-        <p class="mt-3 leading-relaxed text-[var(--text-muted)]">
-          文中的竞品价格与功能均以各产品官方商店页或官网在 2026 年 11 月的公开信息为准；价格随地区、促销与版本调整，购买前请再次核对商店页。
-        </p>
-      </div>
-    </section>
+    {bundle.platformNote && (
+      <section class="sg-subpage-section sg-subpage-section-tight">
+        <div class="sg-shell sg-info-panel">
+          <h2 class="text-2xl sm:text-3xl">{bundle.platformNote.heading}</h2>
+          {bundle.platformNote.paragraphs.map((paragraph, index) => (
+            <p class:list={[index === 0 ? 'mt-4 text-[var(--text-secondary)]' : 'mt-3 text-[var(--text-muted)]', 'leading-relaxed']}>
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </section>
+    )}
 
     <ContentDownload lang={lang} placement={`${lang}-compare-index`} />
   </main>

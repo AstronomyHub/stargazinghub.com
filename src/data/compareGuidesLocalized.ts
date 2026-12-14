@@ -1,5 +1,5 @@
-import { compareGuides, type CompareGuide } from './compareGuides';
-import { websiteLocales } from './appKnowledge';
+import { compareGuides, type CompareGuide } from './compareGuides.ts';
+import { websiteLocales } from './appKnowledge.ts';
 
 /**
  * Localized comparison guides. Every localized guide carries the same
@@ -33,6 +33,7 @@ export interface LocalizedCompareBundle {
   viewAll: string;
   backHome: string;
   reviewedPrefix: string;
+  platformNote?: { heading: string; paragraphs: string[] };
   guides: CompareGuide[];
 }
 
@@ -69,6 +70,13 @@ const zhCompareBundle: LocalizedCompareBundle = {
   viewAll: '查看全部对比 →',
   backHome: '返回天文通首页 →',
   reviewedPrefix: '内容更新日期：',
+  platformNote: {
+    heading: '平台与价格说明',
+    paragraphs: [
+      '天文通提供 iOS（App Store，包含中国区与全球版）与 Android（Google Play，包名 com.twtapp）版本，也可以在微信里搜索「天文通」使用微信小程序查看同样的观星指数与火烧云预报。',
+      '文中的竞品价格与功能均以各产品官方商店页或官网在 2026 年 11 月的公开信息为准；价格随地区、促销与版本调整，购买前请再次核对商店页。',
+    ],
+  },
   guides: [
     {
       slug: 'stargazing-hub-vs-star-walk-2',
@@ -174,21 +182,21 @@ const zhCompareBundle: LocalizedCompareBundle = {
       metaDescription:
         '天文通与巧摄专业版（PlanIt Pro）的客观对比：观星指数与逐小时天文天气、光污染选址、日月星历与取景预演、离线高程、价格与平台差异。',
       summary:
-        '巧摄专业版（PlanIt Pro，JIDE Software）是一款 iOS 风光摄影规划工具：日出日落与月出月落方位、银河搜索、星轨、叠加地图与高程的取景预演。天文通则覆盖同一趟行程的“夜空侧”：今晚天气是否成立、哪里更暗、目标能否越过地平线。',
+        '巧摄专业版（PlanIt Pro，JIDE Software）是一款面向风光摄影师的拍摄规划工具（支持 iOS 与 Android）：提供日出日落与月出月落方位、银河搜索、星轨，以及叠加地图与高程的取景预演。天文通则覆盖同一趟行程的“夜空侧”：今晚天气是否成立、哪里更暗、目标能否越过地平线。',
       citableSummary:
-        '巧摄专业版（PlanIt Pro）是 iOS 一次性付费的风光摄影规划 App，核心是日月星历、银河搜索与取景预演；天文通是 iOS / Android 免费的观星应用，核心是多模型逐小时天文天气、光污染选址、真实星图与本机拍照认星。',
+        '巧摄专业版（PlanIt Pro）是一次性付费的风光摄影规划 App（支持 iOS 与 Android），核心是日月星历、银河搜索与取景预演；天文通是 iOS / Android 免费的观星应用，核心是多模型逐小时天文天气、光污染选址、真实星图与本机拍照认星。',
       competitorLabel: '巧摄专业版 / PlanIt Pro（摄影预演）',
       quickVerdict: {
-        bestFor: '要在 iOS 上预演风光与银河构图选巧摄专业版；要跨平台判断今晚天气、月光与暗空机位选天文通。',
+        bestFor: '需要预演风光与银河构图、日月方位和景深参数选巧摄专业版；需要判断今晚天气、月光与暗空机位选天文通。',
         price:
-          '天文通 iOS / Android 免费，部分高阶功能为 Pro 选项。巧摄专业版仅 iOS，一次性付费（撰写时美区 US$9.99、中国区 ¥68），另有免费的「巧摄现场版」。价格随地区与促销变动，请以商店页为准。',
+          '天文通 iOS / Android 免费，部分高阶功能为 Pro 选项。巧摄专业版支持 iOS 与 Android，采用一次性付费（撰写时 App Store 美区 US$9.99、中国区 ¥68；Android 国际版上架 Google Play，另有官网 APK 与国内渠道版本），并另有免费的「巧摄现场版」。价格随地区、平台与促销变动，请以商店页为准。',
         keyDifference: '巧摄规划“画面”，天文通规划“夜晚”：天气、月光、光污染与地平线。',
       },
       comparisonRows: [
         {
           criterion: '平台',
-          stargazingHub: 'iOS 与 Android',
-          alternative: '仅 iOS',
+          stargazingHub: 'iOS、Android 与微信小程序',
+          alternative: 'iOS 与 Android（另有免费的巧摄现场版）',
         },
         {
           criterion: '核心任务',
@@ -227,18 +235,19 @@ const zhCompareBundle: LocalizedCompareBundle = {
         },
       ],
       whenToChooseStargazingHub: [
-        '你想在 iOS 或 Android 上用观星指数、多模型逐小时天气和光污染地图同时决定“哪天”和“去哪”。',
+        '你想用观星指数、多模型逐小时天气和光污染地图同时决定“哪天”和“去哪”。',
         '需要 ISS、星链与亮彗星过境信息，或想在现场把刚拍的照片认出来。',
         '希望先用免费版本起步，需要时再升级 Pro。',
       ],
       whenAnotherToolFits: [
-        '你是 iOS 风光摄影师，需要日月方位、景深、曝光/ND 计算、潮汐与星轨序列规划的一体化付费工具。',
+        '你是风光或星空摄影师，需要日月方位、景深、曝光/ND 计算、潮汐与星轨序列规划的一体化付费工具。',
         '你在完全没有网络的野外作业，需要预先下载高程数据与离线地图。',
       ],
       faqs: [
         {
-          question: '巧摄专业版有 Android 版吗？',
-          answer: '没有。巧摄专业版（PlanIt Pro）是 iOS 应用；天文通同时支持 iOS 与 Android。',
+          question: '巧摄专业版支持哪些平台？',
+          answer:
+            '巧摄专业版（PlanIt Pro）同时支持 iOS 与 Android（Android 国际版上架 Google Play，也可通过官网 APK 或国内渠道获取），并另有免费的「巧摄现场版」。天文通同样支持 iOS 与 Android，并额外提供微信小程序。',
         },
         {
           question: '拍银河需要两个都装吗？',
@@ -253,7 +262,7 @@ const zhCompareBundle: LocalizedCompareBundle = {
         {
           question: '两个 App 分别多少钱？',
           answer:
-            '天文通提供免费版本，高阶功能为 Pro 选项。巧摄专业版为一次性付费（撰写时美区 US$9.99、中国区 ¥68），并另有免费的「巧摄现场版」。价格会随地区与促销变化，购买前请确认商店页。',
+            '天文通提供免费版本，高阶功能为 Pro 选项。巧摄专业版为一次性付费（撰写时 App Store 美区 US$9.99、中国区 ¥68；Android 定价随商店与地区不同），并另有免费的「巧摄现场版」。价格会随地区与促销变化，购买前请确认商店页。',
         },
       ],
       relatedFeatureSlugs: ['astrophotography-tools', 'light-pollution-map', 'sky-map', 'sunset-glow-forecast'],
@@ -274,7 +283,7 @@ const zhCompareBundle: LocalizedCompareBundle = {
       competitorLabel: '单一用途的免费星图 / 摄影规划 App',
       quickVerdict: {
         bestFor: '想用一个免费 App 覆盖“今晚能不能看 + 去哪看 + 抬头认什么”的入门与休闲观测者。',
-        price: '天文通 iOS / Android 免费，高阶天气模型与专业图层为 Pro 选项；Star Walk 2 免费含广告与可选订阅；巧摄专业版为 iOS 一次性付费，另有免费现场版。',
+        price: '天文通 iOS / Android 免费，高阶天气模型与专业图层为 Pro 选项；Star Walk 2 免费含广告与可选订阅；巧摄专业版为一次性付费（支持 iOS 与 Android），另有免费现场版。',
         keyDifference: '多数免费 App 从星图开始；天文通从“今晚的天空是否成立”开始，再落到星图。',
       },
       comparisonRows: [
@@ -383,9 +392,11 @@ export function compareAlternateLinks(translationKey?: string): Array<{ hreflang
     { hreflang: 'en', path: enPath },
   ];
   for (const lang of localizedCompareLocales) {
-    const guide = translationKey
-      ? localizedCompareGuides(lang).find((item) => item.translationKey === translationKey)
-      : undefined;
+    if (!translationKey) {
+      links.push({ hreflang: hreflangMap[lang] ?? lang, path: comparePath(lang) });
+      continue;
+    }
+    const guide = localizedCompareGuides(lang).find((item) => item.translationKey === translationKey);
     if (guide) links.push({ hreflang: hreflangMap[lang] ?? lang, path: comparePath(lang, guide.slug) });
   }
   return links;

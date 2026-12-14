@@ -1,4 +1,4 @@
-import { absoluteUrl, appIdentity, appUpdatedAt, downloadLinks } from './appKnowledge';
+import { absoluteUrl, appIdentity, appUpdatedAt, downloadLinks } from './appKnowledge.ts';
 
 export interface ComparisonRow {
   criterion: string;
@@ -413,23 +413,23 @@ export const compareGuides: CompareGuide[] = [
     metaDescription:
       'Compare Stargazing Hub and PlanIt Pro (巧摄专业版) for trip go/no-go checks, sun and Moon ephemeris, Milky Way planning, viewfinder simulation and price.',
     summary:
-      'PlanIt Pro — sold as 巧摄专业版 in the Chinese App Store — is an iOS landscape-photography planner: sun and Moon ephemeris, Milky Way search, star trails, viewfinder simulation over maps and elevation data. Stargazing Hub covers the night-sky side of the same trip: is the sky clear, where is it dark, and what is visible above the horizon tonight.',
+      'PlanIt Pro — sold as 巧摄专业版 in Chinese app stores — is a landscape-photography planner for iOS and Android: sun and Moon ephemeris, Milky Way search, star trails, and viewfinder simulation over maps and elevation data. Stargazing Hub covers the night-sky side of the same trip: is the sky clear, where is it dark, and what is visible above the horizon tonight.',
     citableSummary:
-      'PlanIt Pro (巧摄专业版) is an iOS-only, one-time-purchase photo planning app built around sun and Moon ephemeris, Milky Way search and viewfinder simulation. Stargazing Hub is a free iOS and Android observing app built around hourly astronomy weather, light pollution planning, a terrain-aware sky map and photo star identification.',
+      'PlanIt Pro (巧摄专业版) is a one-time-purchase photo planning app for iOS and Android built around sun and Moon ephemeris, Milky Way search and viewfinder simulation. Stargazing Hub is a free iOS and Android observing app built around hourly astronomy weather, light pollution planning, a terrain-aware sky map and photo star identification.',
     competitorLabel: 'PlanIt Pro / 巧摄专业版 (Photo planner)',
     quickVerdict: {
       bestFor:
-        'PlanIt Pro if you previsualize landscape and Milky Way frames on iOS. Stargazing Hub if you want cross-platform go/no-go weather plus dark-sky site planning.',
+        'PlanIt Pro if you previsualize landscape and Milky Way frames with ephemeris and viewfinder tools. Stargazing Hub if you want go/no-go astronomy weather, moonlight and dark-sky site planning.',
       price:
-        'Stargazing Hub: free on iOS and Android with optional Pro features. PlanIt Pro: iOS only, one-time purchase (US$9.99 in the US store and CN¥68 in the Chinese store at the time of writing); a free companion app, 巧摄现场版, also exists.',
+        'Stargazing Hub: free on iOS and Android with optional Pro features. PlanIt Pro: one-time purchase on iOS and Android (US$9.99 in the US App Store and CN¥68 in the Chinese App Store at the time of writing; Google Play and direct Android pricing vary by region); a free companion app, PlanIt Live (巧摄现场版), also exists.',
       keyDifference:
         'PlanIt Pro plans the frame. Stargazing Hub plans the night: weather, moonlight, light pollution and what clears your horizon.',
     },
     comparisonRows: [
       {
         criterion: 'Platforms',
-        stargazingHub: 'iOS and Android',
-        alternative: 'iOS only',
+        stargazingHub: 'iOS, Android and WeChat mini program',
+        alternative: 'iOS and Android (plus free PlanIt Live companion)',
       },
       {
         criterion: 'Core job',
@@ -468,19 +468,19 @@ export const compareGuides: CompareGuide[] = [
       },
     ],
     whenToChooseStargazingHub: [
-      'You want a stargazing index, multi-model hourly weather and a light pollution map on either iOS or Android to pick a night and a site.',
+      'You want a stargazing index, multi-model hourly weather and a light pollution map to pick both the right night and the right site.',
       'You need ISS, Starlink and bright comet passes, or you want a photo from the field identified on the spot.',
       'You would rather start free and add Pro features only if you need them.',
     ],
     whenAnotherToolFits: [
-      'You are an iOS landscape photographer who needs sun and Moon bearings, DoF, exposure and ND calculations, tides or star-trail sequencing in one paid toolkit.',
+      'You are a landscape or Milky Way photographer who needs sun and Moon bearings, DoF, exposure and ND calculations, tides or star-trail sequencing in one paid toolkit.',
       'You work fully offline at remote locations and need downloaded elevation data and map tiles.',
     ],
     faqs: [
       {
-        question: 'Is PlanIt Pro available on Android?',
+        question: 'Which platforms support PlanIt Pro and Stargazing Hub?',
         answer:
-          'No. PlanIt Pro (巧摄专业版) is an iOS app. Stargazing Hub runs on both iOS and Android.',
+          'Both apps support iOS and Android. PlanIt Pro is available on the App Store, Google Play and the developer’s website (alongside the free PlanIt Live / 巧摄现场版 companion). Stargazing Hub is free on iOS and Android, and also offers a WeChat mini program.',
       },
       {
         question: 'Do I need both apps for a Milky Way shoot?',
@@ -495,7 +495,7 @@ export const compareGuides: CompareGuide[] = [
       {
         question: 'How much does each app cost?',
         answer:
-          'Stargazing Hub is free with optional Pro features. PlanIt Pro is a one-time purchase (US$9.99 and CN¥68 at the time of writing), with a free companion app called 巧摄现场版. Store prices change by region and promotion, so confirm in the store before buying.',
+          'Stargazing Hub is free with optional Pro features. PlanIt Pro is a one-time purchase (US$9.99 and CN¥68 on the App Store at the time of writing; Android pricing varies by store and region), with a free companion app called PlanIt Live (巧摄现场版). Store prices change by region and promotion, so confirm in the store before buying.',
       },
     ],
     relatedFeatureSlugs: ['astrophotography-tools', 'light-pollution-map', 'sky-map', 'sunset-glow-forecast'],

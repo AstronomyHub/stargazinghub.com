@@ -1,10 +1,10 @@
-import { siteUrl } from './appKnowledge';
-
 /**
  * Long-form, citable explainers attached to selected feature pages. Copy is
  * factual and deliberately hedged where a product detail is not published:
  * the score is described as a factor set, never as a fixed published formula.
  */
+
+const DEFAULT_SITE_URL = 'https://stargazinghub.com';
 
 export interface DeepDiveTable {
   caption?: string;
@@ -504,6 +504,46 @@ export function getFeatureDeepDive(lang: string, slug: string): FeatureDeepDive 
   return deepDivesByLang[lang]?.[slug];
 }
 
-export function deepDiveDatasetId(path: string) {
-  return `${new URL(path, siteUrl).toString()}#dataset`;
+export function deepDiveDatasetId(path: string, baseUrl = DEFAULT_SITE_URL) {
+  return `${new URL(path, baseUrl).toString()}#dataset`;
+}
+
+function escapeMarkdownCell(cell: string): string {
+  return cell.replace(/\|/g, '\\|');
+}
+
+export function renderFeatureDeepDiveMarkdown(
+  deepDive: FeatureDeepDive,
+  baseLevel: 2 | 3 = 2
+): string {
+  const hMain = '#'.repeat(baseLevel);
+  const hSub = '#'.repeat(baseLevel + 1);
+  const parts: string[] = [`${hMain} ${deepDive.heading}`, '', deepDive.lead];
+
+  for (const section of deepDive.sections) {
+    parts.push('', `${hSub} ${section.heading}`);
+    if (section.body) parts.push('', section.body);
+    if (section.bullets?.length) {
+      parts.push('', ...section.bullets.map((item) => `- ${item}`));
+    }
+    if (section.table) {
+      const headers = section.table.headers.map(escapeMarkdownCell);
+      const separator = headers.map(() => '---');
+      const rows = section.table.rows.map(
+        (row) => `| ${row.map(escapeMarkdownCell).join(' | ')} |`
+      );
+      parts.push('', `| ${headers.join(' | ')} |`, `| ${separator.join(' | ')} |`, ...rows);
+      if (section.table.caption) parts.push('', `*${section.table.caption}*`);
+    }
+    if (section.note) parts.push('', `> ${section.note}`);
+  }
+
+  if (deepDive.faqs.length) {
+    parts.push('', `${hMain} ${deepDive.faqHeading}`);
+    for (const faq of deepDive.faqs) {
+      parts.push('', `${hSub} ${faq.question}`, '', faq.answer);
+    }
+  }
+
+  return parts.join('\n');
 }
