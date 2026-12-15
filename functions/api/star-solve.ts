@@ -160,7 +160,12 @@ function getClientIp(request: Request): string {
   return 'unknown';
 }
 
-async function incrementBucket(key: string, ttlSeconds: number, nowMs: number): Promise<number> {
+async function incrementBucket(
+  origin: string,
+  key: string,
+  ttlSeconds: number,
+  nowMs: number
+): Promise<number> {
   // Prune stale in-memory keys periodically to prevent unbounded growth in long-lived isolates.
   if (memoryRateBuckets.size > 512) {
     for (const [k, entry] of memoryRateBuckets) {
@@ -175,7 +180,7 @@ async function incrementBucket(key: string, ttlSeconds: number, nowMs: number): 
   }
 
   const cfCache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
-  const cacheKeyUrl = `https://rate-limit.internal/star-solve/${encodeURIComponent(key)}`;
+  const cacheKeyUrl = `${origin}/__rl/star-solve/${encodeURIComponent(key)}`;
   if (cfCache) {
     try {
       const cached = await cfCache.match(cacheKeyUrl);
@@ -214,6 +219,7 @@ export function resetMemoryRateBucketsForTest() {
 }
 
 async function enforceRateLimits(
+  origin: string,
   ip: string,
   env: StarSolveEnv,
   nowMs: number = Date.now()
@@ -222,13 +228,13 @@ async function enforceRateLimits(
   const dailyLimit = Math.max(1, Number(env.STAR_SOLVE_DAILY_LIMIT) || DEFAULT_DAILY_LIMIT);
 
   const minuteBucket = Math.floor(nowMs / 60_000);
-  const burstCount = await incrementBucket(`m:${ip}:${minuteBucket}`, 70, nowMs);
+  const burstCount = await incrementBucket(origin, `m:${ip}:${minuteBucket}`, 70, nowMs);
   if (burstCount > burstLimit) {
     return { allowed: false, retryAfter: 60 };
   }
 
   const dayKey = new Date(nowMs).toISOString().slice(0, 10);
-  const dailyCount = await incrementBucket(`d:${ip}:${dayKey}`, 86_400, nowMs);
+  const dailyCount = await incrementBucket(origin, `d:${ip}:${dayKey}`, 86_400, nowMs);
   if (dailyCount > dailyLimit) {
     return { allowed: false, retryAfter: 3600 };
   }
@@ -325,7 +331,8 @@ export async function handleStarSolveRequest(
   }
 
   const ip = getClientIp(request);
-  const limit = await enforceRateLimits(ip, env);
+  const reqOrigin = new URL(request.url).origin;
+  const limit = await enforceRateLimits(reqOrigin, ip, env);
   if (!limit.allowed) {
     return jsonResponse(
       {
@@ -341,29 +348,46 @@ export async function handleStarSolveRequest(
   const upstreamHeaders: Record<string, string> = {
     'content-type': 'application/json',
     accept: 'application/json',
+    'user-agent': 'StargazingHub-StarIdentifier/1.0',
   };
   const apiToken = String(env.STAR_SOLVE_API_TOKEN || '').trim();
   if (apiToken) {
     upstreamHeaders.authorization = `Bearer ${apiToken}`;
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
   let upstreamRes: Response;
   try {
     upstreamRes = await fetchImpl(`${upstreamBase}/v1/solve`, {
       method: 'POST',
       headers: upstreamHeaders,
       body: JSON.stringify(validated.payload),
-      redirect: 'error',
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      redirect: 'manual',
+      signal: controller.signal,
     });
-  } catch {
+  } catch (error) {
+    const isAbort = error instanceof Error && error.name === 'AbortError';
     return jsonResponse(
       {
         ok: false,
-        code: 'upstream_timeout',
+        code: isAbort ? 'upstream_timeout' : 'upstream_unreachable',
         message: 'The online solver timed out or is busy right now. Try again shortly, or solve this photo offline in the Stargazing Hub app.',
       },
-      504
+      503
+    );
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  if (upstreamRes.status >= 300 && upstreamRes.status < 400) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: 'service_unavailable',
+        message: 'The online solver is temporarily unavailable. Open Stargazing Hub on iOS or Android to solve photos offline right on your device.',
+      },
+      502
     );
   }
 
