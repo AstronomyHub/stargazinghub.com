@@ -340,6 +340,10 @@ export const starIdentifierFaqs = [
 <script src="../../scripts/star-identifier-client.ts"></script>
 
 <style>
+  #star-identifier-root [hidden] {
+    display: none !important;
+  }
+
   .si-sr-only {
     position: absolute;
     width: 1px;
@@ -350,6 +354,8 @@ export const starIdentifierFaqs = [
   }
 
   .si-workbench {
+    width: 100%;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
@@ -657,7 +663,12 @@ export const starIdentifierFaqs = [
     align-items: center;
     gap: 0.45rem;
     color: var(--night-ink);
+    white-space: nowrap;
     cursor: pointer;
+  }
+
+  .si-opacity-ctl input[type='range'] {
+    width: 120px;
   }
 
   .si-telemetry-grid {
@@ -823,11 +834,20 @@ export const starIdentifierFaqs = [
     text-underline-offset: 3px;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     .si-error-panel,
-    .si-telemetry-grid,
     .si-objects-grid,
     .si-steps-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .si-telemetry-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .si-telemetry-grid {
       grid-template-columns: 1fr;
     }
   }
