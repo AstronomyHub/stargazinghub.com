@@ -18,7 +18,7 @@ interface HomeCopy {
 const copy: Record<string, HomeCopy> = {
   en: {
     headline: ['Find dark skies.', 'Plan the whole night.'],
-    lead: 'Pick a spot on the light pollution map. Check the hourly stargazing forecast, then use the sky map to identify stars.',
+    lead: 'The free stargazing app that pairs a global light pollution map with hourly astronomy weather, an AR sky map and on-device photo star identification.',
     mapCta: 'Plan a night out',
     bridgeTitle: "Stargaze tonight",
     bridgeBody: "Slide the scale to compare cloud cover and moonlight.",

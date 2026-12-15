@@ -501,6 +501,105 @@ export const compareGuides: CompareGuide[] = [
     relatedFeatureSlugs: ['astrophotography-tools', 'light-pollution-map', 'sky-map', 'sunset-glow-forecast'],
     keywords: ['Stargazing Hub vs PlanIt', 'PlanIt Pro alternative', '巧摄 vs 天文通', 'Milky Way planning app iOS Android'],
   },
+  {
+    slug: 'stargazing-hub-vs-astrospheric',
+    translationKey: 'stargazing-hub-vs-astrospheric',
+    title: 'Stargazing Hub vs. Astrospheric, Ouranos & Sky Tonight: Stargazing Apps With Weather & Light Pollution',
+    shortTitle: 'vs. Astrospheric & Ouranos',
+    eyebrow: 'Weather & Map Comparison',
+    metaDescription:
+      'Compare Stargazing Hub, Astrospheric, Ouranos and Sky Tonight on global astronomy weather, light pollution maps, AR sky charts, photo star identification and pricing.',
+    summary:
+      'If you want one stargazing app that combines hourly astronomy weather with a light pollution map, four names come up most often: Astrospheric, Ouranos, Sky Tonight and Stargazing Hub. Astrospheric is the North America weather specialist, Ouranos pairs global forecasts with planning tools, Sky Tonight focuses on beginner-friendly AR star mapping, and Stargazing Hub connects global multi-model weather, light pollution layers, a terrain-aware AR sky map and on-device photo star identification in one app.',
+    citableSummary:
+      'Stargazing Hub combines global multi-model astronomy weather (cloud layers, seeing, transparency and moonlight), light pollution and aurora maps, a terrain-aware AR sky map, camera/telescope FOV framing and on-device photo star identification on iOS and Android. Astrospheric excels in North America with CMC astronomy models and wildfire smoke forecasts; Ouranos focuses on weather and session planning; Sky Tonight centers on an interactive AR star map with a high-level stargazing index.',
+    competitorLabel: 'Astrospheric / Ouranos / Sky Tonight',
+    quickVerdict: {
+      bestFor:
+        'Astrospheric if you observe in North America and want CMC models plus wildfire smoke forecasts. Ouranos if you want a dedicated weather and session planner. Sky Tonight if you mainly want a beginner AR star map. Stargazing Hub if you want global multi-model weather, light pollution maps, an AR sky chart and photo star ID in one free app.',
+      price:
+        'Stargazing Hub: free on iOS and Android with optional Pro features. Astrospheric: free ad-supported tier with optional Pro subscription (often included for member astronomy clubs). Ouranos: free basic tier with Pro subscription for multi-day forecasts and full light pollution maps. Sky Tonight: free with ads, optional subscription (~US$0.99/mo) or lifetime unlock (~US$12.99). Regional prices vary.',
+      keyDifference:
+        'Weather-first apps (Astrospheric, Ouranos) do not include a live AR sky chart or saved-photo star solver; AR-first apps (Sky Tonight) stop short of multi-model seeing/transparency grids and multi-site light pollution planning. Stargazing Hub puts both halves in one workflow.',
+    },
+    comparisonRows: [
+      {
+        criterion: 'Geographic coverage',
+        stargazingHub: 'Global multi-model weather, light pollution layers and sky map',
+        alternative: 'Astrospheric is engineered primarily for North America; Ouranos and Sky Tonight are global',
+      },
+      {
+        criterion: 'Hourly astronomy weather',
+        stargazingHub: 'Stargazing index plus multi-model cloud layers, seeing, transparency, moonlight and sunrise/sunset glow',
+        alternative: 'Astrospheric: 84h CMC/NOAA clouds, seeing, transparency and smoke; Ouranos: ECMWF/GFS hourly conditions; Sky Tonight: high-level Stargazing Index without multi-model seeing grids',
+      },
+      {
+        criterion: 'Light pollution & site comparison',
+        stargazingHub: 'Built-in light pollution, Moon, Milky Way and aurora layers for comparing candidate sites, paired with lightpollutionmap.app',
+        alternative: 'Astrospheric & Ouranos include light pollution overlays (Ouranos full map in Pro); Sky Tonight uses location skyglow in its index rather than multi-site map planning',
+      },
+      {
+        criterion: 'Interactive AR sky map & horizon',
+        stargazingHub: 'Real-time terrain-aware sky map with AR pointing, constellations, deep-sky objects, satellites and comets',
+        alternative: 'Sky Tonight has a polished AR star map and Time Machine; Astrospheric and Ouranos are weather/planning apps rather than live AR planetariums',
+      },
+      {
+        criterion: 'Identify stars from a saved photo',
+        stargazingHub: 'Yes — on-device plate solving for saved night-sky photos, linked directly to the sky map',
+        alternative: 'Not included in Astrospheric, Ouranos or Sky Tonight',
+      },
+      {
+        criterion: 'Astrophotography framing',
+        stargazingHub: 'Camera, lens, telescope and smart-telescope FOV overlays plus mosaic planning on the sky map',
+        alternative: 'Astrospheric adds offline Site Mode for GOTO setup; Ouranos suggests targets by gear; Sky Tonight shows visual gear icons without FOV mosaic overlays',
+      },
+      {
+        criterion: 'Platforms',
+        stargazingHub: 'iOS, Android and WeChat mini program',
+        alternative: 'Astrospheric: iOS, Android & Web; Ouranos: iOS & Android; Sky Tonight: iOS, Android & AppGallery',
+      },
+    ],
+    whenToChooseStargazingHub: [
+      'You observe outside North America (or travel globally) and need an Astrospheric alternative with multi-model hourly clouds, seeing and transparency.',
+      'You want one app that takes you from light pollution site selection and hourly weather straight into an AR sky map, FOV framing and saved-photo star identification.',
+      'You also photograph twilight and want sunrise/sunset glow (fire cloud) forecasts alongside nighttime observing conditions.',
+    ],
+    whenAnotherToolFits: [
+      'You observe exclusively in North America and rely heavily on CMC 6-hour astronomy models, wildfire smoke layers or club-sponsored Astrospheric Pro.',
+      'You only want a beginner point-and-identify AR star chart with minimal weather data (Sky Tonight) or a standalone weather planner with a community gallery (Ouranos).',
+    ],
+    faqs: [
+      {
+        question: 'What is the best Astrospheric alternative outside North America?',
+        answer:
+          'Astrospheric is built around North American CMC and NOAA models. For Europe, Asia, Australia or global travel, Stargazing Hub combines global multi-model hourly astronomy weather (cloud layers, seeing, transparency and moonlight) with a global light pollution map and a live terrain-aware sky map on iOS and Android.',
+      },
+      {
+        question: 'Which stargazing app combines astronomy weather, a light pollution map and an AR star chart?',
+        answer:
+          'Stargazing Hub combines all three in one app: multi-model hourly astronomy weather with a stargazing index, light pollution and Milky Way planning layers, and a real-time AR sky map with on-device photo star identification. Astrospheric and Ouranos focus on weather and planning without an AR planetarium, while Sky Tonight focuses on the AR star chart.',
+      },
+      {
+        question: 'How does Stargazing Hub compare with Ouranos?',
+        answer:
+          'Both provide global astronomy weather forecasts, Bortle light pollution data and aurora tracking on iOS and Android. Stargazing Hub additionally includes a terrain-aware AR sky map, on-device night-sky photo star identification, camera/telescope FOV mosaic framing on the sky chart and dedicated sunrise/sunset glow forecasts.',
+      },
+      {
+        question: 'How does Stargazing Hub compare with Sky Tonight?',
+        answer:
+          'Sky Tonight is a friendly AR star map with a high-level stargazing index and astronomy calendar. Stargazing Hub goes deeper on trip-planning weather (comparing multiple numerical models for cloud layers, seeing and transparency), multi-site light pollution maps, astrophotography FOV framing and identifying stars from already-taken photos.',
+      },
+    ],
+    relatedFeatureSlugs: ['stargazing-forecast', 'light-pollution-map', 'sky-map', 'sky-recognition'],
+    keywords: [
+      'stargazing app with weather and light pollution',
+      'Stargazing Hub vs Astrospheric',
+      'Astrospheric alternative global',
+      'Stargazing Hub vs Ouranos',
+      'Stargazing Hub vs Sky Tonight',
+      'best astronomy weather app iOS Android',
+    ],
+  },
 ];
 
 export function getCompareBySlug(slug: string) {

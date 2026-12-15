@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildFeatureMarkdown, buildLlmsFullText, getFeatureBySlug } from '../data/appKnowledge.ts';
+import { buildFeatureMarkdown, buildLlmsFullText, buildLlmsTxt, getFeatureBySlug } from '../data/appKnowledge.ts';
+import { buildCompareMarkdown, getCompareBySlug } from '../data/compareGuides.ts';
 import { compareAlternateLinks, comparePath, getLocalizedCompareBundle } from '../data/compareGuidesLocalized.ts';
 import { getFeatureDeepDive } from '../data/featureDeepDives.ts';
 
@@ -55,4 +56,16 @@ test('feature markdown and llms-full include deep-dive methodology and FAQ conte
   const llmsFull = buildLlmsFullText();
   assert.match(llmsFull, /How the sunset glow forecast is built/);
   assert.match(llmsFull, /What the stargazing index measures/);
+});
+
+test('Astrospheric / Ouranos / Sky Tonight comparison guide is wired into markdown and llms outputs', () => {
+  const guide = getCompareBySlug('stargazing-hub-vs-astrospheric');
+  assert.ok(guide);
+  const md = buildCompareMarkdown(guide);
+  assert.match(md, /Astrospheric/);
+  assert.match(md, /Ouranos/);
+  assert.match(md, /Sky Tonight/);
+  assert.match(md, /Quick Verdict/);
+  assert.match(buildLlmsTxt(), /\/compare\/stargazing-hub-vs-astrospheric\//);
+  assert.match(buildLlmsFullText(), /\/compare\/stargazing-hub-vs-astrospheric\.md/);
 });

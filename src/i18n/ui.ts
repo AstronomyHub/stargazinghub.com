@@ -108,8 +108,8 @@ export const translations: Record<string, any> = {
       "download": "Download"
     },
     "meta": {
-      "title": "Stargazing Hub: Sky Map, Light Pollution & Aurora Forecast",
-      "description": "Check tonight’s stargazing forecast, light pollution and sky map, then plan targets with Moon, aurora and astrophotography tools."
+      "title": "Stargazing Hub: Free Stargazing App, Sky Map & Astro Weather",
+      "description": "Free iOS & Android stargazing app combining a global light pollution map, hourly astronomy weather (clouds, seeing, transparency), AR sky map and photo star ID."
     }
   },
   "zh": {

@@ -670,6 +670,7 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 - Best free stargazing app guide: ${absoluteUrl('/compare/best-free-stargazing-app/')} (${absoluteUrl('/compare/best-free-stargazing-app.md')})
 - Stargazing Hub vs. Star Walk 2: ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2/')} (${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2.md')})
 - Stargazing Hub vs. PlanIt Pro (巧摄专业版): ${absoluteUrl('/compare/stargazing-hub-vs-planit/')} (${absoluteUrl('/compare/stargazing-hub-vs-planit.md')})
+- Stargazing Hub vs. Astrospheric, Ouranos & Sky Tonight: ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric/')} (${absoluteUrl('/compare/stargazing-hub-vs-astrospheric.md')})
 - Bortle scale explained: nine sky brightness classes: ${absoluteUrl('/bortle-scale/')}
 
 ## Chinese-Language Pages (简体中文)
@@ -906,6 +907,7 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 - Bortle scale explained (nine classes): ${absoluteUrl('/bortle-scale/')}
 - Stargazing Hub vs. Star Walk 2: ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2/')} | ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2.md')}
 - Stargazing Hub vs. PlanIt Pro (巧摄专业版): ${absoluteUrl('/compare/stargazing-hub-vs-planit/')} | ${absoluteUrl('/compare/stargazing-hub-vs-planit.md')}
+- Stargazing Hub vs. Astrospheric, Ouranos & Sky Tonight: ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric/')} | ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric.md')}
 - Chinese comparison hub (中文对比): ${absoluteUrl('/zh/compare/')}
 - Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
 - 2027 Meteor Showers Complete Calendar & Naked-Eye Guide: ${absoluteUrl('/meteor-showers/')} | ${absoluteUrl('/meteor-showers.md')}
