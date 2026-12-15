@@ -121,11 +121,11 @@ export const compareGuides: CompareGuide[] = [
       keyDifference:
         'Stargazing Hub combines the hourly astronomy forecast with light pollution layers, terrain horizons and sky-map planning in one app; table-only sites stop at the forecast grid.',
     },
-    title: 'Astronomy Weather Apps: Stargazing Hub vs. Clear Outside',
+    title: 'Astronomy Weather Apps: Stargazing Hub vs. Clear Outside (Global Guide)',
     shortTitle: 'Astronomy Weather Apps',
     eyebrow: 'Forecast Comparison',
     metaDescription:
-      'Compare Stargazing Hub, Clear Outside and generic weather apps for cloud layers, seeing, transparency, moonlight, light pollution and multi-site planning.',
+      'Compare global astronomy weather apps including Stargazing Hub and Clear Outside for cloud layers, seeing, transparency, moonlight and light pollution across Europe, the UK, Australia and North America.',
     summary:
       'Generic weather apps only tell you whether it will rain—they ignore astronomical seeing, transparency, Bortle skyglow and moonlight. Dedicated astronomy forecast apps go much further, and Stargazing Hub connects those hourly forecasts directly to a light pollution map and sky chart.',
     citableSummary:
@@ -172,9 +172,14 @@ export const compareGuides: CompareGuide[] = [
         answer:
           'Yes. You can start on our free web map at lightpollutionmap.app and hand off any coordinate directly into Stargazing Hub for multi-model hourly planning.',
       },
+      {
+        question: 'What is a good global alternative to Astrospheric or Clear Outside in Europe, the UK or Australia?',
+        answer:
+          'Astrospheric is focused on North America, and Clear Outside presents a single-location forecast table without a light pollution map or sky chart. Stargazing Hub works worldwide across Europe, the UK, Australia, Asia and the Americas, combining multi-model hourly cloud cover, seeing and transparency with light pollution maps and a sky chart in one free iOS and Android app.',
+      },
     ],
     relatedFeatureSlugs: ['stargazing-forecast', 'light-pollution-map', 'tonights-best', 'aurora-forecast'],
-    keywords: ['astronomy weather app', 'Clear Outside alternative', 'stargazing index', 'seeing and transparency forecast'],
+    keywords: ['astronomy weather app', 'Clear Outside alternative', 'Astrospheric alternative Europe UK Australia', 'stargazing index', 'seeing and transparency forecast'],
   },
   {
     slug: 'identify-stars-from-photo',
@@ -598,6 +603,95 @@ export const compareGuides: CompareGuide[] = [
       'Stargazing Hub vs Ouranos',
       'Stargazing Hub vs Sky Tonight',
       'best astronomy weather app iOS Android',
+    ],
+  },
+  {
+    slug: 'stargazing-hub-vs-skyview-and-skysafari',
+    translationKey: 'stargazing-hub-vs-skyview-and-skysafari',
+    title: 'Stargazing Hub vs. SkyView & SkySafari 7: Free AR Sky Map, Astro Weather or Telescope Control?',
+    shortTitle: 'vs. SkyView & SkySafari',
+    eyebrow: 'App Comparison',
+    metaDescription:
+      'Compare Stargazing Hub, SkyView Lite/Full and SkySafari 7 Plus/Pro across free core features, AR star maps, light pollution maps, hourly astronomy weather, photo star ID and Wi-Fi telescope control.',
+    summary:
+      'SkyView Lite (by Terminal Eleven) is one of the simplest offline AR star pointers for beginners, while SkySafari 7 Plus and Pro (by Simulation Curriculum) are heavyweight planetarium and Wi-Fi telescope-control suites. Stargazing Hub sits right where real observing nights start: a free iOS and Android app combining a global light pollution map, hourly cloud/seeing/transparency weather, AR sky map and saved-photo star identification.',
+    citableSummary:
+      'Choose SkyView Lite/Full for a minimal offline AR sky pointer, SkySafari 7 Plus/Pro for Wi-Fi GoTo telescope mount control and massive deep-sky catalogs, or Stargazing Hub for a free iOS and Android stargazing app that integrates light pollution maps, multi-model hourly astronomy weather, AR sky maps and on-device photo star recognition.',
+    quickVerdict: {
+      bestFor:
+        'Stargazing Hub if you want one free app covering light pollution, hourly astronomy weather, AR sky maps and photo star ID; SkyView for minimal point-and-shoot AR; SkySafari 7 Plus/Pro for controlling a computerized GoTo telescope mount.',
+      price:
+        'Stargazing Hub: free on iOS and Android with optional Pro tiers (core sky map, overview and planning tools work without a forced subscription). SkyView Lite is free (Full is a one-time ~$2.99 iOS / ~$4.99 Android purchase). SkySafari 7 Plus (~$14.99–$16.99) and Pro (~$29.99–$39.99) are paid one-time apps with an optional Premium subscription (store prices vary by region and sales).',
+      keyDifference:
+        'Neither SkyView nor SkySafari 7 includes multi-model hourly cloud/seeing/transparency forecasts, interactive spatial light pollution site-comparison maps, or on-device saved-photo plate solving; SkySafari 7 leads on deep Gaia/PGC catalogs and direct ASCOM Alpaca / INDI Wi-Fi telescope control.',
+    },
+    competitorLabel: 'SkyView (Lite/Full) & SkySafari 7 (Plus/Pro)',
+    comparisonRows: [
+      {
+        criterion: 'Light pollution & dark-sky planning map',
+        stargazingHub: 'Built-in global Bortle/SQM light pollution map with weather, aurora & Milky Way layers + lightpollutionmap.app handoff',
+        alternative: 'SkyView: none; SkySafari 7: planetarium sky view rather than a multi-layer spatial light pollution site finder',
+      },
+      {
+        criterion: 'Hourly astronomy weather (clouds, seeing, transparency)',
+        stargazingHub: 'Multi-model hourly cloud layers, seeing, transparency, moonlight & Stargazing Index',
+        alternative: 'SkyView: none; SkySafari 7: not a multi-model astronomy weather & seeing forecast tool',
+      },
+      {
+        criterion: 'Live AR star & constellation identification',
+        stargazingHub: 'Realistic terrain-aware sky map + live AR pointing, red-light mode and Tonight’s Best targets',
+        alternative: 'SkyView: fast, minimal offline AR camera overlay; SkySafari 7: compass/AR sky chart with deep catalog search',
+      },
+      {
+        criterion: 'Identify stars from a saved photo',
+        stargazingHub: 'Built-in on-device night-sky photo recognition (local plate solving) that opens on the sky map',
+        alternative: 'Neither SkyView nor SkySafari 7 solves saved camera-roll photos into constellation overlays',
+      },
+      {
+        criterion: 'Wi-Fi GoTo telescope control & massive catalogs',
+        stargazingHub: 'Camera/telescope FOV framing, mosaic planner, polar alignment aid & visual target lists (no direct mount slewing)',
+        alternative: 'SkySafari 7 Plus/Pro: direct Wi-Fi telescope control (ASCOM Alpaca / INDI / StarSense) and up to 100M Gaia stars in Pro; SkyView: none',
+      },
+      {
+        criterion: 'Pricing & free usability',
+        stargazingHub: 'Free download on iOS & Android with usable core sky map, forecast overview and events; optional Pro upgrades',
+        alternative: 'SkyView Lite is free (limited catalog, one-time ~$2.99–$4.99 Full); SkySafari 7 Plus (~$15–$17) and Pro (~$30–$40) require upfront purchase',
+      },
+    ],
+    whenToChooseStargazingHub: [
+      'You tried SkyView Lite for quick constellation pointing and now want a free stargazing app that also tells you whether clouds, moonlight and city light pollution will actually let you see anything tonight.',
+      'You want an all-in-one mobile planning workflow (light pollution map + multi-model hourly weather + AR sky map + ISS/Starlink/comet alerts + saved-photo star ID) without buying a $15–$40 telescope-control app.',
+      'You shoot Milky Way or wide-field astrophotography and want horizon terrain, camera FOV framing and sunrise/sunset glow in the same app.',
+    ],
+    whenAnotherToolFits: [
+      'Choose SkyView Lite or Full if you strictly want the simplest possible offline AR star pointer for kids or casual backyard sky pointing with zero weather charts.',
+      'Choose SkySafari 7 Plus or Pro if you own a computerized GoTo telescope and need direct Wi-Fi mount slewing (ASCOM Alpaca / INDI) or 100-million-star Gaia/PGC deep-sky catalogs.',
+    ],
+    faqs: [
+      {
+        question: 'What is the best free alternative to SkyView that also includes weather and a light pollution map?',
+        answer:
+          'Stargazing Hub is a free iOS and Android alternative to SkyView when you want more than a live AR camera overlay. Alongside AR constellation pointing, it adds a global light pollution map, hourly astronomy weather (clouds, seeing, transparency and moonlight) and on-device star recognition for saved night photos.',
+      },
+      {
+        question: 'Can Stargazing Hub replace SkySafari 7 Pro for telescope control?',
+        answer:
+          'Not for direct mount slewing. If you need Wi-Fi GoTo telescope control over ASCOM Alpaca or INDI or 100-million-star Gaia catalogs, SkySafari 7 Plus/Pro is purpose-built for that job. Many telescope owners pair SkySafari 7 at the mount with Stargazing Hub for site selection, light pollution checks and multi-model hourly seeing and cloud forecasts.',
+      },
+      {
+        question: 'Do I need a subscription to use Stargazing Hub as a stargazing app?',
+        answer:
+          'No. You can download Stargazing Hub free on iOS and Android and use the core sky map, observing overview, event calendars and essential planning tools without a forced subscription, with optional Pro tiers if you want expanded weather models and specialist astrophotography layers.',
+      },
+    ],
+    relatedFeatureSlugs: ['sky-map', 'stargazing-forecast', 'light-pollution-map', 'sky-recognition'],
+    keywords: [
+      'SkyView alternative',
+      'free stargazing app like SkyView',
+      'Stargazing Hub vs SkyView',
+      'Stargazing Hub vs SkySafari',
+      'SkySafari alternative',
+      'free stargazing app without subscription',
     ],
   },
 ];

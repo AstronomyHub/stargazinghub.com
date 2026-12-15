@@ -671,6 +671,7 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 - Stargazing Hub vs. Star Walk 2: ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2/')} (${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2.md')})
 - Stargazing Hub vs. PlanIt Pro (巧摄专业版): ${absoluteUrl('/compare/stargazing-hub-vs-planit/')} (${absoluteUrl('/compare/stargazing-hub-vs-planit.md')})
 - Stargazing Hub vs. Astrospheric, Ouranos & Sky Tonight: ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric/')} (${absoluteUrl('/compare/stargazing-hub-vs-astrospheric.md')})
+- Stargazing Hub vs. SkyView & SkySafari 7: ${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari/')} (${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari.md')})
 - Bortle scale explained: nine sky brightness classes: ${absoluteUrl('/bortle-scale/')}
 
 ## Chinese-Language Pages (简体中文)
@@ -908,6 +909,7 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 - Stargazing Hub vs. Star Walk 2: ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2/')} | ${absoluteUrl('/compare/stargazing-hub-vs-star-walk-2.md')}
 - Stargazing Hub vs. PlanIt Pro (巧摄专业版): ${absoluteUrl('/compare/stargazing-hub-vs-planit/')} | ${absoluteUrl('/compare/stargazing-hub-vs-planit.md')}
 - Stargazing Hub vs. Astrospheric, Ouranos & Sky Tonight: ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric/')} | ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric.md')}
+- Stargazing Hub vs. SkyView & SkySafari 7: ${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari/')} | ${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari.md')}
 - Chinese comparison hub (中文对比): ${absoluteUrl('/zh/compare/')}
 - Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
 - 2027 Meteor Showers Complete Calendar & Naked-Eye Guide: ${absoluteUrl('/meteor-showers/')} | ${absoluteUrl('/meteor-showers.md')}

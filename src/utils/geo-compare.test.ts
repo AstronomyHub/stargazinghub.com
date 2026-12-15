@@ -69,3 +69,18 @@ test('Astrospheric / Ouranos / Sky Tonight comparison guide is wired into markdo
   assert.match(buildLlmsTxt(), /\/compare\/stargazing-hub-vs-astrospheric\//);
   assert.match(buildLlmsFullText(), /\/compare\/stargazing-hub-vs-astrospheric\.md/);
 });
+
+test('SkyView / SkySafari comparison guide and global astronomy weather FAQ are wired properly', () => {
+  const skyViewGuide = getCompareBySlug('stargazing-hub-vs-skyview-and-skysafari');
+  assert.ok(skyViewGuide);
+  const md = buildCompareMarkdown(skyViewGuide);
+  assert.match(md, /SkyView/);
+  assert.match(md, /SkySafari 7/);
+  assert.match(md, /ASCOM Alpaca/);
+  assert.match(buildLlmsTxt(), /\/compare\/stargazing-hub-vs-skyview-and-skysafari\//);
+  assert.match(buildLlmsFullText(), /\/compare\/stargazing-hub-vs-skyview-and-skysafari\.md/);
+
+  const weatherGuide = getCompareBySlug('astronomy-weather-apps');
+  assert.ok(weatherGuide);
+  assert.match(buildCompareMarkdown(weatherGuide), /Europe, the UK or Australia/);
+});
