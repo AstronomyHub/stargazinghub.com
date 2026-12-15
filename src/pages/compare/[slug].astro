@@ -89,6 +89,16 @@ const structuredData = [
             <p class="sg-eyebrow">{guide.eyebrow}</p>
             <h1 class="sg-subpage-title">{guide.title}</h1>
             <p class="sg-subpage-lead">{guide.summary}</p>
+            {photo && (
+              <p class="mt-4">
+                <a
+                  href="/tools/star-identifier/"
+                  class="inline-flex items-center gap-2 rounded-full border border-[#72B7FF]/40 bg-[#72B7FF]/15 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#72B7FF]/25"
+                >
+                  Try the Free Online Star Identifier (Photo Never Uploaded) →
+                </a>
+              </p>
+            )}
             <StoreLinks t={t} placement={`compare-${guide.slug}`} />
           </div>
           {photo && <PhotoComparison featured lang="en"/>}

@@ -1,0 +1,46 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import StarIdentifierTool, { starIdentifierFaqs } from '../../../components/growth/StarIdentifierTool.astro';
+import { siteUrl } from '../../../data/appKnowledge';
+
+const pageUrl = `${siteUrl}/tools/star-identifier/`;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Free Online Star & Constellation Photo Identifier',
+    alternateName: 'Stargazing Hub Online Plate Solver',
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    browserRequirements: 'Requires HTML5 Canvas and JavaScript',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [
+      'Private local star centroid detection in the browser (original photo never uploaded)',
+      'Fast all-sky geometric plate solving for wide-field and medium telephoto night-sky photos',
+      '88 IAU constellation lines, English labels and optional constellation artwork overlay',
+      'Bright named star identification and Messier / NGC deep-sky object markers',
+      'Annotated PNG export and handoff to Stargazing Hub offline mobile solver',
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: starIdentifierFaqs.map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
+];
+---
+
+<Layout
+  title="Identify Stars From Photo Free Online | Star & Constellation Identifier | Stargazing Hub"
+  description="Upload any night-sky photo to identify stars, constellations, and Messier/NGC deep-sky objects free in your browser. Private local star detection—your photo never leaves your device."
+  lang="en"
+  structuredData={structuredData}
+>
+  <StarIdentifierTool />
+</Layout>

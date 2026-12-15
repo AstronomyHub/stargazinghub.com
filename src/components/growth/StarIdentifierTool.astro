@@ -1,0 +1,834 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import { downloadLinks } from '../../data/appKnowledge';
+import '../../styles/growth-hub.css';
+import '../../styles/instruments.css';
+
+const t = translations.en;
+
+export const starIdentifierFaqs = [
+  {
+    q: 'Is my night-sky photo uploaded to a server?',
+    a: 'No. Your browser extracts star coordinates (x, y, brightness) locally on your device using an HTML5 canvas. Only a few kilobytes of anonymous star coordinates are sent for pattern matching—your original photo never leaves your device.',
+  },
+  {
+    q: 'Why did my photo fail to match on the web tool?',
+    a: 'The lightweight browser solver works best on sharp wide-field to medium-telephoto night photos (roughly 8°–100° field of view) with at least 8–15 pinpoint stars. Narrow deep-sky telescope frames, faint targets under city light pollution, heavy motion trails, or fisheye distortion are harder to match online—use the free Stargazing Hub iOS or Android app for our deeper offline wide-field + narrow-field solver or live AR Sky Map.',
+  },
+  {
+    q: 'How is this different from Astrometry.net?',
+    a: 'Astrometry.net is a great scientific plate solver, but you have to upload full image files and often wait in a server queue. Stargazing Hub keeps your photo on your device, solves wide-field night shots in seconds, overlays clean constellation lines, artwork, bright star names and Messier/NGC objects, and connects straight into our mobile sky map and astronomy weather app.',
+  },
+  {
+    q: 'Can I identify stars from a smartphone night-mode photo?',
+    a: 'Yes. Modern iPhone, Pixel and Galaxy night-mode photos taken on a tripod or steady surface usually solve quickly. Keep the phone steady during exposure so stars stay pinpoint rather than streaked, and try picking the "Wide smartphone (50°–75°)" lens hint if automatic detection misses.',
+  },
+  {
+    q: 'What does the Stargazing Hub mobile app unlock compared to this free web tool?',
+    a: 'The free iOS and Android app runs plate solving completely offline at remote dark-sky sites with no web rate limits, handles deeper narrow-field deep-sky images, opens the solved star field directly inside the interactive 3D sky map, exports watermark-free high-res images, and includes a global light pollution map plus multi-model hourly clouds, seeing and transparency forecasts.',
+  },
+  {
+    q: 'What celestial objects can be labeled on my photo?',
+    a: 'Once a star field is matched, the tool overlays all 88 IAU constellations (lines, English names, and optional mythology artwork), bright named stars (such as Sirius, Betelgeuse, Vega, Polaris, Rigel and Deneb), and bright Messier & NGC deep-sky objects like the Andromeda Galaxy (M31), Orion Nebula (M42), Pleiades (M45) and Lagoon Nebula (M8).',
+  },
+];
+---
+
+<main class="gh-main instrument" id="star-identifier-root">
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">Stargazing Hub</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/tools/">Tools</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">Star Identifier</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">Free Online Plate Solver &amp; Constellation Finder</p>
+      <h1 class="gh-h1">Identify Stars &amp; Constellations From Any Night-Sky Photo</h1>
+      <p class="gh-lead">
+        Drop a Milky Way, phone night-mode, or DSLR sky photo to map constellations, bright stars, and Messier/NGC deep-sky objects in seconds.
+        Star detection runs locally in your browser—your photo never leaves your device.
+      </p>
+      <div class="gh-pill-row">
+        <span class="gh-pill gh-pill-accent">Private · Photo never uploaded</span>
+        <span class="gh-pill">88 IAU Constellations</span>
+        <span class="gh-pill">Bright Stars + Messier / NGC</span>
+        <span class="gh-pill">Free · No account required</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="workbench si-workbench">
+        <div class="si-upload-head">
+          <div>
+            <h2 class="si-panel-title">Upload or paste a night-sky photo</h2>
+            <p class="si-panel-sub">Supports JPG, PNG, and WebP · Best for wide-field to medium telephoto (8°–100° FOV)</p>
+          </div>
+          <label class="gh-field si-fov-field">
+            <span>Optional lens / FOV hint</span>
+            <select id="si-fov-hint">
+              <option value="">Auto-detect FOV (recommended)</option>
+              <option value="65">Smartphone wide / 14–20mm (~65°)</option>
+              <option value="50">24–28mm wide-field (~50°)</option>
+              <option value="35">35–50mm standard (~35°)</option>
+              <option value="20">85–105mm medium tele (~20°)</option>
+              <option value="12">135–200mm telephoto (~12°)</option>
+            </select>
+          </label>
+        </div>
+
+        <input
+          id="si-file-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/*"
+          class="si-sr-only"
+          aria-label="Choose a night-sky photo"
+        />
+
+        <div id="si-dropzone" class="si-dropzone" role="button" tabindex="0" aria-label="Upload night-sky photo">
+          <div class="si-drop-icon" aria-hidden="true">✦</div>
+          <p class="si-drop-title">Drop your night-sky photo here, click to browse, or press Ctrl/⌘+V to paste</p>
+          <p class="si-drop-note">
+            Your image stays on your device. Only compact star coordinates (x, y, brightness) are matched against the sky catalog.
+          </p>
+          <span class="si-drop-btn">Choose Night-Sky Photo</span>
+        </div>
+
+        <div id="si-status-panel" class="si-status-panel" hidden aria-live="polite">
+          <div class="si-spinner" aria-hidden="true"></div>
+          <div>
+            <p id="si-status-title" class="si-status-title">Analyzing star field…</p>
+            <p id="si-status-detail" class="si-status-detail">Extracting star coordinates locally in your browser.</p>
+          </div>
+        </div>
+
+        <div id="si-error-panel" class="si-error-panel" hidden role="alert">
+          <div class="si-error-copy">
+            <p class="si-error-eyebrow">Couldn’t match on the lightweight web solver</p>
+            <h3 id="si-error-heading" class="si-error-heading">No web match found — try the deeper App solver</h3>
+            <p id="si-error-body" class="si-error-body"></p>
+            <p id="si-error-meta" class="si-error-meta" hidden></p>
+            <div class="si-error-actions">
+              <button type="button" id="si-retry-btn" class="si-btn si-btn-secondary">Try Another Photo</button>
+            </div>
+          </div>
+          <div class="si-app-rescue">
+            <p class="si-rescue-badge">Recommended for tough &amp; narrow-field shots</p>
+            <h4>Solve offline in the free Stargazing Hub app</h4>
+            <ul>
+              <li>Deeper on-device wide-field &amp; narrow-field deep-sky solver</li>
+              <li>Works 100% offline at remote dark-sky sites — no web rate limits</li>
+              <li>Point the live AR Sky Map if clouds or blur hid the stars</li>
+            </ul>
+            <div class="si-store-row">
+              <a href={downloadLinks.appStore} target="_blank" rel="noopener noreferrer" class="si-btn si-btn-primary">
+                Download on App Store
+              </a>
+              <a href={downloadLinks.googlePlay} target="_blank" rel="noopener noreferrer" class="si-btn si-btn-outline">
+                Get it on Google Play
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="si-result-section" class="si-result-section" hidden>
+          <div class="si-result-toolbar">
+            <div class="si-toolbar-group">
+              <button type="button" id="si-compare-btn" class="si-btn si-btn-secondary">Show Original</button>
+              <button type="button" id="si-download-btn" class="si-btn si-btn-primary">Download Annotated PNG</button>
+              <button type="button" id="si-new-photo-btn" class="si-btn si-btn-outline">Identify Another Photo</button>
+            </div>
+            <div class="si-theme-row" role="group" aria-label="Overlay color preset">
+              <button type="button" class="si-theme-pill active" data-si-theme="classic">Cyan</button>
+              <button type="button" class="si-theme-pill" data-si-theme="moonlight">Blue</button>
+              <button type="button" class="si-theme-pill" data-si-theme="ember">Amber</button>
+              <button type="button" class="si-theme-pill" data-si-theme="monochrome">Mono</button>
+            </div>
+          </div>
+
+          <div class="si-canvas-frame">
+            <canvas id="si-result-canvas"></canvas>
+          </div>
+
+          <div class="si-overlay-controls">
+            <label class="si-check"><input type="checkbox" id="si-toggle-lines" checked /> <span>Constellation Lines</span></label>
+            <label class="si-check"><input type="checkbox" id="si-toggle-labels" checked /> <span>Constellation Names</span></label>
+            <label class="si-check"><input type="checkbox" id="si-toggle-art" /> <span>Constellation Art</span></label>
+            <label class="si-check"><input type="checkbox" id="si-toggle-stars" checked /> <span>Bright Stars</span></label>
+            <label class="si-check"><input type="checkbox" id="si-toggle-dso" checked /> <span>Messier &amp; NGC</span></label>
+            <label class="si-opacity-ctl">
+              <span>Overlay Opacity</span>
+              <input type="range" id="si-opacity" min="25" max="100" value="92" />
+            </label>
+          </div>
+
+          <div class="si-telemetry-grid">
+            <div class="si-stat">
+              <span class="si-stat-label">Field of View</span>
+              <strong id="si-meta-fov">—</strong>
+            </div>
+            <div class="si-stat">
+              <span class="si-stat-label">Sky Center (RA · Dec)</span>
+              <strong id="si-meta-coords">—</strong>
+            </div>
+            <div class="si-stat">
+              <span class="si-stat-label">Image Scale</span>
+              <strong id="si-meta-scale">—</strong>
+            </div>
+            <div class="si-stat">
+              <span class="si-stat-label">Match Quality</span>
+              <strong id="si-meta-matches">—</strong>
+            </div>
+          </div>
+
+          <div class="si-objects-grid">
+            <div class="si-object-card">
+              <h3>Constellations Identified</h3>
+              <div id="si-list-constellations" class="si-chip-list"></div>
+            </div>
+            <div class="si-object-card">
+              <h3>Bright Named Stars</h3>
+              <div id="si-list-stars" class="si-chip-list"></div>
+            </div>
+            <div class="si-object-card">
+              <h3>Deep-Sky Objects (Messier / NGC)</h3>
+              <div id="si-list-dso" class="si-chip-list"></div>
+            </div>
+          </div>
+
+          <div class="si-upgrade-strip">
+            <div>
+              <p class="si-rescue-badge">Go further in the free mobile app</p>
+              <h3>Explore this sky region live &amp; export watermark-free 4K in Stargazing Hub</h3>
+              <p>
+                Open any solved photo directly on the interactive 3D sky map, solve narrow-field deep-sky frames offline at dark-sky sites,
+                and check tonight’s light pollution map plus hourly clouds, seeing, and transparency before your next shoot.
+              </p>
+            </div>
+            <div class="si-store-row">
+              <a href={downloadLinks.appStore} target="_blank" rel="noopener noreferrer" class="si-btn si-btn-primary">
+                App Store (iOS)
+              </a>
+              <a href={downloadLinks.googlePlay} target="_blank" rel="noopener noreferrer" class="si-btn si-btn-outline">
+                Google Play (Android)
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="si-section-head">
+        <p class="gh-eyebrow">How It Works</p>
+        <h2>Private, fast plate solving in 3 steps</h2>
+      </div>
+      <div class="si-steps-grid">
+        <article class="si-step-card">
+          <span class="si-step-num">01</span>
+          <h3>Local Star Detection</h3>
+          <p>
+            Your browser scans the photo locally using background-subtracted centroid extraction so Milky Way glow, trees, and horizons are ignored—without ever uploading your original file.
+          </p>
+        </article>
+        <article class="si-step-card">
+          <span class="si-step-num">02</span>
+          <h3>All-Sky Geometric Matching</h3>
+          <p>
+            Anonymous star coordinates are matched against an all-sky geometric index to recover exact Right Ascension, Declination, roll angle, and lens field of view.
+          </p>
+        </article>
+        <article class="si-step-card">
+          <span class="si-step-num">03</span>
+          <h3>Instant Sky Overlay &amp; Export</h3>
+          <p>
+            Constellation lines, mythology art, bright stars, and Messier/NGC objects are rendered cleanly on your image—ready to inspect, compare, download, or explore deeper in the app.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="si-section-head">
+        <p class="gh-eyebrow">Quick Comparison</p>
+        <h2>Online Star Identifier vs. Stargazing Hub App vs. Astrometry.net</h2>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>This Free Web Tool</th>
+              <th>Stargazing Hub App (iOS &amp; Android)</th>
+              <th>Astrometry.net</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Photo privacy</td>
+              <td>Photo stays in browser; coordinates only</td>
+              <td>100% on-device &amp; offline</td>
+              <td>Full image uploaded to public/remote queue</td>
+            </tr>
+            <tr>
+              <td>Speed</td>
+              <td>Typically 1–3 seconds</td>
+              <td>Instant on-device</td>
+              <td>Queue-based (often 30s–several minutes)</td>
+            </tr>
+            <tr>
+              <td>Narrow-field deep-sky (&lt;8° FOV)</td>
+              <td>Wide-field to medium tele (8°–100°)</td>
+              <td>Supported (wide + narrow-field offline)</td>
+              <td>Supported</td>
+            </tr>
+            <tr>
+              <td>Constellation art &amp; styled export</td>
+              <td>Yes (PNG download)</td>
+              <td>Yes (watermark-free 4K + jump to 3D sky map)</td>
+              <td>Basic scientific plots &amp; FITS WCS</td>
+            </tr>
+            <tr>
+              <td>Light pollution &amp; astronomy weather</td>
+              <td>Links to companion tools</td>
+              <td>Built in (Bortle map + multi-model hourly seeing/clouds)</td>
+              <td>No</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="si-cross-links">
+        Want to learn more? Read our <a href="/compare/identify-stars-from-photo/">Photo Star Recognition Guide</a>,
+        explore the <a href="/features/sky-recognition/">Mobile Sky Recognition feature</a>, or check
+        <a href="/tools/fov-calculator/">Camera FOV &amp; NPF Shutter Limits</a> before your next shoot.
+      </p>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="si-section-head">
+        <p class="gh-eyebrow">FAQ</p>
+        <h2>Star &amp; Constellation Photo Identifier FAQ</h2>
+      </div>
+      <div class="gh-faq-list">
+        {starIdentifierFaqs.map((item) => (
+          <details class="gh-faq-item">
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang="en" placement="star-identifier-tool" />
+</main>
+<Footer t={t} lang="en" />
+
+<script src="../../scripts/star-identifier-client.ts"></script>
+
+<style>
+  .si-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .si-workbench {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .si-upload-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .si-panel-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--night-ink);
+  }
+
+  .si-panel-sub {
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: var(--night-muted);
+  }
+
+  .si-fov-field {
+    min-width: 240px;
+  }
+
+  .si-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.6rem;
+    padding: 2.4rem 1.5rem;
+    border-radius: 1rem;
+    border: 1.5px dashed rgba(168, 188, 255, 0.36);
+    background: radial-gradient(circle at 50% 0%, rgba(110, 148, 255, 0.14), rgba(14, 19, 38, 0.72) 70%);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  }
+
+  .si-dropzone:hover,
+  .si-dropzone:focus-visible,
+  .si-dropzone.si-drop-active {
+    border-color: var(--night-accent);
+    background: radial-gradient(circle at 50% 0%, rgba(124, 210, 255, 0.2), rgba(16, 23, 46, 0.85) 70%);
+    outline: none;
+  }
+
+  .si-drop-icon {
+    font-size: 1.85rem;
+    color: var(--night-accent);
+    line-height: 1;
+  }
+
+  .si-drop-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--night-ink);
+  }
+
+  .si-drop-note {
+    margin: 0;
+    max-width: 56ch;
+    font-size: 0.88rem;
+    color: var(--night-muted);
+  }
+
+  .si-drop-btn {
+    margin-top: 0.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.62rem 1.25rem;
+    border-radius: 999px;
+    background: var(--night-accent);
+    color: #091020;
+    font-weight: 650;
+    font-size: 0.92rem;
+  }
+
+  .si-status-panel {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(130, 180, 255, 0.28);
+    background: rgba(18, 26, 52, 0.78);
+  }
+
+  .si-spinner {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 2.5px solid rgba(160, 195, 255, 0.25);
+    border-top-color: var(--night-accent);
+    animation: si-spin 0.8s linear infinite;
+  }
+
+  @keyframes si-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .si-status-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--night-ink);
+  }
+
+  .si-status-detail {
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+    color: var(--night-muted);
+  }
+
+  .si-error-panel {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1.25rem;
+    padding: 1.35rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 184, 108, 0.34);
+    background: rgba(25, 22, 38, 0.88);
+  }
+
+  .si-error-eyebrow {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffc37d;
+  }
+
+  .si-error-heading {
+    margin: 0.4rem 0 0.55rem;
+    font-size: 1.2rem;
+    color: var(--night-ink);
+  }
+
+  .si-error-body {
+    margin: 0;
+    color: #d8ddf0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+  }
+
+  .si-error-meta {
+    margin: 0.6rem 0 0;
+    font-size: 0.82rem;
+    color: var(--night-muted);
+  }
+
+  .si-error-actions {
+    margin-top: 1rem;
+  }
+
+  .si-app-rescue {
+    padding: 1.15rem;
+    border-radius: 0.85rem;
+    border: 1px solid rgba(154, 186, 255, 0.28);
+    background: rgba(15, 22, 46, 0.88);
+  }
+
+  .si-rescue-badge {
+    margin: 0 0 0.35rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--night-accent);
+  }
+
+  .si-app-rescue h4 {
+    margin: 0 0 0.55rem;
+    font-size: 1.05rem;
+    color: var(--night-ink);
+  }
+
+  .si-app-rescue ul {
+    margin: 0 0 1rem;
+    padding-left: 1.15rem;
+    color: #d2d9ee;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+
+  .si-store-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .si-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.58rem 1.05rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .si-btn-primary {
+    background: var(--night-accent);
+    color: #08101f;
+  }
+
+  .si-btn-secondary {
+    background: rgba(124, 162, 255, 0.16);
+    border-color: rgba(154, 186, 255, 0.35);
+    color: var(--night-ink);
+  }
+
+  .si-btn-outline {
+    background: transparent;
+    border-color: rgba(180, 198, 240, 0.32);
+    color: var(--night-ink);
+  }
+
+  .si-btn:hover {
+    opacity: 0.92;
+  }
+
+  .si-result-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .si-result-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .si-toolbar-group,
+  .si-theme-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .si-theme-pill {
+    padding: 0.38rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--night-line);
+    background: rgba(18, 24, 46, 0.8);
+    color: var(--night-muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .si-theme-pill.active {
+    border-color: var(--night-accent);
+    color: var(--night-ink);
+    background: rgba(120, 175, 255, 0.2);
+  }
+
+  .si-canvas-frame {
+    border-radius: 0.9rem;
+    overflow: hidden;
+    border: 1px solid var(--night-line);
+    background: #05070f;
+    display: flex;
+    justify-content: center;
+  }
+
+  .si-canvas-frame canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 74vh;
+    width: auto;
+    height: auto;
+  }
+
+  .si-overlay-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--night-line);
+    background: rgba(15, 20, 38, 0.72);
+    font-size: 0.88rem;
+  }
+
+  .si-check,
+  .si-opacity-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--night-ink);
+    cursor: pointer;
+  }
+
+  .si-telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .si-stat {
+    padding: 0.8rem 0.95rem;
+    border-radius: 0.8rem;
+    border: 1px solid var(--night-line);
+    background: rgba(16, 21, 40, 0.78);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .si-stat-label {
+    font-size: 0.76rem;
+    color: var(--night-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .si-stat strong {
+    font-size: 0.96rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--night-ink);
+  }
+
+  .si-objects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .si-object-card {
+    padding: 1rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--night-line);
+    background: rgba(16, 21, 40, 0.72);
+  }
+
+  .si-object-card h3 {
+    margin: 0 0 0.65rem;
+    font-size: 0.94rem;
+    color: var(--night-ink);
+  }
+
+  .si-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  :global(.si-chip) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    border: 1px solid rgba(160, 185, 240, 0.24);
+    background: rgba(24, 32, 60, 0.8);
+    color: #e4eafc;
+  }
+
+  :global(.si-chip-constellation) {
+    border-color: rgba(64, 224, 208, 0.35);
+    color: #8af5ea;
+  }
+
+  :global(.si-chip-star) {
+    border-color: rgba(255, 215, 106, 0.35);
+    color: #ffe69e;
+  }
+
+  :global(.si-chip-dso) {
+    border-color: rgba(196, 167, 255, 0.35);
+    color: #dfd0ff;
+  }
+
+  .si-upgrade-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: 0.95rem;
+    border: 1px solid rgba(142, 185, 255, 0.34);
+    background: linear-gradient(135deg, rgba(24, 34, 68, 0.92), rgba(14, 20, 42, 0.92));
+  }
+
+  .si-upgrade-strip h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.08rem;
+    color: var(--night-ink);
+  }
+
+  .si-upgrade-strip p {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 0.9rem;
+    color: #cfd8f2;
+    line-height: 1.55;
+  }
+
+  .si-section-head {
+    margin-bottom: 1.25rem;
+  }
+
+  .si-section-head h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    color: var(--night-ink);
+  }
+
+  .si-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .si-step-card {
+    padding: 1.25rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--night-line);
+    background: rgba(16, 22, 42, 0.72);
+  }
+
+  .si-step-num {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--night-accent);
+    margin-bottom: 0.45rem;
+  }
+
+  .si-step-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.05rem;
+    color: var(--night-ink);
+  }
+
+  .si-step-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: #cdd5eb;
+  }
+
+  .si-cross-links {
+    margin: 1rem 0 0;
+    font-size: 0.92rem;
+    color: var(--night-muted);
+  }
+
+  .si-cross-links a {
+    color: var(--night-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .si-error-panel,
+    .si-telemetry-grid,
+    .si-objects-grid,
+    .si-steps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -27,8 +27,9 @@ const dict: Record<ToolLocale, {
   en: {
     eyebrow: 'Free Astronomy & Field Calculators',
     title: 'Interactive Night-Sky & Astrophotography Calculators',
-    lead: 'Find when the Milky Way core rises, check new moon dates, or calculate camera field of view, NPF shutter limits and barometric altitude. All four tools run in your browser.',
+    lead: 'Identify stars and constellations from any night-sky photo, find when the Milky Way core rises, check new moon dates, or calculate camera field of view, NPF shutter limits and barometric altitude right in your browser.',
     tools: [
+      { tag: 'Star Identifier', title: 'Identify Stars & Constellations From a Photo (Free Online)', desc: 'Upload any night-sky photo to identify 88 IAU constellations, bright named stars, and Messier/NGC deep-sky objects. Star detection runs locally in your browser—your photo never leaves your device.', href: '/tools/star-identifier/', cta: 'Open Star Identifier' },
       { tag: 'Milky Way', title: 'Milky Way Galactic Core Visibility Calendar', desc: 'Monthly calendar showing Galactic Core rise, transit, dark-sky hours without moonlight, and peak altitude for any city or GPS coordinate.', href: toolPath(loc, '/tools/milky-way-calendar/'), cta: 'Open Milky Way Calendar' },
       { tag: 'Lunar & Dark Sky', title: 'Moon Phase Tonight & 2026–2027 Dark-Sky Calendar', desc: 'Live SVG moon phase, illumination %, lunar distance, exact upcoming New & Full Moon timestamps, and monthly stargazing windows.', href: toolPath(loc, '/tools/moon-phase/'), cta: 'Check Moon Phase' },
       { tag: 'Astrophotography', title: 'Camera FOV, Framing & NPF Shutter Calculator', desc: 'Compare Full Frame, APS-C, M4/3, smartphone, or ZWO sensor framing against famous nebulae/galaxies plus pinpoint NPF vs. 500-Rule exposure limits.', href: toolPath(loc, '/tools/fov-calculator/'), cta: 'Calculate FOV & NPF' },

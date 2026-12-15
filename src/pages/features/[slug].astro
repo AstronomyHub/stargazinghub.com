@@ -292,6 +292,16 @@ const structuredData = [
           <li class="text-[var(--text-secondary)]" aria-current="page">{feature.shortTitle}</li>
         </ol>
       </nav>
+      {feature.slug === 'sky-recognition' && (
+        <p class="mt-4">
+          <a
+            href="/tools/star-identifier/"
+            class="inline-flex items-center gap-2 rounded-full border border-[#72B7FF]/40 bg-[#72B7FF]/15 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#72B7FF]/25"
+          >
+            Try Free Online Star Identifier in Browser →
+          </a>
+        </p>
+      )}
       <StoreLinks t={t} placement={`feature-${feature.slug}`} />
       <p class="sg-reviewed">
         Page reviewed <time datetime={contentReviewedAt}>{formattedUpdatedAt}</time>

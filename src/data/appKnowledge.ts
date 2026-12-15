@@ -656,7 +656,8 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 ## Comparison & Decision Guides
 
 - Comparison & decision hub: ${absoluteUrl('/compare/')}
-- Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
+- Calculators hub: ${absoluteUrl('/tools/')} (Star Identifier, Milky Way Calendar, Moon Phase, FOV/NPF)
+- Free Online Star & Constellation Photo Identifier (browser plate solver, photo stays on device): ${absoluteUrl('/tools/star-identifier/')}
 - 2027 Meteor Showers Overview & Naked-Eye Guide (13 showers): ${absoluteUrl('/meteor-showers/')} (${absoluteUrl('/meteor-showers.md')})
 - Quadrantids 2027 Quantitative OHR Analysis: ${absoluteUrl('/meteor-showers/quadrantids/')} (${absoluteUrl('/meteor-showers/quadrantids.md')})
 - Perseids 2027 Quantitative OHR & Moonset Analysis: ${absoluteUrl('/meteor-showers/perseids/')} (${absoluteUrl('/meteor-showers/perseids.md')})
@@ -687,6 +688,7 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 ## Interactive Calculators & Planning Hubs
 
 - Calculators hub: ${absoluteUrl('/tools/')}
+- Free Online Star & Constellation Photo Identifier (private local star detection): ${absoluteUrl('/tools/star-identifier/')}
 - Milky Way Core visibility calendar (2026–2027): ${absoluteUrl('/tools/milky-way-calendar/')}
 - Moon phase & dark-sky calendar: ${absoluteUrl('/tools/moon-phase/')}
 - Astrophotography FOV & NPF shutter calculator: ${absoluteUrl('/tools/fov-calculator/')}
@@ -911,7 +913,8 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 - Stargazing Hub vs. Astrospheric, Ouranos & Sky Tonight: ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric/')} | ${absoluteUrl('/compare/stargazing-hub-vs-astrospheric.md')}
 - Stargazing Hub vs. SkyView & SkySafari 7: ${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari/')} | ${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari.md')}
 - Chinese comparison hub (中文对比): ${absoluteUrl('/zh/compare/')}
-- Calculators hub: ${absoluteUrl('/tools/')} (Milky Way Calendar, Moon Phase, FOV/NPF)
+- Calculators hub: ${absoluteUrl('/tools/')} (Star Identifier, Milky Way Calendar, Moon Phase, FOV/NPF)
+- Free Online Star & Constellation Photo Identifier (browser plate solver, photo stays on device): ${absoluteUrl('/tools/star-identifier/')}
 - 2027 Meteor Showers Complete Calendar & Naked-Eye Guide: ${absoluteUrl('/meteor-showers/')} | ${absoluteUrl('/meteor-showers.md')}
 - Quadrantids 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/quadrantids/')} | ${absoluteUrl('/meteor-showers/quadrantids.md')}
 - Perseids 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/perseids/')} | ${absoluteUrl('/meteor-showers/perseids.md')}
