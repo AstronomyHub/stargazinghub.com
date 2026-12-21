@@ -1,9 +1,9 @@
 # Google Play Screenshots
 
-This project uses the current Google Play phone screenshots as the website
-promo image source.
+This file covers the legacy Play mirror. For the live site see
+[MULTILINGUAL_SCREENSHOTS.md](MULTILINGUAL_SCREENSHOTS.md).
 
-## Current Source
+## Legacy Source
 
 - Source: Google Play Developer API
 - Shape: portrait, `1080x1920`
@@ -35,13 +35,10 @@ Do not replace them with English overlay screenshots.
 
 ## Website Usage
 
-`Hero.astro` reads `src/googleplay-screenshots.config.json`, resolves the
-locale-specific files from `src/assets/screenshots`, and lets Astro emit the
-optimized public assets during build.
-
-`public/images/screenshots/en-googleplay` is kept only as a legacy English
-public mirror. New website code should use the config-driven `src/assets`
-pipeline instead.
+The archived Hero and Screenshots components refer to the numbered set.
+The live home page, catalog and feature pages use scene names under
+`public/images/app-4`. Never copy a new store listing over the existing
+numbered set without reviewing the scene order.
 
 ## Maintenance Notes
 

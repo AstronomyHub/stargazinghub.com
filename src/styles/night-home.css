@@ -211,9 +211,11 @@ html:has(dialog[open]) { overflow-y: hidden; }
 }
 .night-feature-row:nth-child(2) .night-feature-image, .night-product-gallery a:nth-child(2) .night-gallery-image { --tint: #204555; }
 .night-feature-row:nth-child(3) .night-feature-image, .night-product-gallery a:nth-child(3) .night-gallery-image { --tint: #70435d; }
-.night-phone { position: relative; width: min(250px,75%); aspect-ratio: 1/2; overflow: hidden; border: 1px solid #ffffff59; border-radius: 14% / 7%; background: #080c16; box-shadow: 0 20px 55px #01051caa; transition: transform .4s cubic-bezier(.2,.7,.25,1); }
-/* The store artwork includes a headline above the phone. Frame just its screen. */
-.night-phone img, .feature-catalog .feature-tile-media img { position: absolute; width: 159%; max-width: none; height: auto; left: -29%; top: -35.5%; }
+.night-phone { position: relative; width: min(250px,75%); aspect-ratio: 660 / 1434; overflow: hidden; border: 1px solid #ffffff59; border-radius: 14% / 7%; background: #080c16; box-shadow: 0 20px 55px #01051caa; transition: transform .4s cubic-bezier(.2,.7,.25,1); }
+.night-phone img { display: block; width: 100%; height: auto; }
+/* Only the legacy aurora poster needs to be framed inside the phone. */
+.night-phone.store-artwork { aspect-ratio: 1/2; }
+.night-phone.store-artwork img { position: absolute; width: 159%; max-width: none; height: auto; left: -29%; top: -35.5%; }
 .night-feature-image .night-phone { margin-bottom: -7%; }
 .night-gallery-image .night-phone { margin-bottom: -36%; width: min(208px,67%); }
 .night-feature-image:hover .night-phone, .night-product-gallery a:hover .night-phone { transform: translateY(-9px); }

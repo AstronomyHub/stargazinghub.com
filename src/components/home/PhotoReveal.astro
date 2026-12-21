@@ -1,13 +1,12 @@
 ---
 import PhotoComparison from '../PhotoComparison.astro';
-import { Image } from 'astro:assets';
 import AstroGlyph from '../AstroGlyph.astro';
 import Direction from '../Direction.astro';
 import { fieldGuide } from '../../i18n/fieldGuide';
 import { getMarketingUi } from '../../i18n/marketing';
 import { featurePath } from '../../data/localizedFeatures';
 
-interface Props { lang: string; image: ImageMetadata; feature: { title: string; description: string } }
+interface Props { lang: string; image: { src: string; width: number; height: number }; feature: { title: string; description: string } }
 const { lang, image, feature } = Astro.props;
 const ui = getMarketingUi(lang);
 const [title, hint] = fieldGuide(lang).photo;
@@ -29,7 +28,7 @@ const href = featurePath(lang,'sky-recognition');
   </div>
   <div class="photo-demo">
     <a class="night-phone" href={href} data-feature="sky-recognition" data-placement="more-features">
-      <Image src={image} alt={feature.title} width={540} height={960} loading="lazy" decoding="async"/>
+      <img {...image} alt={feature.title} loading="lazy" decoding="async"/>
     </a>
     <PhotoComparison lang={lang}/>
   </div>

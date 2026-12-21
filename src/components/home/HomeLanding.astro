@@ -24,7 +24,7 @@ import SkyShortcuts from './SkyShortcuts.astro';
 import { fieldGuide } from '../../i18n/fieldGuide';
 import { getHomeCopy } from '../../i18n/home';
 import { getMarketingUi, getAccessibilityUi } from '../../i18n/marketing';
-import screenshotsConfig from '../../googleplay-screenshots.config.json';
+import { appScreen } from '../../data/appScreens';
 
 interface Props { t: any; lang: string; }
 const { t, lang } = Astro.props;
@@ -36,23 +36,19 @@ const a11y = getAccessibilityUi(lang);
 const compass = getCompass(lang);
 const compassLabel = compass.title.split(/[:：·]/)[0].trim();
 const featureHref = (slug: string) => featurePath(lang, slug);
-const screenshotImages = import.meta.glob<{ default: ImageMetadata }>('/src/assets/screenshots/*-googleplay/googleplay-{1,2,3,4,5,6}.webp', { eager: true });
-const localizedScreenshots = screenshotsConfig[lang as keyof typeof screenshotsConfig] ?? screenshotsConfig.en;
-const screenshot = (index: number) => screenshotImages[localizedScreenshots.files[index - 1]!]!.default;
 const steps = [
-  { key: 'satellite', slug: 'light-pollution-map', image: screenshot(4) },
-  { key: 'weather', slug: 'stargazing-forecast', image: screenshot(1) },
-  { key: 'starMap', slug: 'sky-map', image: screenshot(3) },
-];
+  { key: 'weather', slug: 'stargazing-forecast', icon: 'forecast', question: copy.steps[1] },
+  { key: 'starMap', slug: 'sky-map', icon: 'chart', question: copy.steps[2] },
+  { key: 'satellite', slug: 'light-pollution-map', icon: 'sites', question: copy.steps[0] },
+] as const;
 const illustratedFeatures = [
-  { key: 'aurora', slug: 'aurora-forecast', screenshot: 5 },
-  { key: 'solar', slug: '3d-moon', screenshot: 6 },
-].map((feature) => ({ ...feature, image: screenshot(feature.screenshot) }));
+  { key: 'aurora', slug: 'aurora-forecast' },
+  { key: 'solar', slug: '3d-moon' },
+];
 const moreFeatures = [
   { key: 'meteor', slug: 'meteor-shower-calendar' },
   { key: 'tools', slug: 'astrophotography-tools' },
 ];
-const stepIcons = ['sites','forecast','chart'] as const;
 const guideIcons = ['moon','meteors','sites','galaxy'] as const;
 const homeGrowthCards = {
   en: {
@@ -197,18 +193,18 @@ const activeHomeGrowth = homeGrowthCards[lang as keyof typeof homeGrowthCards] ?
   <section id="features" class="night-container" aria-labelledby="night-feature-title">
     <TonightExample lang={lang} title={copy.bridgeTitle} instruction={copy.bridgeBody} />
     <div class="night-feature-layout">
-      {steps.map((step, index) => (
+      {steps.map((step) => (
         <article class="night-feature-row">
           <a class="night-feature-image" href={featureHref(step.slug)} data-feature={step.slug} data-placement="features">
             <div class="night-phone">
-              <Image src={step.image}
+              <img {...appScreen(lang, step.slug)}
                 alt={step.key === 'satellite' ? (lang === 'en' ? 'Light Pollution Map' : t.features.stats.bortle.value) : t.features[step.key].title}
-                width="810" height="1440" quality={90} loading="lazy" decoding="async" />
+                loading="lazy" decoding="async" />
             </div>
           </a>
           <div class="night-feature-copy">
-            <p class="night-eyebrow"><AstroGlyph name={stepIcons[index]!} group="step" />{t.features[step.key].title}</p>
-            <h3>{copy.steps[index]}</h3>
+            <p class="night-eyebrow"><AstroGlyph name={step.icon} group="step" />{t.features[step.key].title}</p>
+            <h3>{step.question}</h3>
             <p>{describe(step.key)}</p>
             <a class="night-text-link" href={featureHref(step.slug)} aria-label={`${ui.explore} · ${t.features[step.key].title}`} data-feature={step.slug} data-placement="features">{ui.explore}<Direction /></a>
             {step.key === 'starMap' && <a class="night-text-link try-atlas" href="#app-tour">{guide.sky}<Direction /></a>}
@@ -219,14 +215,14 @@ const activeHomeGrowth = homeGrowthCards[lang as keyof typeof homeGrowthCards] ?
   </section>
   <NorthFinder lang={lang} download={t.hero.download} />
   <section class="night-container night-more" id="more-features">
-    <PhotoReveal lang={lang} image={screenshot(2)} feature={t.features.free} />
+    <PhotoReveal lang={lang} image={appScreen(lang, 'sky-recognition')} feature={t.features.free} />
     <div class="night-product-gallery">
       {illustratedFeatures.map((feature) => (
         <a href={featureHref(feature.slug)} data-feature={feature.slug} data-placement="more-features">
           <div class="night-gallery-image">
             {feature.key === 'solar' && <Image class="lunar-backdrop" src={fullMoon} width={400} alt="" loading="lazy" />}
-            <div class="night-phone">
-              <Image src={feature.image} alt={t.features[feature.key].title} width={540} height={960} loading="lazy" decoding="async" />
+            <div class:list={['night-phone', { 'store-artwork': feature.key === 'aurora' }]}>
+              <img {...appScreen(lang, feature.slug)} alt={t.features[feature.key].title} loading="lazy" decoding="async" />
             </div>
           </div>
           <div class="gallery-text">

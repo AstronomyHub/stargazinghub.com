@@ -1,5 +1,5 @@
 Stargazing Hub Press Kit
-Updated: July 28, 2026
+Updated: December 21, 2026
 
 Product
 Stargazing Hub - Sky Live
@@ -13,9 +13,13 @@ planning tools.
 Included files
 - stargazinghub-icon-1024.png
 - stargazinghub-observing-forecast.webp
-- stargazinghub-sky-recognition.webp
 - stargazinghub-star-chart.webp
 - stargazinghub-light-pollution-map.webp
+- stargazinghub-satellite-clouds.webp
+- stargazinghub-orion-nebula.webp
+- stargazinghub-sky-recognition.webp
+- stargazinghub-hourly-forecast.webp
+- stargazinghub-camera-framing.webp
 
 Editorial use
 These images may be used to illustrate editorial coverage, app reviews, and

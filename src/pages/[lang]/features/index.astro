@@ -1,4 +1,5 @@
 ---
+import { appScreen, spotlightSlugs } from '../../../data/appScreens';
 import Layout from '../../../layouts/Layout.astro';
 import ContentDownload from '../../../components/ContentDownload.astro';
 import StoreLinks from '../../../components/home/StoreLinks.astro';
@@ -26,30 +27,10 @@ const localeInfo = websiteLocales.find((item) => item.code === lang) || websiteL
 const contentReviewedAt = '2026-11-27';
 const pageUrl = new URL(featurePath(lang), siteUrl).toString();
 
-const spotlightSlugs = ['light-pollution-map', 'stargazing-forecast', 'sky-map', 'sky-recognition'];
-const spotlightMedia: Record<string, { src: string; alt: string }> = {
-  'stargazing-forecast': {
-    src: '/press/stargazinghub-observing-forecast.webp',
-    alt: bundle.features['stargazing-forecast'].title,
-  },
-  'sky-map': {
-    src: '/press/stargazinghub-star-chart.webp',
-    alt: bundle.features['sky-map'].title,
-  },
-  'light-pollution-map': {
-    src: '/press/stargazinghub-light-pollution-map.webp',
-    alt: bundle.features['light-pollution-map'].title,
-  },
-  'sky-recognition': {
-    src: '/press/stargazinghub-sky-recognition.webp',
-    alt: bundle.features['sky-recognition'].title,
-  },
-};
-
 const spotlightFeatures = spotlightSlugs.map((slug) => ({
   slug,
   copy: bundle.features[slug],
-  media: spotlightMedia[slug],
+  media: appScreen(lang, slug),
 }));
 
 const supportingFeatures = featurePages
@@ -88,7 +69,7 @@ const structuredData = [
 <Layout
   title={bundle.indexTitle}
   description={bundle.indexDescription}
-  image="/press/stargazinghub-observing-forecast.webp"
+  image={appScreen(lang, 'stargazing-forecast').src}
   lang={lang}
   alternateLinks={featureAlternateLinksFor()}
   structuredData={structuredData}
@@ -133,11 +114,7 @@ const structuredData = [
                 </div>
                 <div class="feature-tile-media">
                   <img
-                    src={item.media.src}
-                    alt={item.media.alt}
-                    width="1080"
-                    height="1920"
-                    class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    {...item.media} alt={item.copy.title} class="block h-full w-full object-contain"
                     loading="lazy" fetchpriority="low"
                     decoding="async"
                   />

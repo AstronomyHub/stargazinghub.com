@@ -1,4 +1,5 @@
 ---
+import { appScreen, spotlightSlugs } from '../../data/appScreens';
 import Layout from '../../layouts/Layout.astro';
 import ContentDownload from '../../components/ContentDownload.astro';
 import StoreLinks from '../../components/home/StoreLinks.astro';
@@ -17,30 +18,10 @@ const formattedUpdatedAt = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 }).format(new Date(`${contentReviewedAt}T00:00:00Z`));
 
-const spotlightSlugs = ['light-pollution-map', 'stargazing-forecast', 'sky-map', 'sky-recognition'];
 const spotlightFeatures = spotlightSlugs
   .map((slug) => featurePages.find((feature) => feature.slug === slug))
   .filter((feature): feature is (typeof featurePages)[number] => Boolean(feature));
 const supportingFeatures = featurePages.filter((feature) => !spotlightSlugs.includes(feature.slug));
-
-const spotlightMedia: Record<string, { src: string; alt: string }> = {
-  'stargazing-forecast': {
-    src: '/press/stargazinghub-observing-forecast.webp',
-    alt: 'Stargazing Hub observing forecast with stargazing index and hourly conditions',
-  },
-  'sky-map': {
-    src: '/press/stargazinghub-star-chart.webp',
-    alt: 'Stargazing Hub star chart with constellations and sky map controls',
-  },
-  'light-pollution-map': {
-    src: '/press/stargazinghub-light-pollution-map.webp',
-    alt: 'Stargazing Hub light pollution map for comparing observing locations',
-  },
-  'sky-recognition': {
-    src: '/press/stargazinghub-sky-recognition.webp',
-    alt: 'Stargazing Hub sky recognition result for a night sky photo',
-  },
-};
 
 const structuredData = [
   {
@@ -91,7 +72,7 @@ const structuredData = [
 <Layout
   title="Stargazing Hub Features | Plan, Observe and Photograph the Night Sky"
   description="Stargazing Hub features for sky mapping, astronomy weather, light pollution, sky photo recognition, aurora, ISS/Starlink, comets, the Moon and astrophotography."
-  image="/press/stargazinghub-observing-forecast.webp"
+  image={appScreen('en', 'stargazing-forecast').src}
   lang="en"
   alternateLinks={featureAlternateLinksFor()}
   structuredData={structuredData}
@@ -129,11 +110,7 @@ const structuredData = [
 
         <div class="feature-catalog">
           {spotlightFeatures.map((feature) => {
-            const media = spotlightMedia[feature.slug];
-
-            if (!media) {
-              return null;
-            }
+            const media = appScreen('en', feature.slug);
 
             return (
               <article class="sg-feature-tile overflow-hidden">
@@ -145,11 +122,7 @@ const structuredData = [
                   </div>
                   <div class="feature-tile-media">
                     <img
-                      src={media.src}
-                      alt={media.alt}
-                      width="1080"
-                      height="1920"
-                      class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                      {...media} alt={feature.title} class="block h-full w-full object-contain"
                       loading="lazy" fetchpriority="low"
                       decoding="async"
                     />

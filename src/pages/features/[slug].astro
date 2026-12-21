@@ -1,4 +1,5 @@
 ---
+import { appScreen } from '../../data/appScreens';
 import Layout from '../../layouts/Layout.astro';
 import FeatureIntro from '../../components/FeatureIntro.astro';
 import FeatureDeepDive from '../../components/FeatureDeepDive.astro';
@@ -42,106 +43,64 @@ const contextualHeading = getFeatureContextualHeading('en');
 const contextualLinks = getFeatureContextualLinks(feature.slug, 'en');
 
 type FeatureMedia = {
-  src: string;
   alt: string;
   caption: string;
-  width: number;
-  height: number;
 };
 
 const defaultFeatureMedia: FeatureMedia = {
-  src: '/press/stargazinghub-star-chart.webp',
-  alt: 'Stargazing Hub star chart with constellations and sky map controls',
+  alt: 'Orion and the three stars of its belt in the Stargazing Hub sky map',
   caption: 'The star chart shows the sky for the selected location and time.',
-  width: 1080,
-  height: 1920,
 };
 
 const featureMedia: Record<string, FeatureMedia> = {
   'sky-map': defaultFeatureMedia,
   'light-pollution-map': {
-    src: '/press/stargazinghub-light-pollution-map.webp',
     alt: 'Stargazing Hub light pollution map for comparing observing locations',
     caption: 'Compare light pollution around candidate observing locations before a trip.',
-    width: 1080,
-    height: 1920,
   },
   'stargazing-forecast': {
-    src: '/press/stargazinghub-observing-forecast.webp',
     alt: 'Stargazing Hub observing forecast with stargazing index, Moon phase and hourly conditions',
     caption: 'The observing forecast shows the stargazing index, Moon and hourly conditions.',
-    width: 1080,
-    height: 1920,
   },
   'sky-recognition': {
-    src: '/press/stargazinghub-sky-recognition.webp',
     alt: 'Stargazing Hub sky recognition result for a real night sky photo',
     caption: 'The app identifies the star field in an imported night-sky photo.',
-    width: 1080,
-    height: 1920,
   },
   'aurora-forecast': {
-    src: '/images/screenshots/en-googleplay/googleplay-5.webp',
     alt: 'Stargazing Hub aurora forecast with a polar probability map and KP forecast chart',
     caption: 'Check the aurora probability map and KP forecast before heading out.',
-    width: 1080,
-    height: 1920,
   },
   '3d-moon': {
-    src: '/images/screenshots/en-googleplay/googleplay-6.webp',
     alt: 'Stargazing Hub 3D Moon globe with lunar landmarks and feature filters',
     caption: 'Explore lunar landmarks, feature types and eclipse simulation on the Moon globe.',
-    width: 1080,
-    height: 1920,
   },
   'meteor-shower-calendar': {
-    src: '/press/stargazinghub-star-chart.webp',
-    alt: 'Stargazing Hub star chart used to understand the night sky around an observing session',
+    alt: defaultFeatureMedia.alt,
     caption: 'Open the star chart for the date and time of a meteor shower peak.',
-    width: 1080,
-    height: 1920,
   },
   'astrophotography-tools': {
-    src: '/press/stargazinghub-star-chart.webp',
-    alt: 'Stargazing Hub star chart used for target and field of view planning',
+    alt: 'Camera field of view and horizon at the selected focal length',
     caption: 'Preview the field of view for selected camera and telescope equipment on the sky map.',
-    width: 1080,
-    height: 1920,
   },
   'satellite-tracker': {
-    src: '/press/stargazinghub-star-chart.webp',
-    alt: 'Stargazing Hub sky map showing satellite and ISS trajectories above the horizon',
+    alt: defaultFeatureMedia.alt,
     caption: 'Track visible ISS flyovers and Starlink trains directly on the realistic sky map.',
-    width: 1080,
-    height: 1920,
   },
   'comet-tracker': {
-    src: '/images/screenshots/en-googleplay/googleplay-3.webp',
-    alt: 'Stargazing Hub sky chart highlighting bright comets and deep-sky positions',
+    alt: defaultFeatureMedia.alt,
     caption: 'Locate bright and newly discovered comets relative to twilight and local terrain.',
-    width: 1080,
-    height: 1920,
   },
   'tonights-best': {
-    src: '/images/screenshots/en-googleplay/googleplay-4.webp',
-    alt: "Stargazing Hub Tonight's Best deep-sky and Messier target recommendations",
+    alt: defaultFeatureMedia.alt,
     caption: 'Browse planets, Messier objects and NGC targets matched to tonight’s sky.',
-    width: 1080,
-    height: 1920,
   },
   'observing-tools': {
-    src: '/press/stargazinghub-observing-forecast.webp',
-    alt: 'Stargazing Hub field utilities including red light mode and polar scope alignment',
+    alt: 'Stargazing Hub observing overview with weather and Moon information',
     caption: 'Switch to red light mode or use polar alignment and timing tools in the field.',
-    width: 1080,
-    height: 1920,
   },
   'sunset-glow-forecast': {
-    src: '/press/stargazinghub-observing-forecast.webp',
     alt: 'Stargazing Hub observing overview showing sunset glow, sunrise glow and hourly weather',
     caption: 'Check sunrise glow, sunset glow and cloud conditions on the observing overview.',
-    width: 1080,
-    height: 1920,
   },
 };
 
@@ -177,7 +136,7 @@ const limitationIndexes: Record<string, number[]> = {
   'sunset-glow-forecast': [0, 1],
 };
 
-const media = featureMedia[feature.slug] ?? defaultFeatureMedia;
+const media = { ...appScreen('en', feature.slug), ...(featureMedia[feature.slug] ?? defaultFeatureMedia) };
 const relatedFeatures = (relatedFeatureSlugs[feature.slug] ?? [])
   .map((slug) => featurePages.find((item) => item.slug === slug))
   .filter((item): item is (typeof featurePages)[number] => Boolean(item));

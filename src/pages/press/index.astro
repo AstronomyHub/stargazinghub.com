@@ -9,27 +9,51 @@ const pressUrl = new URL('/press/', siteUrl).toString();
 const media = [
   {
     title: 'Observing forecast',
-    description: 'Multi-model observing conditions, Moon context, and hourly planning.',
-    src: '/press/stargazinghub-observing-forecast.webp',
-    alt: 'Stargazing Hub observing forecast with stargazing index, Moon phase, and hourly conditions',
+    description: 'Compare forecasts, moonlight and hourly conditions for tonight.',
+    src: '/press/stargazinghub-observing-forecast.webp?v=4',
+    alt: 'Stargazing index, Moon phase and hourly observing conditions',
   },
   {
-    title: 'Photo-based sky recognition',
-    description: 'A real wide-field night-sky photo resolved locally on the device.',
-    src: '/press/stargazinghub-sky-recognition.webp',
-    alt: 'Stargazing Hub sky recognition result showing constellations over a night-sky photo',
+    title: 'Find Orion',
+    description: 'Follow the three stars of Orion’s Belt on the sky map.',
+    src: '/press/stargazinghub-star-chart.webp?v=4',
+    alt: 'Star chart with Orion and the stars of its belt',
   },
   {
-    title: 'Terrain-aware star chart',
-    description: 'Constellations, horizon, terrain, and observing context in the same view.',
-    src: '/press/stargazinghub-star-chart.webp',
-    alt: 'Stargazing Hub star chart showing a constellation above a realistic horizon',
+    title: 'Light pollution',
+    description: 'Compare the night sky at potential observing sites.',
+    src: '/press/stargazinghub-light-pollution-map.webp?v=4',
+    alt: 'Light pollution around a selected site on the map',
   },
   {
-    title: 'Light-pollution map',
-    description: 'Location comparison using light pollution and night-sky planning layers.',
-    src: '/press/stargazinghub-light-pollution-map.webp',
-    alt: 'Stargazing Hub light-pollution map with observing overlays and timeline',
+    title: 'Satellite cloud map',
+    description: 'Follow cloud cover over your observing site.',
+    src: '/press/stargazinghub-satellite-clouds.webp?v=4',
+    alt: 'Satellite cloud image with a playback timeline',
+  },
+  {
+    title: 'Orion Nebula',
+    description: 'Fly from the Solar System into the Orion Nebula.',
+    src: '/press/stargazinghub-orion-nebula.webp?v=4',
+    alt: 'A close view of the Orion Nebula during a virtual flight',
+  },
+  {
+    title: 'Sky recognition',
+    description: 'Identify stars and constellations in a night photograph on your device.',
+    src: '/press/stargazinghub-sky-recognition.webp?v=4',
+    alt: 'Names and constellation lines over a night photograph',
+  },
+  {
+    title: 'Hourly forecast',
+    description: 'Compare two models hour by hour to choose when to go.',
+    src: '/press/stargazinghub-hourly-forecast.webp?v=4',
+    alt: 'Hourly cloud and weather forecasts for an observing night',
+  },
+  {
+    title: 'Camera framing',
+    description: 'Preview a composition at your chosen focal length.',
+    src: '/press/stargazinghub-camera-framing.webp?v=4',
+    alt: 'Camera frame overlaid on the night sky',
   },
 ];
 const structuredData = {
@@ -70,7 +94,7 @@ const structuredData = {
 
         <div class="press-actions">
           <a class="press-primary" href="#demo">Watch the 30-second demo</a>
-          <a class="press-secondary" href="/press/stargazinghub-press-kit-2026.zip" download>
+          <a class="press-secondary" href="/press/stargazinghub-press-kit-2026.zip?v=4" download>
             Download the media kit
           </a>
         </div>
@@ -133,11 +157,11 @@ const structuredData = {
         <div class="press-section-heading">
           <div>
             <div class="press-eyebrow">DOWNLOADABLE IMAGES</div>
-            <h2>Four current product screens.</h2>
+            <h2>Eight product screenshots.</h2>
           </div>
           <p>
-            Each image is 1080 × 1920. Editorial cropping is permitted; visible
-            interface text and values should not be altered.
+            Each image is 1080 × 1920. You may crop images for editorial use.
+            Please keep visible text and values unchanged.
           </p>
         </div>
 

@@ -75,7 +75,7 @@ html.content-document { scroll-padding-top: 102px; }
   position: relative;
   align-self: center;
   margin: 20px 20px 20px 0;
-  aspect-ratio: 1 / 2;
+  aspect-ratio: 660 / 1434;
   overflow: hidden;
   border-radius: 14% / 7%;
   border: 1px solid var(--night-line);

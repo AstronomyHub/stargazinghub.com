@@ -1,4 +1,5 @@
 ---
+import { appScreen } from '../../../data/appScreens';
 import Layout from '../../../layouts/Layout.astro';
 import FeatureIntro from '../../../components/FeatureIntro.astro';
 import FeatureDeepDive from '../../../components/FeatureDeepDive.astro';
@@ -36,22 +37,6 @@ const contentReviewedAt = '2026-11-27';
 const pageUrl = new URL(featurePath(lang, feature.slug), siteUrl).toString();
 const deepDive = getFeatureDeepDive(lang, feature.slug);
 
-const mediaBySlug: Record<string, { src: string; width: number; height: number }> = {
-  'sky-map': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
-  'light-pollution-map': { src: '/press/stargazinghub-light-pollution-map.webp', width: 1080, height: 1920 },
-  'stargazing-forecast': { src: '/press/stargazinghub-observing-forecast.webp', width: 1080, height: 1920 },
-  'sky-recognition': { src: '/press/stargazinghub-sky-recognition.webp', width: 1080, height: 1920 },
-  'aurora-forecast': { src: '/images/screenshots/en-googleplay/googleplay-5.webp', width: 1080, height: 1920 },
-  '3d-moon': { src: '/images/screenshots/en-googleplay/googleplay-6.webp', width: 1080, height: 1920 },
-  'meteor-shower-calendar': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
-  'astrophotography-tools': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
-  'satellite-tracker': { src: '/press/stargazinghub-star-chart.webp', width: 1080, height: 1920 },
-  'comet-tracker': { src: '/images/screenshots/en-googleplay/googleplay-3.webp', width: 1080, height: 1920 },
-  'tonights-best': { src: '/images/screenshots/en-googleplay/googleplay-4.webp', width: 1080, height: 1920 },
-  'observing-tools': { src: '/press/stargazinghub-observing-forecast.webp', width: 1080, height: 1920 },
-  'sunset-glow-forecast': { src: '/press/stargazinghub-observing-forecast.webp', width: 1080, height: 1920 },
-};
-
 const relatedSlugs: Record<string, string[]> = {
   'sky-map': ['stargazing-forecast', 'light-pollution-map', 'sky-recognition', 'satellite-tracker'],
   'light-pollution-map': ['stargazing-forecast', 'sky-map', 'aurora-forecast', 'astrophotography-tools'],
@@ -68,7 +53,7 @@ const relatedSlugs: Record<string, string[]> = {
   'sunset-glow-forecast': ['stargazing-forecast', 'light-pollution-map', 'sky-map', '3d-moon'],
 };
 
-const media = mediaBySlug[feature.slug] ?? mediaBySlug['sky-map'];
+const media = appScreen(lang, feature.slug);
 const relatedFeatures = (relatedSlugs[feature.slug] ?? ['sky-map', 'stargazing-forecast', 'light-pollution-map'])
   .map((slug) => ({ slug, copy: bundle.features[slug] }))
   .filter((item) => Boolean(item.copy));

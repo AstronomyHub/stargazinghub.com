@@ -35,6 +35,23 @@ for (const file of files(root).filter((f) => f.endsWith('.html'))) {
   const report = (msg) => failures.push(`${relative}: ${msg}`);
   documents++;
 
+  // The order on the store is independent of the localized site.
+  const catalog = doc.querySelector('.feature-catalog');
+  const tour = doc.querySelector('.night-feature-layout');
+  if (tour || catalog) {
+    const lang = relative.split('/').length === (tour ? 1 : 2) ? 'en' : relative.split('/')[0];
+    const selector = tour ? '.night-feature-image img' : '.feature-tile-media img';
+    const expected = ['home', 'orion', 'map'];
+    if (catalog) expected.push('recognition');
+    const shots = [...doc.querySelectorAll(selector)];
+    if (shots.length !== expected.length) report('unexpected product screenshot count');
+    expected.forEach((scene, i) => {
+      const image = shots[i];
+      if (image?.getAttribute('src') !== `/images/app-4/${lang}/${scene}.webp` ||
+          !image?.getAttribute('alt')?.trim()) report(`check screenshot and alt for ${lang}/${scene}`);
+    });
+  }
+
   const ids = new Set();
   for (const el of doc.querySelectorAll('[id]')) {
     const id = el.getAttribute('id');
