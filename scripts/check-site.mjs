@@ -52,6 +52,34 @@ for (const file of files(root).filter((f) => f.endsWith('.html'))) {
     });
   }
 
+  const detail = relative.match(/^(?:([^/]+)\/)?features\/([^/]+)\/index\.html$/);
+  if (detail) {
+    const [, lang = 'en', feature] = detail;
+    const scenes = {
+      'sky-map': 'orion', 'tonights-best': 'guide', 'meteor-shower-calendar': 'meteor-chart',
+      'satellite-tracker': 'iss', 'comet-tracker': 'comet', 'observing-tools': 'polar',
+      '3d-moon': 'moon', 'astrophotography-tools': 'frame', 'aurora-forecast': 'aurora',
+      'sky-recognition': 'recognition', 'light-pollution-map': 'map',
+      'stargazing-forecast': 'home', 'sunset-glow-forecast': 'home',
+    };
+    const shot = doc.querySelector('.sg-detail-screen img');
+    if (shot?.getAttribute('src') !== `/images/app-4/${lang}/${scenes[feature]}.webp` ||
+        !shot?.getAttribute('alt')?.trim()) report(`check feature image for ${lang}/${feature}`);
+  }
+  for (const el of doc.querySelectorAll('video[poster], meta[property="og:image"]')) {
+    const src = el.getAttribute('poster') || el.getAttribute('content');
+    if (src && !resolves(new URL(src, pageUrl))) report(`missing preview: ${src}`);
+  }
+  if (tour) {
+    const lang = relative.includes('/') ? relative.split('/')[0] : 'en';
+    const gallery = [...doc.querySelectorAll('.night-phone img')].map((el) => el.getAttribute('src'));
+    const expected = ['home', 'orion', 'map', 'recognition', 'aurora', 'moon'];
+    if (gallery.length !== expected.length ||
+        expected.some((scene, i) => gallery[i] !== `/images/app-4/${lang}/${scene}.webp`)) {
+      report('check localized screenshot order and features');
+    }
+  }
+
   const ids = new Set();
   for (const el of doc.querySelectorAll('[id]')) {
     const id = el.getAttribute('id');

@@ -221,7 +221,7 @@ const activeHomeGrowth = homeGrowthCards[lang as keyof typeof homeGrowthCards] ?
         <a href={featureHref(feature.slug)} data-feature={feature.slug} data-placement="more-features">
           <div class="night-gallery-image">
             {feature.key === 'solar' && <Image class="lunar-backdrop" src={fullMoon} width={400} alt="" loading="lazy" />}
-            <div class:list={['night-phone', { 'store-artwork': feature.key === 'aurora' }]}>
+            <div class="night-phone">
               <img {...appScreen(lang, feature.slug)} alt={t.features[feature.key].title} loading="lazy" decoding="async" />
             </div>
           </div>

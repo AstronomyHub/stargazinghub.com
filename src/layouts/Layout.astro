@@ -22,7 +22,7 @@ interface Props {
 const {
   title = 'Stargazing Hub: Free Stargazing App, Sky Map & Astro Weather',
   description = 'Free iOS & Android stargazing app combining a global light pollution map, hourly astronomy weather (clouds, seeing, transparency), AR sky map and photo star ID.',
-  image = '/press/stargazinghub-field-workflow-poster.jpg',
+  image: explicitImage,
   lang = 'en',
   markdownUrl,
   alternateLinks,
@@ -83,9 +83,10 @@ const languagePaths = Object.fromEntries(websiteLocales.flatMap((locale) => {
 }));
 if (isIndexable) languagePaths[lang] = currentPath;
 const markdownAbsoluteUrl = markdownUrl ? new URL(markdownUrl, Astro.site) : null;
+const image = explicitImage ?? `/images/app-4/${lang}/banner.jpg`;
 const primaryImageURL = new URL(image, Astro.site);
-const primaryImageDimensions = image.includes('field-workflow-poster')
-  ? { width: 1920, height: 1080 }
+const primaryImageDimensions = image.endsWith('/banner.jpg')
+  ? { width: 1024, height: 500 }
   : null;
 const organizationId = `${siteRootURL.href}#organization`;
 const founderId = `${siteRootURL.href}#founder`;

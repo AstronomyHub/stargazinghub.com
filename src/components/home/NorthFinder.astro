@@ -72,7 +72,7 @@ const points = (ids: readonly number[]) => ids.map(i=>positions.get(i)!.map(n=>n
     </div>
     <a class="atlas-credit" href="/images/home/atlas/credits.txt" target="_blank" rel="noopener">{guide.art} · 氕氘氚 <Direction /></a>
   </div>
-  <video id="tour-film" controls playsinline preload="none" poster="/press/stargazinghub-field-workflow-poster.jpg" aria-label={ui.tourTitle} width="1920" height="1080"><source src="/press/stargazinghub-field-workflow-2026.mp4" type="video/mp4" /></video>
+  <video id="tour-film" controls playsinline preload="none" poster={`/images/app-4/${lang}/banner.jpg`} aria-label={ui.tourTitle} width="1920" height="1080"><source src="/press/stargazinghub-field-workflow-2026.mp4" type="video/mp4" /></video>
 </section>
 <script>
   import { mountAtlas } from './atlas';

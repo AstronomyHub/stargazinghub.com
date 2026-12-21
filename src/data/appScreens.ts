@@ -8,21 +8,17 @@ const scenes: Record<string, string> = {
   'light-pollution-map': 'map',
   'sky-recognition': 'recognition',
   '3d-moon': 'moon',
+  'aurora-forecast': 'aurora',
   'astrophotography-tools': 'frame',
   'sunset-glow-forecast': 'home',
-  'observing-tools': 'home',
-  'tonights-best': 'orion',
-  'comet-tracker': 'orion',
-  'meteor-shower-calendar': 'orion',
-  'satellite-tracker': 'orion',
+  'observing-tools': 'polar',
+  'tonights-best': 'guide',
+  'comet-tracker': 'comet',
+  'meteor-shower-calendar': 'meteor-chart',
+  'satellite-tracker': 'iss',
 };
 
 export function appScreen(lang: string, slug: string) {
-  if (slug === 'aurora-forecast') {
-    // Only Aurora still uses captioned artwork. Keep a named copy so slot 5
-    // can become the Orion flight in the next Google Play sync.
-    return { src: `/images/app-4/${lang}/aurora-poster.webp`, width: 1080, height: 1920 };
-  }
   const scene = scenes[slug];
   if (!scene) throw new Error(`Missing app screenshot mapping for ${slug}`);
   return { src: `/images/app-4/${lang}/${scene}.webp`, width: 660, height: 1434 };
