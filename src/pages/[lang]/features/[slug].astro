@@ -14,6 +14,7 @@ import {
   localizedFeatureLocales,
 } from '../../../data/localizedFeatures';
 import { getFeatureContextualHeading, getFeatureContextualLinks } from '../../../data/featureToolLinks';
+import { normalizeToolLocale, toolPath } from '../../../data/growthHub';
 import { deepDiveDatasetId, getFeatureDeepDive } from '../../../data/featureDeepDives';
 import { translations } from '../../../i18n/ui';
 
@@ -60,6 +61,18 @@ const relatedFeatures = (relatedSlugs[feature.slug] ?? ['sky-map', 'stargazing-f
 const featureImageUrl = new URL(media.src, siteUrl).toString();
 const appStoreUrl = t.links?.appStore || downloadLinks.appStore;
 const googlePlayUrl = t.links?.googlePlay || downloadLinks.googlePlay;
+const starIdentifierCtaLabels: Record<string, string> = {
+  en: 'Try Free Online Star Identifier in Browser →',
+  zh: '免费在线体验浏览器星空识别 →',
+  'zh-tw': '免費線上體驗瀏覽器星空辨識 →',
+  ja: 'ブラウザで無料オンライン星空解析を試す →',
+  de: 'Kostenlose Online-Sternenerkennung im Browser testen →',
+  fr: 'Essayer la reconnaissance d’étoiles gratuite en ligne →',
+  es: 'Probar gratis el identificador de estrellas online →',
+  ko: '브라우저에서 무료 온라인 별자리 판별 해보기 →',
+};
+const starIdentifierHref = toolPath(lang, '/tools/star-identifier/');
+const starIdentifierCtaLabel = starIdentifierCtaLabels[normalizeToolLocale(lang)] ?? starIdentifierCtaLabels.en;
 
 const structuredData = [
   {
@@ -154,6 +167,16 @@ const structuredData = [
           <li class="text-[var(--text-secondary)]" aria-current="page">{copy.shortTitle}</li>
         </ol>
       </nav>
+      {feature.slug === 'sky-recognition' && (
+        <p class="mt-4">
+          <a
+            href={starIdentifierHref}
+            class="inline-flex items-center gap-2 rounded-full border border-[#72B7FF]/40 bg-[#72B7FF]/15 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#72B7FF]/25"
+          >
+            {starIdentifierCtaLabel}
+          </a>
+        </p>
+      )}
       <StoreLinks t={t} placement={`${lang}-feature-${feature.slug}`} />
       <p class="sg-reviewed">
         {bundle.reviewedPrefix}<time datetime={contentReviewedAt}>{contentReviewedAt}</time>

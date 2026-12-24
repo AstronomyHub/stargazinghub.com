@@ -657,7 +657,7 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 
 - Comparison & decision hub: ${absoluteUrl('/compare/')}
 - Calculators hub: ${absoluteUrl('/tools/')} (Star Identifier, Milky Way Calendar, Moon Phase, FOV/NPF)
-- Free Online Star & Constellation Photo Identifier (browser plate solver, photo stays on device): ${absoluteUrl('/tools/star-identifier/')}
+- Free Online Star & Constellation Photo Identifier (8 languages: en, zh, zh-tw, ja, de, fr, es, ko; browser plate solver, photo stays on device): ${absoluteUrl('/tools/star-identifier/')}
 - 2027 Meteor Showers Overview & Naked-Eye Guide (13 showers): ${absoluteUrl('/meteor-showers/')} (${absoluteUrl('/meteor-showers.md')})
 - Quadrantids 2027 Quantitative OHR Analysis: ${absoluteUrl('/meteor-showers/quadrantids/')} (${absoluteUrl('/meteor-showers/quadrantids.md')})
 - Perseids 2027 Quantitative OHR & Moonset Analysis: ${absoluteUrl('/meteor-showers/perseids/')} (${absoluteUrl('/meteor-showers/perseids.md')})
@@ -684,11 +684,12 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 - 天文通功能大全: ${absoluteUrl('/zh/features/')}
 - 火烧云预报与朝霞晚霞指数: ${absoluteUrl('/zh/features/sunset-glow-forecast/')}
 - 观星指数与多模型逐小时天文天气: ${absoluteUrl('/zh/features/stargazing-forecast/')}
+- 免费在线照片星空识别工具（星座与亮星标注）: ${absoluteUrl('/zh/tools/star-identifier/')}
 
 ## Interactive Calculators & Planning Hubs
 
 - Calculators hub: ${absoluteUrl('/tools/')}
-- Free Online Star & Constellation Photo Identifier (private local star detection): ${absoluteUrl('/tools/star-identifier/')}
+- Free Online Star & Constellation Photo Identifier (8 languages, private local star detection): ${absoluteUrl('/tools/star-identifier/')}
 - Milky Way Core visibility calendar (2026–2027): ${absoluteUrl('/tools/milky-way-calendar/')}
 - Moon phase & dark-sky calendar: ${absoluteUrl('/tools/moon-phase/')}
 - Astrophotography FOV & NPF shutter calculator: ${absoluteUrl('/tools/fov-calculator/')}
@@ -914,7 +915,7 @@ The site also exposes machine-readable app data at ${absoluteUrl('/data/app.json
 - Stargazing Hub vs. SkyView & SkySafari 7: ${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari/')} | ${absoluteUrl('/compare/stargazing-hub-vs-skyview-and-skysafari.md')}
 - Chinese comparison hub (中文对比): ${absoluteUrl('/zh/compare/')}
 - Calculators hub: ${absoluteUrl('/tools/')} (Star Identifier, Milky Way Calendar, Moon Phase, FOV/NPF)
-- Free Online Star & Constellation Photo Identifier (browser plate solver, photo stays on device): ${absoluteUrl('/tools/star-identifier/')}
+- Free Online Star & Constellation Photo Identifier (8 languages: en, zh, zh-tw, ja, de, fr, es, ko; browser plate solver, photo stays on device): ${absoluteUrl('/tools/star-identifier/')}
 - 2027 Meteor Showers Complete Calendar & Naked-Eye Guide: ${absoluteUrl('/meteor-showers/')} | ${absoluteUrl('/meteor-showers.md')}
 - Quadrantids 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/quadrantids/')} | ${absoluteUrl('/meteor-showers/quadrantids.md')}
 - Perseids 2027 Quantitative Analysis: ${absoluteUrl('/meteor-showers/perseids/')} | ${absoluteUrl('/meteor-showers/perseids.md')}

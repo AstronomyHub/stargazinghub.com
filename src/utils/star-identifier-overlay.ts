@@ -1,7 +1,9 @@
 import {
-  resolveConstellationNameEn,
-  resolveDeepSkyNameEn,
-  resolveStarNameEn,
+  normalizeStarLocale,
+  resolveConstellationName,
+  resolveDeepSkyName,
+  resolveStarName,
+  type StarIdentifierLocale,
 } from '../data/starIdentifierCatalog.ts';
 import type { StarCentroid } from './star-centroid-extractor.ts';
 
@@ -89,6 +91,7 @@ export interface RenderOptions {
   showDeepSky: boolean;
   showIllustrations: boolean;
   showWatermark: boolean;
+  watermarkText?: string;
   colorPreset: OverlayColorPreset;
   opacity: number;
 }
@@ -109,7 +112,8 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-export function localizeOverlayToEnglish(result: SolveApiResponse): SolveApiResponse {
+export function localizeOverlay(result: SolveApiResponse, lang: string = 'en'): SolveApiResponse {
+  const locale: StarIdentifierLocale = normalizeStarLocale(lang);
   const overlay = result.overlay || {
     lines: [],
     labels: [],
@@ -125,26 +129,30 @@ export function localizeOverlayToEnglish(result: SolveApiResponse): SolveApiResp
       atlas_url: '/images/tools/constellation-atlas.webp',
       lines: (overlay.lines || []).map((line) => ({
         ...line,
-        name: resolveConstellationNameEn(line.iau, line.name),
+        name: resolveConstellationName(locale, line.iau, line.name),
       })),
       labels: (overlay.labels || []).map((label) => ({
         ...label,
-        name: resolveConstellationNameEn(label.iau, label.name),
+        name: resolveConstellationName(locale, label.iau, label.name),
       })),
       illustrations: (overlay.illustrations || []).map((ill) => ({
         ...ill,
-        name: resolveConstellationNameEn(ill.iau, ill.name),
+        name: resolveConstellationName(locale, ill.iau, ill.name),
       })),
       stars: (overlay.stars || []).map((star) => ({
         ...star,
-        name: resolveStarNameEn(star.hr, star.name),
+        name: resolveStarName(locale, star.hr, star.name),
       })),
       deep_sky_objects: (overlay.deep_sky_objects || []).map((dso) => ({
         ...dso,
-        name: resolveDeepSkyNameEn(dso.catalog_id, dso.name),
+        name: resolveDeepSkyName(locale, dso.catalog_id, dso.name),
       })),
     },
   };
+}
+
+export function localizeOverlayToEnglish(result: SolveApiResponse): SolveApiResponse {
+  return localizeOverlay(result, 'en');
 }
 
 export function summarizeIdentifiedObjects(result: SolveApiResponse) {
@@ -451,14 +459,15 @@ export function renderSolvedOverlay(
 
   if (options.showWatermark) {
     const fontSize = Math.max(12, Math.round(width / 64));
+    const watermark = options.watermarkText || DEFAULT_WATERMARK;
     ctx.save();
-    ctx.font = `500 ${fontSize}px "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.font = `500 ${fontSize}px "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans", sans-serif`;
     ctx.fillStyle = 'rgba(241, 246, 255, 0.72)';
     ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
     ctx.shadowBlur = 4;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(DEFAULT_WATERMARK, width - fontSize * 0.9, height - fontSize * 0.75);
+    ctx.fillText(watermark, width - fontSize * 0.9, height - fontSize * 0.75);
     ctx.restore();
   }
 

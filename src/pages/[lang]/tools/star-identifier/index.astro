@@ -1,0 +1,51 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import StarIdentifierTool from '../../../../components/growth/StarIdentifierTool.astro';
+import { siteUrl } from '../../../../data/appKnowledge';
+import { GROWTH_HREFLANG, toolHreflangAlternates, toolPath, type ToolLocale } from '../../../../data/growthHub';
+import { starIdentifierCopyByLang } from '../../../../data/starIdentifierI18n';
+
+export function getStaticPaths() {
+  return (['zh', 'zh-tw', 'ja', 'de', 'fr', 'es', 'ko'] as const).map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+const { lang } = Astro.props as { lang: ToolLocale };
+const copy = starIdentifierCopyByLang[lang];
+const pageUrl = new URL(toolPath(lang, '/tools/star-identifier/'), siteUrl).toString();
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: copy.schemaName,
+    url: pageUrl,
+    inLanguage: GROWTH_HREFLANG[lang],
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Web',
+    browserRequirements: 'Requires HTML5 Canvas and JavaScript',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: copy.faqs.map((qa) => ({
+      '@type': 'Question',
+      name: qa.q,
+      acceptedAnswer: { '@type': 'Answer', text: qa.a },
+    })),
+  },
+];
+---
+
+<Layout
+  title={copy.metaTitle}
+  description={copy.metaDescription}
+  lang={lang}
+  alternateLinks={toolHreflangAlternates('/tools/star-identifier/')}
+  structuredData={structuredData}
+>
+  <StarIdentifierTool lang={lang} />
+</Layout>

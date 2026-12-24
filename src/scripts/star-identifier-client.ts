@@ -1,15 +1,47 @@
 import { extractStarCentroidsFromRgba, type StarCentroid } from '../utils/star-centroid-extractor';
 import {
-  localizeOverlayToEnglish,
+  DEFAULT_WATERMARK,
+  localizeOverlay,
   renderSolvedOverlay,
   summarizeIdentifiedObjects,
   type OverlayColorPreset,
   type RenderOptions,
   type SolveApiResponse,
 } from '../utils/star-identifier-overlay';
+import type { StarIdentifierClientStrings } from '../data/starIdentifierI18n';
 
 const MAX_ANALYSIS_EDGE = 1280;
 const MAX_EXPORT_EDGE = 2400;
+
+const FALLBACK_UI: StarIdentifierClientStrings = {
+  showOriginal: 'Show Original',
+  showAnnotations: 'Show Annotations',
+  watermark: DEFAULT_WATERMARK,
+  unsupportedTitle: 'Unsupported file type',
+  unsupportedBody: 'Please select a JPG, PNG, or WebP night-sky photo.',
+  readingTitle: 'Reading photo locally on your device…',
+  readingDetail: 'Your photo stays in your browser and is never uploaded.',
+  tooFewTitle: 'Too few pinpoint stars detected for web matching',
+  tooFewBody: 'Try a sharper wide-field photo or open the free Stargazing Hub app.',
+  detectedMeta: 'Detected {count} candidate star points locally in {ms} ms.',
+  matchingTitle: 'Matching star patterns against all-sky catalog…',
+  matchingDetail: 'Extracted {count} bright star coordinates locally ({total} peaks in {ms} ms).',
+  rateLimitedTitle: 'Free web limit reached for now',
+  noSolutionTitle: 'No web match found — try the deeper App solver',
+  genericErrorTitle: 'Online solver could not finish this photo',
+  genericErrorBody: 'Try selecting a lens FOV hint above, or solve offline in Stargazing Hub.',
+  analyzedMeta: 'Analyzed {count} local star centroids ({w}×{h}px).',
+  processErrorTitle: 'Could not process this photo in the browser',
+  processErrorSuffix: 'You can also solve photos offline in Stargazing Hub.',
+  noneConstellation: 'None labeled in frame',
+  noneStars: 'Faint field stars only',
+  noneDso: 'No bright Messier/NGC objects in frame',
+  starsUnit: 'stars',
+};
+
+function fmt(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+}
 
 interface SolverUiState {
   image: HTMLImageElement | null;
@@ -46,7 +78,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Could not decode this image file in your browser. Please use JPG, PNG, or WebP.'));
+    img.onerror = () => reject(new Error('Image decode failed.'));
     img.src = src;
   });
 }
@@ -61,6 +93,16 @@ function createChip(label: string, tone: 'constellation' | 'star' | 'dso'): HTML
 export function mountStarIdentifier() {
   const root = document.getElementById('star-identifier-root');
   if (!root) return;
+
+  const locale = root.dataset.lang || 'en';
+  let ui: StarIdentifierClientStrings = FALLBACK_UI;
+  if (root.dataset.ui) {
+    try {
+      ui = { ...FALLBACK_UI, ...(JSON.parse(root.dataset.ui) as Partial<StarIdentifierClientStrings>) };
+    } catch {
+      ui = FALLBACK_UI;
+    }
+  }
 
   const fileInput = document.getElementById('si-file-input') as HTMLInputElement | null;
   const dropzone = document.getElementById('si-dropzone');
@@ -113,6 +155,7 @@ export function mountStarIdentifier() {
       showDeepSky: true,
       showIllustrations: false,
       showWatermark: true,
+      watermarkText: ui.watermark,
       colorPreset: 'classic',
       opacity: 0.92,
     },
@@ -179,7 +222,7 @@ export function mountStarIdentifier() {
     if (metaScale) metaScale.textContent = `${s.pixel_scale_arcsec.toFixed(1)}″/px`;
     if (metaMatches) {
       const totalMs = Math.round(s.total_time_ms + extractMs);
-      metaMatches.textContent = `${s.num_matches} stars · ${totalMs >= 1000 ? `${(totalMs / 1000).toFixed(1)}s` : `${totalMs} ms`}`;
+      metaMatches.textContent = `${s.num_matches} ${ui.starsUnit} · ${totalMs >= 1000 ? `${(totalMs / 1000).toFixed(1)}s` : `${totalMs} ms`}`;
     }
 
     const summary = summarizeIdentifiedObjects(result);
@@ -187,7 +230,7 @@ export function mountStarIdentifier() {
     if (constellationsWrap) {
       constellationsWrap.innerHTML = '';
       if (summary.constellations.length === 0) {
-        constellationsWrap.appendChild(createChip('None labeled in frame', 'constellation'));
+        constellationsWrap.appendChild(createChip(ui.noneConstellation, 'constellation'));
       } else {
         for (const c of summary.constellations) {
           constellationsWrap.appendChild(createChip(c.name, 'constellation'));
@@ -198,7 +241,7 @@ export function mountStarIdentifier() {
     if (starsWrap) {
       starsWrap.innerHTML = '';
       if (summary.stars.length === 0) {
-        starsWrap.appendChild(createChip('Faint field stars only', 'star'));
+        starsWrap.appendChild(createChip(ui.noneStars, 'star'));
       } else {
         for (const star of summary.stars) {
           starsWrap.appendChild(createChip(`${star.name} (${star.magnitude.toFixed(1)}m)`, 'star'));
@@ -209,7 +252,7 @@ export function mountStarIdentifier() {
     if (dsoWrap) {
       dsoWrap.innerHTML = '';
       if (summary.deepSky.length === 0) {
-        dsoWrap.appendChild(createChip('No bright Messier/NGC objects in frame', 'dso'));
+        dsoWrap.appendChild(createChip(ui.noneDso, 'dso'));
       } else {
         for (const dso of summary.deepSky) {
           dsoWrap.appendChild(createChip(dso.name, 'dso'));
@@ -220,10 +263,7 @@ export function mountStarIdentifier() {
 
   async function processFile(file: File) {
     if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|avif|gif)$/i.test(file.name)) {
-      showFailure(
-        'Unsupported file type',
-        'Please select a JPG, PNG, or WebP night-sky photo. For RAW/DNG or Apple ProRAW night shots, open Stargazing Hub on iOS or Android to identify stars directly from your photo library.'
-      );
+      showFailure(ui.unsupportedTitle, ui.unsupportedBody);
       return;
     }
 
@@ -235,9 +275,9 @@ export function mountStarIdentifier() {
     state.fileName = file.name.replace(/\.[^.]+$/, '') || 'night-sky';
     state.result = null;
     state.showOriginal = false;
-    if (compareBtn) compareBtn.textContent = 'Show Original';
+    if (compareBtn) compareBtn.textContent = ui.showOriginal;
 
-    showStatus('Reading photo locally on your device…', 'Your photo stays in your browser and is never uploaded.');
+    showStatus(ui.readingTitle, ui.readingDetail);
 
     try {
       const objectUrl = URL.createObjectURL(file);
@@ -256,7 +296,7 @@ export function mountStarIdentifier() {
       offscreen.width = width;
       offscreen.height = height;
       const ctx = offscreen.getContext('2d', { willReadFrequently: true });
-      if (!ctx) throw new Error('Browser canvas 2D context is unavailable.');
+      if (!ctx) throw new Error('Canvas 2D unavailable.');
       ctx.drawImage(img, 0, 0, width, height);
       const imageData = ctx.getImageData(0, 0, width, height);
 
@@ -267,16 +307,16 @@ export function mountStarIdentifier() {
 
       if (centroids.length < 8) {
         showFailure(
-          'Too few pinpoint stars detected for web matching',
-          'Only a handful of sharp star points were found in this image (common with heavy clouds, bright city glow, motion blur, or very short exposures). Try a sharper wide-field photo—or open the free Stargazing Hub app to point the live AR Sky Map at the sky or run our deeper offline solver.',
-          `Detected ${centroids.length} candidate star points locally in ${Math.round(extractMs)} ms.`
+          ui.tooFewTitle,
+          ui.tooFewBody,
+          fmt(ui.detectedMeta, { count: centroids.length, ms: Math.round(extractMs) })
         );
         return;
       }
 
       showStatus(
-        'Matching star patterns against all-sky catalog…',
-        `Extracted ${centroids.length} bright star coordinates locally (${totalDetected} peaks in ${Math.round(extractMs)} ms). Sending coordinates only — photo never uploaded.`
+        ui.matchingTitle,
+        fmt(ui.matchingDetail, { count: centroids.length, total: totalDetected, ms: Math.round(extractMs) })
       );
 
       const payload: Record<string, unknown> = { width, height, centroids };
@@ -294,26 +334,23 @@ export function mountStarIdentifier() {
       const body = await response.json().catch(() => null);
       if (!response.ok || !body || body.ok !== true) {
         const code = body?.code || 'unknown';
-        const message =
-          body?.message ||
-          'We could not match this star field online. Try selecting a lens field-of-view hint above, or solve it offline with the deeper engine inside Stargazing Hub.';
-
+        const message = locale === 'en' && body?.message ? body.message : ui.genericErrorBody;
         const heading =
           code === 'rate_limited'
-            ? 'Free web limit reached for now'
+            ? ui.rateLimitedTitle
             : code === 'no_solution'
-              ? 'No web match found — try the deeper App solver'
-              : 'Online solver could not finish this photo';
+              ? ui.noSolutionTitle
+              : ui.genericErrorTitle;
 
         showFailure(
           heading,
           message,
-          `Analyzed ${centroids.length} local star centroids (${width}×${height}px) · photo never left your browser.`
+          fmt(ui.analyzedMeta, { count: centroids.length, w: width, h: height })
         );
         return;
       }
 
-      const localized = localizeOverlayToEnglish(body as SolveApiResponse);
+      const localized = localizeOverlay(body as SolveApiResponse, locale);
       state.result = localized;
       populateSummary(localized, extractMs);
       setVisible(statusPanel, false);
@@ -321,12 +358,8 @@ export function mountStarIdentifier() {
       setVisible(resultSection, true);
       await redraw();
       resultSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unexpected error while analyzing photo.';
-      showFailure(
-        'Could not process this photo in the browser',
-        `${msg} You can also open Stargazing Hub on iOS or Android to solve photos directly from your camera roll offline.`
-      );
+    } catch {
+      showFailure(ui.processErrorTitle, ui.processErrorSuffix);
     }
   }
 
@@ -367,7 +400,7 @@ export function mountStarIdentifier() {
 
   compareBtn?.addEventListener('click', () => {
     state.showOriginal = !state.showOriginal;
-    compareBtn.textContent = state.showOriginal ? 'Show Annotations' : 'Show Original';
+    compareBtn.textContent = state.showOriginal ? ui.showAnnotations : ui.showOriginal;
     void redraw();
   });
 
@@ -393,7 +426,7 @@ export function mountStarIdentifier() {
     el?.addEventListener('change', () => {
       (state.renderOptions[key] as boolean) = el.checked;
       state.showOriginal = false;
-      if (compareBtn) compareBtn.textContent = 'Show Original';
+      if (compareBtn) compareBtn.textContent = ui.showOriginal;
       void redraw();
     });
   };
@@ -415,7 +448,7 @@ export function mountStarIdentifier() {
       state.renderOptions.colorPreset = preset;
       for (const other of themeButtons) other.classList.toggle('active', other === btn);
       state.showOriginal = false;
-      if (compareBtn) compareBtn.textContent = 'Show Original';
+      if (compareBtn) compareBtn.textContent = ui.showOriginal;
       void redraw();
     });
   }

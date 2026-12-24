@@ -24,6 +24,7 @@ export function getFeatureContextualHeading(lang: string) {
 
 export function getFeatureContextualLinks(slug: string, lang: string): ContextualResourceLink[] {
   const nav = getGrowthNavLabels(lang);
+  const starId = { href: toolPath(lang, '/tools/star-identifier/'), label: 'Free Online Star & Constellation Photo Identifier', badge: nav.tools };
   const mw = { href: toolPath(lang, '/tools/milky-way-calendar/'), label: '2026–2027 Milky Way Core Calendar', badge: nav.tools };
   const moon = { href: toolPath(lang, '/tools/moon-phase/'), label: 'Moon Phase & Dark-Sky Calendar', badge: nav.tools };
   const fov = { href: toolPath(lang, '/tools/fov-calculator/'), label: 'Astrophotography FOV & NPF Calculator', badge: nav.tools };
@@ -37,6 +38,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
   const bortle = { href: '/bortle-scale/', label: 'Bortle Scale: 9 Sky Brightness Classes', badge: 'Guide' };
 
   if (lang === 'zh') {
+    starId.label = '免费在线照片星空识别工具（星座与亮星标注）';
     mw.label = '2026–2027 银河银心升落与暗夜日历';
     moon.label = '今晚月相与新月无月夜日历';
     fov.label = '相机/望远镜视场角 FOV & NPF 快门计算器';
@@ -47,6 +49,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     dests.label = '全球 40 大观星暗空与日照金山圣地';
     sky.label = '16 大经典星云星系今晚升落查询';
   } else if (lang === 'zh-tw') {
+    starId.label = '免費線上照片星空辨識工具（星座與亮星標註）';
     mw.label = '2026–2027 銀河銀心升落與暗夜日曆';
     moon.label = '今晚月相與新月觀星日曆';
     fov.label = '鏡頭視場角 FOV & NPF 防拖線計算器';
@@ -57,6 +60,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     dests.label = '全球 40 大暗空與名峰日出方位庫';
     sky.label = '16 大必看天體今晚可見時刻測算';
   } else if (lang === 'ja') {
+    starId.label = '無料オンライン星空写真・星座判定ツール';
     mw.label = '2026〜2027年 天の川出現＆暗夜カレンダー';
     moon.label = '今夜の月齢・新月満月カレンダー';
     fov.label = '視野角 (FOV) ＆ NPFルール露出計算機';
@@ -67,6 +71,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     dests.label = '世界・日本の星空スポット40選';
     sky.label = '今夜見られる主要16天体ガイド';
   } else if (lang === 'de') {
+    starId.label = 'Sterne & Sternbilder per Foto erkennen (Kostenlos)';
     mw.label = 'Milchstraßen-Kalender (2026–2027)';
     moon.label = 'Mondphase & Neumond-Kalender';
     fov.label = 'Kamera-FOV & NPF-Belichtungsrechner';
@@ -74,6 +79,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     events.label = 'Meteorschauer & Finsternis-Kalender 2026–2027';
     geminids.label = 'Geminiden-Maximum 13.–14. Dez. 2026';
   } else if (lang === 'fr') {
+    starId.label = 'Identifier les étoiles sur une photo (Gratuit)';
     mw.label = 'Calendrier Voie Lactée (2026–2027)';
     moon.label = 'Phase de Lune & Nuits Noires';
     fov.label = 'Calculateur FOV & Temps de pose NPF';
@@ -81,6 +87,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     events.label = 'Pluies de météores & Éclipse 2027';
     geminids.label = 'Géminides 13–14 Déc. 2026';
   } else if (lang === 'es') {
+    starId.label = 'Identificar estrellas y constelaciones en una foto';
     mw.label = 'Calendario de Vía Láctea (2026–2027)';
     moon.label = 'Fase Lunar y Noches Oscuras';
     fov.label = 'Calculadora FOV y Regla NPF';
@@ -88,6 +95,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
     events.label = 'Lluvias de Meteoros y Eclipse 2027';
     geminids.label = 'Gemínidas 13–14 Dic. 2026';
   } else if (lang === 'ko') {
+    starId.label = '무료 온라인 사진 별자리·별 판별 도구';
     mw.label = '2026–2027 은하수 출몰 달력';
     moon.label = '오늘 밤 달 위상 & 암야 달력';
     fov.label = '카메라 FOV & NPF 노출 계산기';
@@ -98,7 +106,7 @@ export function getFeatureContextualLinks(slug: string, lang: string): Contextua
 
   switch (slug) {
     case 'sky-recognition':
-      return [sky, fov, photoCompare];
+      return lang === 'en' ? [starId, fov, photoCompare] : [starId, sky, fov];
     case 'sunset-glow-forecast':
       return [dests, compass, mw];
     case 'stargazing-forecast':

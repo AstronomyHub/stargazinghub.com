@@ -8,8 +8,11 @@ import {
   validateAndSanitizePayload,
 } from '../../functions/api/star-solve.ts';
 import { buildLlmsFullText, buildLlmsTxt } from '../data/appKnowledge.ts';
+import { TOOL_LOCALES } from '../data/growthHub.ts';
+import { CONSTELLATION_NAMES_BY_LOCALE } from '../data/starIdentifierCatalog.ts';
+import { starIdentifierCopyByLang } from '../data/starIdentifierI18n.ts';
 import { extractStarCentroidsFromRgba } from './star-centroid-extractor.ts';
-import { localizeOverlayToEnglish, summarizeIdentifiedObjects, type SolveApiResponse } from './star-identifier-overlay.ts';
+import { localizeOverlay, localizeOverlayToEnglish, summarizeIdentifiedObjects, type SolveApiResponse } from './star-identifier-overlay.ts';
 
 function makeValidCentroids(count = 12) {
   return Array.from({ length: count }, (_, i) => ({
@@ -230,5 +233,75 @@ test('star-solve proxy enforces origin, method, payload validation, sanitization
 
 test('llms.txt and llms-full.txt index the online Star Identifier tool', () => {
   assert.match(buildLlmsTxt(), /\/tools\/star-identifier\//);
+  assert.match(buildLlmsTxt(), /\/zh\/tools\/star-identifier\//);
   assert.match(buildLlmsFullText(), /\/tools\/star-identifier\//);
+});
+
+test('all 8 TOOL_LOCALES have complete Star Identifier copy, 88 constellations, and clean overlay localization', () => {
+  const sampleRaw: SolveApiResponse = {
+    ok: true,
+    image_width: 800,
+    image_height: 600,
+    solve: {
+      ra_deg: 88.8,
+      dec_deg: 7.4,
+      roll_deg: 0,
+      fov_deg: 40,
+      pixel_scale_arcsec: 180,
+      parity_flip: false,
+      num_matches: 42,
+      rmse_arcsec: 120,
+      rmse_pixels: 0.7,
+      probability: 1e-40,
+      solve_time_ms: 40,
+      total_time_ms: 120,
+    },
+    matched_centroid_indices: [0, 1],
+    overlay: {
+      atlas_url: 'https://example.invalid/assets/constellation-atlas.webp',
+      lines: [{ iau: 'Ori', name: '猎户座', points: [[100, 100], [200, 200]] }],
+      labels: [{ iau: 'Ori', name: '猎户座', x: 150, y: 150 }],
+      illustrations: [],
+      stars: [
+        { iau: 'Ori', hr: 2061, name: '参宿四', x: 100, y: 100, magnitude: 0.45 },
+        { iau: 'Ori', hr: 1713, name: '参宿七', x: 200, y: 200, magnitude: 0.18 },
+      ],
+      deep_sky_objects: [
+        { catalog_id: 'M42', name: '猎户座大星云', kind: 'EN', x: 160, y: 180, magnitude: 4.0 },
+      ],
+    },
+  };
+
+  for (const locale of TOOL_LOCALES) {
+    assert.ok(starIdentifierCopyByLang[locale], `Missing copy for ${locale}`);
+    assert.equal(Object.keys(CONSTELLATION_NAMES_BY_LOCALE[locale]).length, 88, `Expected 88 constellations for ${locale}`);
+    assert.ok(starIdentifierCopyByLang[locale].faqs.length >= 4, `Expected FAQs for ${locale}`);
+  }
+
+  const zhOverlay = localizeOverlay(sampleRaw, 'zh');
+  assert.equal(zhOverlay.overlay.labels[0].name, '猎户座');
+  assert.equal(zhOverlay.overlay.stars[0].name, '参宿四');
+  assert.equal(zhOverlay.overlay.deep_sky_objects[0].name, '猎户座大星云 (M42)');
+
+  const twOverlay = localizeOverlay(sampleRaw, 'zh-tw');
+  assert.equal(twOverlay.overlay.labels[0].name, '獵戶座');
+  assert.equal(twOverlay.overlay.stars[0].name, '參宿四');
+
+  const jaOverlay = localizeOverlay(sampleRaw, 'ja');
+  assert.equal(jaOverlay.overlay.labels[0].name, 'オリオン');
+  assert.equal(jaOverlay.overlay.stars[0].name, 'Betelgeuse');
+  assert.equal(/[\u4e00-\u9fff]/.test(JSON.stringify(jaOverlay.overlay)), false);
+
+  const esOverlay = localizeOverlay(sampleRaw, 'es');
+  assert.equal(esOverlay.overlay.labels[0].name, 'Orión');
+  assert.equal(/[\u4e00-\u9fff]/.test(JSON.stringify(esOverlay.overlay)), false);
+
+  const koOverlay = localizeOverlay(sampleRaw, 'ko');
+  assert.equal(koOverlay.overlay.labels[0].name, '오리온');
+  assert.equal(/[\u4e00-\u9fff]/.test(JSON.stringify(koOverlay.overlay)), false);
+
+  for (const nonZh of ['en', 'ja', 'de', 'fr', 'es', 'ko'] as const) {
+    const out = localizeOverlay(sampleRaw, nonZh);
+    assert.equal(/[\u4e00-\u9fff]/.test(JSON.stringify(out.overlay)), false, `Chinese leaked into ${nonZh} overlay`);
+  }
 });
