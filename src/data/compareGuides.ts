@@ -258,15 +258,15 @@ export const compareGuides: CompareGuide[] = [
       keyDifference:
         'Most free apps are star charts that render stars regardless of clouds; Stargazing Hub starts from the hourly forecast and light pollution map.',
     },
-    title: 'How to Choose a Free Stargazing App in 2026',
+    title: 'How to Choose a Free Stargazing App in 2027',
     shortTitle: 'Best Free Stargazing App',
     eyebrow: 'Buyer & User Guide',
     metaDescription:
-      'A practical checklist for picking a free stargazing app on iOS and Android based on light pollution planning, astronomy weather, AR star maps and photo tools.',
+      'A practical 2027 checklist for picking a free stargazing app on iOS and Android based on light pollution planning, astronomy weather, AR star maps and photo tools.',
     summary:
       'Most "free stargazing apps" are just star charts that leave you guessing whether clouds, moonlight or city skyglow will ruin the night. Here is what actually matters when picking a free app for casual stargazing, meteor showers, aurora chasing or astrophotography.',
     citableSummary:
-      'A practical 2026 guide explaining why combining light pollution maps, hourly astronomy weather, sky maps, satellite/comet tracking and red-light mode produces better observing nights than a star-chart-only app.',
+      'A practical 2027 guide explaining why combining light pollution maps, hourly astronomy weather, sky maps, satellite/comet tracking and red-light mode produces better observing nights than a star-chart-only app.',
     competitorLabel: 'Single-Purpose Free Star Charts',
     comparisonRows: [
       {
@@ -310,7 +310,7 @@ export const compareGuides: CompareGuide[] = [
       },
     ],
     relatedFeatureSlugs: ['stargazing-forecast', 'light-pollution-map', 'satellite-tracker', 'observing-tools'],
-    keywords: ['best free stargazing app', 'free star map app iOS Android', 'astronomy app 2026', 'stargazing app comparison'],
+    keywords: ['best free stargazing app', 'free star map app iOS Android', 'astronomy app 2027', 'stargazing app comparison'],
   },
   {
     slug: 'stargazing-hub-vs-star-walk-2',
@@ -407,7 +407,7 @@ export const compareGuides: CompareGuide[] = [
       },
     ],
     relatedFeatureSlugs: ['sky-map', 'stargazing-forecast', 'light-pollution-map', 'sky-recognition'],
-    keywords: ['Stargazing Hub vs Star Walk 2', 'Star Walk 2 alternative', 'best stargazing app 2026', 'AR star map with weather'],
+    keywords: ['Stargazing Hub vs Star Walk 2', 'Star Walk 2 alternative', 'best stargazing app 2027', 'AR star map with weather'],
   },
   {
     slug: 'stargazing-hub-vs-planit',

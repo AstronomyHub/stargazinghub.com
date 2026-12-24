@@ -81,7 +81,7 @@ const zhCompareBundle: LocalizedCompareBundle = {
     {
       slug: 'stargazing-hub-vs-star-walk-2',
       translationKey: 'stargazing-hub-vs-star-walk-2',
-      title: '天文通 vs Star Walk 2：观星 App 怎么选（2026）',
+      title: '天文通 vs Star Walk 2：观星 App 怎么选（2027）',
       shortTitle: '对比 Star Walk 2',
       eyebrow: 'App 对比',
       metaDescription:
@@ -171,12 +171,12 @@ const zhCompareBundle: LocalizedCompareBundle = {
         },
       ],
       relatedFeatureSlugs: ['sky-map', 'stargazing-forecast', 'light-pollution-map', 'sky-recognition'],
-      keywords: ['天文通 vs Star Walk 2', 'Star Walk 2 替代', '2026 观星 App 推荐', 'AR 星图 App 对比'],
+      keywords: ['天文通 vs Star Walk 2', 'Star Walk 2 替代', '2027 观星 App 推荐', 'AR 星图 App 对比'],
     },
     {
       slug: 'stargazing-hub-vs-planit',
       translationKey: 'stargazing-hub-vs-planit',
-      title: '天文通 vs 巧摄（PlanIt Pro）：天文摄影规划 App 怎么选（2026）',
+      title: '天文通 vs 巧摄（PlanIt Pro）：天文摄影规划 App 怎么选（2027）',
       shortTitle: '对比巧摄专业版',
       eyebrow: 'App 对比',
       metaDescription:
@@ -271,15 +271,15 @@ const zhCompareBundle: LocalizedCompareBundle = {
     {
       slug: 'best-free-stargazing-app',
       translationKey: 'best-free-stargazing-app',
-      title: '2026 免费观星 App 怎么选：天文通、Star Walk 2 与巧摄的取舍',
-      shortTitle: '2026 免费观星 App 推荐',
+      title: '2027 免费观星 App 怎么选：天文通、Star Walk 2 与巧摄的取舍',
+      shortTitle: '2027 免费观星 App 推荐',
       eyebrow: '选购与使用指南',
       metaDescription:
-        '2026 年挑免费观星 App 的实用清单：光污染选址、天文天气、AR 星图、拍照认星与器材规划，以及天文通、Star Walk 2、巧摄各自适合谁。',
+        '2027 年挑免费观星 App 的实用清单：光污染选址、天文天气、AR 星图、拍照认星与器材规划，以及天文通、Star Walk 2、巧摄各自适合谁。',
       summary:
         '大多数“免费观星 App”只是星图：无论阴天还是满月，它都照样把星星画出来。真正决定一晚成败的是云量、月光、透明度与城市光害。下面按你实际会遇到的场景，说明免费版本能拿到什么。',
       citableSummary:
-        '2026 年选择免费观星 App 的关键不是星图好不好看，而是能否回答三个问题：今晚能不能看、去哪看更暗、头顶到底有什么。天文通把光污染地图、逐小时天文天气、真实星图、卫星与彗星追踪、红光模式放进免费版本。',
+        '2027 年选择免费观星 App 的关键不是星图好不好看，而是能否回答三个问题：今晚能不能看、去哪看更暗、头顶到底有什么。天文通把光污染地图、逐小时天文天气、真实星图、卫星与彗星追踪、红光模式放进免费版本。',
       competitorLabel: '单一用途的免费星图 / 摄影规划 App',
       quickVerdict: {
         bestFor: '想用一个免费 App 覆盖“今晚能不能看 + 去哪看 + 抬头认什么”的入门与休闲观测者。',
@@ -339,7 +339,7 @@ const zhCompareBundle: LocalizedCompareBundle = {
         },
       ],
       relatedFeatureSlugs: ['stargazing-forecast', 'light-pollution-map', 'satellite-tracker', 'observing-tools'],
-      keywords: ['免费观星 App 推荐', '2026 观星 App', '免费星图 App', '天文通 免费版'],
+      keywords: ['免费观星 App 推荐', '2027 观星 App', '免费星图 App', '天文通 免费版'],
     },
   ],
 };

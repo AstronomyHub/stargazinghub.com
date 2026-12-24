@@ -1,7 +1,7 @@
 import { getFeatureDeepDive, renderFeatureDeepDiveMarkdown } from './featureDeepDives.ts';
 
 export const siteUrl = 'https://stargazinghub.com';
-export const appUpdatedAt = '2026-11-27';
+export const appUpdatedAt = '2026-12-24';
 
 export const compassAltimeterProfile = {
   name: 'Compass Altimeter: Sun & Moon',
@@ -679,7 +679,7 @@ ${featurePages.map((feature) => `- ${feature.title}: ${absoluteUrl(`/features/${
 
 - 天文通 vs Star Walk 2：观星 App 怎么选: ${absoluteUrl('/zh/compare/stargazing-hub-vs-star-walk-2/')}
 - 天文通 vs 巧摄（PlanIt Pro）：天文摄影规划 App 怎么选: ${absoluteUrl('/zh/compare/stargazing-hub-vs-planit/')}
-- 2026 免费观星 App 怎么选: ${absoluteUrl('/zh/compare/best-free-stargazing-app/')}
+- 2027 免费观星 App 怎么选: ${absoluteUrl('/zh/compare/best-free-stargazing-app/')}
 - 中文对比与选购索引: ${absoluteUrl('/zh/compare/')}
 - 天文通功能大全: ${absoluteUrl('/zh/features/')}
 - 火烧云预报与朝霞晚霞指数: ${absoluteUrl('/zh/features/sunset-glow-forecast/')}
