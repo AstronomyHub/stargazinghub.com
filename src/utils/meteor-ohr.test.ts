@@ -29,7 +29,7 @@ const GEM_2027: MeteorShowerModelParams = {
 
 const QUA_2027: MeteorShowerModelParams = {
   code: 'QUA',
-  peakUtc: '2027-01-04T03:30:00Z',
+  peakUtc: '2027-01-04T03:22:00Z',
   peakZhr: 110,
   populationIndexR: 2.1,
   radiantRaHours: 15.33,
@@ -105,7 +105,7 @@ test('Geminids 2026 dark-sky yield dramatically outperforms Full-Moon Geminids 2
   assert.ok(fc2027.peakMoonIllumPct >= 95);
 });
 
-test('Quadrantids 2027 gives strong pre-dawn yield in London/Europe near 03:30 UTC peak', () => {
+test('Quadrantids 2027 gives strong pre-dawn yield in London/Europe near 03:22 UTC peak', () => {
   const london = computeShowerNightForecast({
     shower: QUA_2027,
     lat: 51.5074,

@@ -49,7 +49,7 @@ export const METEOR_SHOWERS_2027: readonly MeteorShower2027Entry[] = [
     hemisphere: 'north',
     activeRange: 'Dec 28 – Jan 12',
     peakNightLabel: 'Jan 3–4, 2027',
-    peakUtc: '2027-01-04T03:30:00Z',
+    peakUtc: '2027-01-04T03:22:00Z',
     solarLongitudeJ2000: 283.15,
     nominalZhr: 110,
     zhrDisplay: '80–120',
