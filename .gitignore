@@ -37,3 +37,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 *.report.json
 *.report.html
 lighthouse-*.json
+
+# Local design prototypes and UI review evidence
+design/
