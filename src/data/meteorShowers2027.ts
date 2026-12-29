@@ -1,6 +1,7 @@
 import { TOOL_LOCALES, toolHreflangAlternates, type ToolLocale } from './growthHub.ts';
 import { getLunarDetails } from '../utils/astronomy-engine.ts';
 import { computeShowerNightForecast, type MeteorShowerModelParams } from '../utils/meteor-ohr.ts';
+import { eventClock, isUpcoming } from '../utils/observing-calendar.ts';
 import { siteUrl } from './appKnowledge.ts';
 
 export type ShowerTier = 'big-three' | 'major' | 'minor';
@@ -647,7 +648,6 @@ export const METEOR_SHOWERS_2027: readonly MeteorShower2027Entry[] = [
     iauNumber: '0004 GEM',
     slug: 'geminids',
     bigThreeSlug: 'geminids',
-    eventSlug: 'geminids-meteor-shower-2026',
     tier: 'big-three',
     hemisphere: 'global',
     activeRange: 'Dec 4 – Dec 17',
@@ -688,21 +688,20 @@ export const METEOR_SHOWERS_2027: readonly MeteorShower2027Entry[] = [
       ko: '쌍둥이자리',
     },
     verdictNotes: {
-      en: '99% Full Moon cuts 2027 visible counts by ~75–80% (catch Dec 14, 2026’s dark 25% crescent peak right now if you can!).',
-      zh: '2027 年撞上 99% 满月，肉眼可见数暴跌约 75%–80%（2026 年 12 月 14 日仅 25% 峨眉月，才是近三年最佳双子座！）。',
-      'zh-tw': '2027 年強碰 99% 滿月，肉眼可見數銳減約 75%–80%（2026 年 12 月 14 日 25% 眉月暗空才是近三年絕佳機會！）。',
-      ja: '2027年は99%の満月で肉眼出現数が約75〜80%減少（直近の2026年12月14日は細い月で絶好条件！）。',
-      de: '99 % Vollmond reduziert 2027 die sichtbare Rate um ~75–80 % (nutze unbedingt den dunklen Peak am 14. Dez. 2026!).',
-      fr: 'Pleine Lune (99 %) en 2027 réduisant le taux visible de ~75–80 % (ne manquez pas le pic noir du 14 déc. 2026 !).',
-      es: 'Luna llena (99 %) en 2027 recorta ~75–80 % los meteoros visibles (¡aprovecha el pico oscuro del 14 dic. 2026!).',
-      ko: '2027년은 99% 보름달로 육안 관측 수가 약 75~80% 급감(2026년 12월 14일 초승달 암야가 최근 3년 중 최상!).',
+      en: 'With the Moon 99% illuminated, expect roughly 75–80% fewer visible meteors than under moonless skies.',
+      zh: '月面照亮比例达 99%，肉眼可见的流星预计比无月夜少约 75%–80%。',
+      'zh-tw': '月面照明比例達 99%，肉眼可見的流星預計比無月夜少約 75%–80%。',
+      ja: '月の輝面比は99%で、肉眼で見える流星の数は月明かりのない夜より約75〜80%少なくなる見込みです。',
+      de: 'Bei 99 % Mondbeleuchtung sind etwa 75–80 % weniger Meteore sichtbar als in einer mondlosen Nacht.',
+      fr: 'Avec une Lune éclairée à 99 %, on devrait voir environ 75 à 80 % de météores de moins que par une nuit sans Lune.',
+      es: 'Con la Luna iluminada al 99 %, se verán entre un 75 % y un 80 % menos de meteoros que en una noche sin Luna.',
+      ko: '달의 밝은 면이 99%에 달해 맨눈으로 보이는 유성은 달이 없는 밤보다 약 75~80% 적을 것으로 예상됩니다.',
     },
   },
   {
     code: 'URS',
     iauNumber: '0015 URS',
     slug: 'ursids',
-    eventSlug: 'ursids-meteor-shower-2026',
     tier: 'minor',
     hemisphere: 'north',
     activeRange: 'Dec 17 – Dec 26',
@@ -802,6 +801,17 @@ export function getComputedShowers2027(): ComputedShower2027Row[] {
   });
 }
 
+export const OVERVIEW_UPDATED_AT = '2026-12-29';
+const quadrantids = METEOR_SHOWERS_2027.find((entry) => entry.bigThreeSlug === 'quadrantids')!;
+export const OVERVIEW_BANNER = {
+  path: `/meteor-showers/${quadrantids.bigThreeSlug}/`,
+  peakUtc: quadrantids.peakUtc,
+};
+const utcPeak = eventClock('en', 'UTC')(quadrantids.peakUtc).time;
+const beijingPeak = eventClock('zh-CN', 'Asia/Shanghai')(quadrantids.peakUtc).time;
+const japanPeak = eventClock('ja', 'Asia/Tokyo')(quadrantids.peakUtc).time;
+const koreaPeak = eventClock('ko', 'Asia/Seoul')(quadrantids.peakUtc).time;
+
 export interface OverviewCopy {
   seoTitle: string;
   metaDescription: string;
@@ -858,16 +868,16 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     eyebrow: '2027 Naked-Eye Meteor Guide · IMO & App OHR Model',
     h1: '2027 Meteor Showers: Complete Calendar, Moon Conditions & Naked-Eye Guide',
     answerCapsule: 'In 2027, 13 notable meteor showers peak across the year, but moonlight splits the calendar sharply. The top dark-sky naked-eye nights are the Quadrantids (Jan 3–4, 12% Moon, up to ~55–70/hr under rural dark skies), Eta Aquariids (May 5–6, 0% New Moon), and Southern Delta Aquariids (Jul 30–31, 10% Moon). The Perseids (Aug 12–13) open a strong 2–3 hour pre-dawn window after moonset, while the Dec 2027 Geminids face a 99% Full Moon.',
-    imminentBannerLabel: 'Happening Now · Dec 14, 2026',
-    imminentBannerText: 'Don’t wait for Full-Moon Dec 2027: the 2026 Geminids peak on December 14, 2026 (~14:00 UTC) with a thin 25% crescent moon that sets early evening—making 2026 the best Geminids until 2029.',
-    imminentBannerCta: 'Open Geminids 2026 vs 2027 Quantitative Analysis →',
+    imminentBannerLabel: 'Viewing tip · Jan 4, 2027',
+    imminentBannerText: `The Quadrantids peak around ${utcPeak} UTC, before dawn in much of Europe. In China the peak falls in daylight at ${beijingPeak} Beijing time, so watch from 02:00 until dawn on January 4.`,
+    imminentBannerCta: 'View the Quadrantids guide →',
     highlightsTitle: '2027 Executive Verdict: Which Nights Are Actually Worth Driving Out For?',
     highlightsSub: 'Ranked by realistic naked-eye hourly yield (OHR) combining ZHR, radiant geometry, and 2027 lunar phase—not raw theoretical ZHR alone.',
     topPicks: [
       { tag: '#1 Best Big Three · Jan 3–4', title: 'Quadrantids 2027 (12% Moon)', detail: 'Dark skies + ZHR ~110 deliver the highest Big Three naked-eye rate of 2027, provided you catch the narrow ~6-hour peak core.', hrefSlug: 'quadrantids' },
       { tag: '#1 Cleanest Dark Sky · May 5–6', title: 'Eta Aquariids 2027 (0% New Moon)', detail: 'Zero moonlight all night for Halley’s Comet debris (66 km/s). Unmatched pre-dawn showcase for Southern Hemisphere & tropical latitudes.' },
       { tag: 'Best Warm-Night Window · Aug 12–13', title: 'Perseids 2027 (Dark After Moonset)', detail: '86% moon brightens the evening, then sets ~01:30–02:30 local time—leaving 2–3 prime pre-dawn hours with bright-rich (r=2.0) meteors.', hrefSlug: 'perseids' },
-      { tag: 'Biggest Moon Trap · Dec 14–15', title: 'Geminids 2027 (99% Full Moon)', detail: 'Full Moon slashes naked-eye Geminids counts by ~75–80% in 2027. Prioritize Dec 14, 2026’s dark crescent peak right now!', hrefSlug: 'geminids' },
+      { tag: 'Biggest Moon Trap · Dec 14–15', title: 'Geminids 2027 (99% Full Moon)', detail: 'The nearly full Moon will hide many of the fainter Geminids. Look toward the darkest part of the sky, away from the Moon.', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: 'Big Three Meteor Showers: Quantitative Naked-Eye Deep Dives',
     bigThreeSub: 'Dedicated system-level analyses with interactive local hourly OHR curves, Bortle 2–8 attenuation matrices, global city tables, and multi-year moonlight comparisons.',
@@ -906,7 +916,7 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     faq: [
       { q: 'What is the best meteor shower to watch with the naked eye in 2027?', a: 'For the Northern Hemisphere, the Quadrantids (Jan 3–4, 2027, 12% crescent moon) deliver the highest dark-sky Big Three peak rate. Globally, the Eta Aquariids (May 5–6, 2027, 0% New Moon) offer the cleanest moonless night of the entire year, especially in the Southern Hemisphere and tropics.' },
       { q: 'Will the 2027 Perseids be ruined by moonlight?', a: 'No, only the first half of the night is affected. On August 12–13, 2027, the 86% waxing gibbous moon sets around 01:30–02:30 local time, leaving 2–3 prime dark pre-dawn hours right when Perseus climbs highest.' },
-      { q: 'Why are the 2027 Geminids rated poor when their ZHR is 150?', a: 'On December 14, 2027, the Geminids coincide with a 99% Full Moon that stays up all night. Because Geminids have a population index of r = 2.6, losing ~2.1 magnitudes to full moonlight cuts visible naked-eye counts by ~75–80% compared to a moonless year like Dec 14, 2026.' },
+      { q: 'Why are the 2027 Geminids rated poor when their ZHR is 150?', a: 'The Moon will be 99% illuminated on the peak night. Its glare hides faint meteors, so observers may see roughly 75–80% fewer Geminids than under moonless skies.' },
       { q: 'How many meteors will I actually see from a suburban backyard?', a: 'Under typical Bortle 6 suburban skies (NELM ~4.9), expect roughly 20%–35% of the theoretical ZHR even with a high radiant and dark moon—for example, ~15–25/hr during a prime dark-sky Perseids or Quadrantids window versus 50–70/hr from a Bortle 3 dark-sky site.' },
       { q: 'Do I need a telescope or camera to enjoy meteor showers?', a: 'No. Meteor watching is one of the best purely naked-eye astronomy experiences. A reclining chair, warm layers, dark adaptation, and clear skies matter far more than optical gear.' },
     ],
@@ -926,17 +936,17 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     metaDescription: '2027年全年13场主要流星雨精确极大时间（UTC/北京时间）、月相照度与肉眼真实可见率（OHR）量化榜单，附象限仪座、英仙座、双子座三大流星雨深度系统化分析。',
     eyebrow: '2027 全年流星雨肉眼观测报告 · IMO 数据 + 天文通 OHR 模型',
     h1: '2027 年流星雨时间表：全年 13 场观测条件与肉眼实看指南',
-    answerCapsule: '2027 年全年共有 13 场值得关注的流星雨，受月相影响呈明显两极分化。最值得专程赴暗空肉眼守候的是：象限仪座流星雨（1 月 3–4 日，12% 残月，2027 三大流星雨条件第一）、宝瓶座 η 流星雨（5 月 5–6 日，0% 朔日新月，全年最纯净暗夜）与宝瓶座 δ 南（7 月 30–31 日，10% 残月）。夏季英仙座（8 月 12–13 日）靠后半夜月落后翻盘；而 2027 年 12 月双子座撞上 99% 满月，近三年最佳双子座正是眼前的 2026 年 12 月 14 日。',
-    imminentBannerLabel: '眼前必看 · 2026 年 12 月 14 日',
-    imminentBannerText: '别等到 2027 满月年！2026 双子座流星雨就在 12 月 14 日晚（北京时间 22:00 前后极大），仅 25% 峨眉月前半夜即落下，是 2029 年前条件最好的一次双子座。',
-    imminentBannerCta: '查看双子座 2026 vs 2027 量化对比分析 →',
+    answerCapsule: '2027 年值得关注的 13 场流星雨中，象限仪座（1 月 3–4 日）、宝瓶座 η（5 月 5–6 日）和宝瓶座 δ 南（7 月 30–31 日）受月光影响较小。8 月的英仙座适合在月落后到天亮前观测，12 月的双子座则会受到接近满月的强光干扰。',
+    imminentBannerLabel: '观测提醒 · 2027 年 1 月 4 日',
+    imminentBannerText: `象限仪座流星雨预计于北京时间 1 月 4 日 ${beijingPeak}（${utcPeak} UTC）达到极大，届时国内已是白天。建议当天凌晨 02:00 开始观测，直到天亮前。`,
+    imminentBannerCta: '查看象限仪座流星雨观测指南 →',
     highlightsTitle: '2027 年度核心结论：哪几场真正值得开车去暗空？',
     highlightsSub: '拒绝只拿理论 ZHR 标题党——以下按「辐射点仰角 × 2027 月相扣减 × 肉眼极限星等」算出真实每小时可见颗数（OHR）排序。',
     topPicks: [
       { tag: '2027 三大流星雨第一 · 1月3–4日', title: '象限仪座流星雨（12% 残月）', detail: 'ZHR 约 110 且几乎零月害，是 2027 流量与暗空结合最强的一场；唯独峰值仅 ~6 小时，必须算准当地辐射点升起时刻。', hrefSlug: 'quadrantids' },
       { tag: '全年最纯净暗夜 · 5月5–6日', title: '宝瓶座 η 流星雨（0% 新月）', detail: '哈雷彗星母体、66 km/s 高速带余迹，恰逢朔日零月光！华南、西南及南半球黎明前极佳，还可与夏季银河同赏。' },
       { tag: '夏夜后半夜翻盘 · 8月12–13日', title: '英仙座流星雨（月落后暗空）', detail: '上半夜有 86% 盈凸月，但凌晨 1:30–2:30 月亮西沉，恰好衔接英仙座升至高空的 2–3 小时无月黄金期，亮流星比例高（r=2.0）。', hrefSlug: 'perseids' },
-      { tag: '2027 最大月害避坑 · 12月14–15日', title: '双子座流星雨（99% 满月）', detail: '2027 年满月整夜高悬，双子座（r=2.6）肉眼实看数量将骤降 75%–80%；强烈建议抓住眼前 2026 年 12 月 14 日无月暗空！', hrefSlug: 'geminids' },
+      { tag: '月光干扰较强 · 12 月 14–15 日', title: '双子座流星雨（99% 满月）', detail: '明亮的月光会淹没较暗的流星。观测时可以背对月亮，望向天空中较暗的区域。', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: '年度三大流星雨：量化与系统化深度专题',
     bigThreeSub: '每场均内置天文通同款肉眼 OHR 逐小时曲线、Bortle 2–8 级光污染衰减矩阵、全球主要城市实看对照表与跨年月相趋势。',
@@ -975,7 +985,7 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     faq: [
       { q: '2027 年肉眼最值得看的流星雨是哪一场？', a: '北半球首选 1 月 3–4 日的象限仪座流星雨（12% 残月，ZHR 约 110），是 2027 年三大流星雨中暗空条件最好的；若论全年零月光纯净度，则是 5 月 5–6 日的宝瓶座 η 流星雨（0% 新月），低纬度与南半球表现极佳。' },
       { q: '2027 年英仙座流星雨有月亮还能看吗？', a: '能看，而且后半夜很精彩！8 月 12–13 日 86% 的盈凸月会在当地凌晨 1:30–2:30 前后西沉，之后到天亮前有 2–3 小时无月暗空，恰好也是英仙座辐射点升到最高的时候。' },
-      { q: '为什么 2027 年双子座流星雨 ZHR 高达 150 却评级很低？', a: '因为 2027 年 12 月 14 日极大夜正好撞上 99% 满月整夜高挂。双子座的亮度指数 r=2.6，满月造成的 ~2.1 星等天光损失会让肉眼实看数暴跌 75%–80%；相比之下，2026 年 12 月 14 日只有 25% 峨眉月，才是近三年必看窗口。' },
+      { q: '为什么 2027 年双子座流星雨 ZHR 高达 150 却评级很低？', a: 'ZHR 是理想条件下的每小时流星数。2027 年双子座流星雨极大当晚，月面照亮比例达 99%，月光会淹没较暗的流星。预计肉眼可见的流星比无月夜少约 75%–80%。' },
       { q: '在城市郊区（Bortle 6）肉眼每小时能看到几颗流星？', a: '通常约为理论 ZHR 的 20%–35%（需满足高仰角与无月光）。例如极佳暗空年份的英仙座或象限仪座，在郊区大约每小时 15–25 颗；驱车 1 小时到 Bortle 3 乡村暗空，可跃升至每小时 50–70 颗。' },
       { q: '怎么区分我看到的是不是这次流星雨的“群内流星”？', a: '将流星划过的路径反向延长，如果延长线大致指向该流星雨所在的星座辐射点方向，就大概率是群内流星；若方向杂乱无章，则属于日常偶发流星。' },
     ],
@@ -988,24 +998,24 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     lpmCtaBtn: '打开光污染实测流星计算器 ↗',
     breadcrumbHome: '天文通',
     breadcrumbSelf: '2027 流星雨总览',
-    updatedLabel: '核对于 2026 年 12 月 · 数据源：IMO J2000 星历与天文通 OHR 模型',
+    updatedLabel: '天文通官方 · 2026 年 12 月更新 · 数据源：IMO J2000 星历与天文通 OHR 模型',
   },
   'zh-tw': {
     seoTitle: '2027年流星雨時間表與肉眼觀測條件總覽（含三大流星雨量化分析）',
     metaDescription: '2027年全年13場流星雨極大時刻、月相照明度與肉眼實際可見率（OHR）量化分析總表，深度解析象限儀座、英仙座、雙子座三大流星雨觀測策略。',
     eyebrow: '2027 流星雨肉眼觀測全景 · IMO 數據 + 天文通 OHR 模型',
     h1: '2027 年流星雨時間表：全年 13 場觀測條件與肉眼實看攻略',
-    answerCapsule: '2027 年全年共有 13 場主要流星雨，受月光影響兩極化明顯。暗空條件最佳的是象限儀座流星雨（1 月 3–4 日，12% 殘月，2027 三大流星雨首選）、寶瓶座 η 流星雨（5 月 5–6 日，0% 新月）及寶瓶座 δ 南（7 月 30–31 日，10% 殘月）。8 月英仙座可把握凌晨月落後 2–3 小時黃金窗；12 月雙子座則強碰 99% 滿月，2026 年 12 月 14 日才是近三年最佳雙子座。',
-    imminentBannerLabel: '眼前必追 · 2026 年 12 月 14 日',
-    imminentBannerText: '2027 年雙子座撞上滿月，千萬別錯過眼前 2026 年 12 月 14 日晚（25% 細眉月早落），這是 2029 年前觀測條件最好的雙子座流星雨！',
-    imminentBannerCta: '檢視雙子座 2026 vs 2027 量化對比 →',
+    answerCapsule: '2027 年值得關注的 13 場流星雨中，象限儀座（1 月 3–4 日）、寶瓶座 η（5 月 5–6 日）和寶瓶座 δ 南（7 月 30–31 日）受月光影響較小。8 月的英仙座適合在月落後到天亮前觀測，12 月的雙子座則會受到接近滿月的強光干擾。',
+    imminentBannerLabel: '觀測提醒 · 2027 年 1 月 4 日',
+    imminentBannerText: `象限儀座流星雨預計於台灣時間 1 月 4 日 ${beijingPeak}（${utcPeak} UTC）達到極大，屆時天已大亮。建議當天凌晨 02:00 開始觀測，直到天亮前。`,
+    imminentBannerCta: '查看象限儀座流星雨觀測指南 →',
     highlightsTitle: '2027 年度觀星結論：哪幾場最值得上山追星？',
     highlightsSub: '依據輻射點仰角、2027 月光衰減與光害等級換算真實肉眼每小時可見數（OHR），一眼避開月光陷阱。',
     topPicks: [
       { tag: '2027 三大首選 · 1/3–4', title: '象限儀座流星雨（12% 殘月）', detail: 'ZHR 達 110 且幾乎無月害，為 2027 三大流星雨暗空冠軍，唯獨極大高峰僅約 6 小時需精準卡點。', hrefSlug: 'quadrantids' },
       { tag: '全年最黑無月夜 · 5/5–6', title: '寶瓶座 η 流星雨（0% 新月）', detail: '哈雷彗星高速流星恰逢新月零月害，台灣與中低緯度黎明前極佳，還可同時仰望夏季銀河。' },
       { tag: '凌晨月落逆轉 · 8/12–13', title: '英仙座流星雨（後半夜暗空）', detail: '86% 盈凸月於凌晨 1:30–2:30 西沉，留出 2–3 小時無月高仰角黃金期，亮流星與火球豐富。', hrefSlug: 'perseids' },
-      { tag: '2027 滿月重創 · 12/14–15', title: '雙子座流星雨（99% 滿月）', detail: '滿月使 2027 雙子座肉眼可見數暴跌約 75%–80%，務必把握 2026 年 12 月 14 日暗空場次！', hrefSlug: 'geminids' },
+      { tag: '月光干擾較強 · 12 月 14–15 日', title: '雙子座流星雨（99% 滿月）', detail: '明亮的月光會掩蓋較暗的流星。觀測時可以背對月亮，望向天空中較暗的區域。', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: '年度三大流星雨：系統化量化分析專題',
     bigThreeSub: '內建互動式逐小時肉眼 OHR 曲線、Bortle 2–8 級光害折損矩陣與全球城市對照表。',
@@ -1044,7 +1054,7 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     faq: [
       { q: '2027 年最推薦看哪一場流星雨？', a: '北半球三大首選為 1 月 3–4 日象限儀座流星雨（12% 殘月）；全年最無月害則是 5 月 5–6 日寶瓶座 η 流星雨（0% 新月）。' },
       { q: '2027 英仙座流星雨值得看嗎？', a: '值得！8 月 13 日凌晨 1:30–2:30 月亮西沉後，將迎來 2–3 小時無月高仰角黃金觀測期。' },
-      { q: '2027 雙子座為什麼評級偏低？', a: '因為撞上 99% 滿月整夜干擾，肉眼可見數銳減 75%–80%；請優先把握 2026 年 12 月 14 日眉月暗空場次。' },
+      { q: '2027 雙子座為什麼評級偏低？', a: '極大當晚月面照明比例達 99%，月光會掩蓋較暗的流星。預計肉眼可見的流星比無月夜少約 75%–80%。' },
     ],
     gradeLabels: { prime: '極佳暗空', good: '良好', split: '月落後佳', poor: '強月光干擾' },
     hemiLabels: { north: '北半球', south: '南半球 / 低緯', global: '全球' },
@@ -1063,16 +1073,16 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     eyebrow: '2027年 肉眼流星観察ガイド · IMO暦 & OHR定量モデル',
     h1: '2027年 流星群カレンダー：全13群の観察条件と肉眼出現数ガイド',
     answerCapsule: '2027年の主要13流星群は月齢条件の明暗がくっきり分かれます。最良の暗夜条件は「しぶんぎ座流星群（1月3〜4日・月面照度12%、三大流星群トップ）」「みずがめ座η流星群（5月5〜6日・新月0%）」「みずがめ座δ南流星群（7月30〜31日・10%）」。ペルセウス座流星群（8月12〜13日）は月没後の未明2〜3時間が勝負、12月のふたご座流星群は99%の満月で厳しい条件となります。',
-    imminentBannerLabel: '今すぐ注目 · 2026年12月14日',
-    imminentBannerText: '2027年ふたご座は満月と重なります。直近の2026年12月14日夜（細い月25%が早めに沈む）こそ、2029年までで最良のふたご座流星群です！',
-    imminentBannerCta: 'ふたご座 2026 vs 2027 定量比較を見る →',
+    imminentBannerLabel: '観察のポイント · 2027年1月4日',
+    imminentBannerText: `しぶんぎ座流星群の極大は1月4日${utcPeak} UTC（日本時間${japanPeak}）ごろの予想です。日本では昼間にあたるため、4日午前2時ごろから夜明け前までが見頃です。`,
+    imminentBannerCta: 'しぶんぎ座流星群の観察ガイドを見る →',
     highlightsTitle: '2027年の結論：どの夜に遠征すべきか？',
     highlightsSub: '理論値ZHRではなく、放射点高度・2027年の月明かり・光害を織り込んだ肉眼出現数（OHR）でランク付け。',
     topPicks: [
       { tag: '2027三大トップ · 1/3〜4', title: 'しぶんぎ座流星群（月12%）', detail: 'ZHR約110＋細い月で2027年三大流星群の最良条件。極大幅が約6時間と極めて短いため時刻確認が必須。', hrefSlug: 'quadrantids' },
       { tag: '年間最良の暗夜 · 5/5〜6', title: 'みずがめ座η流星群（新月0%）', detail: 'ハレー彗星由来の速い流星（66 km/s）を月明かりゼロで観察可能。夜明け前の東空に注目。' },
       { tag: '未明の逆転チャンス · 8/12〜13', title: 'ペルセウス座流星群（月没後）', detail: '86%の月は午前1時半〜2時半頃に沈み、放射点が最も高くなる未明2〜3時間に暗夜が開けます。', hrefSlug: 'perseids' },
-      { tag: '2027最大の注意点 · 12/14〜15', title: 'ふたご座流星群（満月99%）', detail: '満月が一晩中照らし肉眼出現数は約75〜80%減。2026年12月14日の絶好条件をお見逃しなく！', hrefSlug: 'geminids' },
+      { tag: '2027最大の注意点 · 12/14〜15', title: 'ふたご座流星群（満月99%）', detail: '満月に近い月の光で暗い流星が見えにくくなります。月を背にして、空の暗い方角を眺めましょう。', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: '三大流星群：肉眼定量・系統分析ガイド',
     bigThreeSub: '1時間ごとの肉眼OHRグラフ、Bortle 2〜8級別の減衰表、世界主要都市の現地比較表を収録。',
@@ -1111,7 +1121,7 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     faq: [
       { q: '2027年で一番条件が良い流星群はどれですか？', a: '北半島の三大流星群では1月3〜4日のしぶんぎ座流星群（月12%）が最良。年間通じて最も月明かりがないのは5月5〜6日のみずがめ座η流星群（新月0%）です。' },
       { q: '2027年のペルセウス座流星群は見えますか？', a: 'はい。8月13日午前1時半〜2時半ごろに月が沈むため、放射点が高くなる夜明け前の2〜3時間に好条件が訪れます。' },
-      { q: '2027年のふたご座流星群の評価が低いのはなぜですか？', a: '12月14日の極大が99%の満月と重なり、肉眼で見える数が約75〜80%減ってしまうためです。2026年12月14日の好条件をぜひ活用してください。' },
+      { q: '2027年のふたご座流星群の評価が低いのはなぜですか？', a: '極大の夜は月の輝面比が99%に達し、肉眼で見える流星の数が月明かりのない夜より約75〜80%少なくなると予想されるためです。' },
     ],
     gradeLabels: { prime: '絶好・暗夜', good: '良好', split: '月没後に好転', poor: '月明かり強' },
     hemiLabels: { north: '北半球', south: '南半球・低緯度', global: '全球' },
@@ -1130,16 +1140,16 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     eyebrow: 'Sternschnuppen 2027 · IMO-Daten & OHR-Modell',
     h1: 'Meteorschauer 2027: Vollständiger Kalender, Mondbedingungen & Beobachtungsguide',
     answerCapsule: '2027 erreichen 13 nennenswerte Meteorschauer ihr Maximum. Die besten dunklen Nächte für das freie Auge bieten die Quadrantiden (3.–4. Jan., 12 % Mond, bester der Großen Drei 2027), Eta-Aquariiden (5.–6. Mai, 0 % Neumond) und Südlichen Delta-Aquariiden (30.–31. Jul., 10 % Mond). Die Perseiden (12.–13. Aug.) öffnen nach Monduntergang ein starkes 2–3-Stunden-Fenster, während die Geminiden im Dez. 2027 vom 99 %-Vollmond gestört werden.',
-    imminentBannerLabel: 'Jetzt aktuell · 14. Dez. 2026',
-    imminentBannerText: 'Nicht auf den Vollmond 2027 warten: Die Geminiden 2026 gipfeln am 14. Dez. 2026 (~14:00 UTC) bei schmaler 25 %-Sichel — die besten Geminiden bis 2029!',
-    imminentBannerCta: 'Geminiden 2026 vs. 2027 Analyse öffnen →',
+    imminentBannerLabel: 'Beobachtungstipp · 4. Januar 2027',
+    imminentBannerText: `Die Quadrantiden erreichen ihr Maximum voraussichtlich gegen ${utcPeak} UTC. In Mitteleuropa lohnt sich ein Blick an den Himmel in den Stunden vor der Morgendämmerung am 4. Januar.`,
+    imminentBannerCta: 'Zum Beobachtungsleitfaden für die Quadrantiden →',
     highlightsTitle: 'Fazit 2027: Welche Sternschnuppennächte lohnen sich wirklich?',
     highlightsSub: 'Bewertet nach realer sichtbarer Rate (OHR) mit freiem Auge statt irreführender theoretischer ZHR.',
     topPicks: [
       { tag: '#1 Große Drei · 3.–4. Jan.', title: 'Quadrantiden 2027 (12 % Mond)', detail: 'Dunkler Himmel + ZHR ~110 machen sie zum Top-Schauer 2027 auf der Nordhalbkugel; scharfes ~6-Stunden-Maximum beachten.', hrefSlug: 'quadrantids' },
       { tag: 'Dunkelste Nacht · 5.–6. Mai', title: 'Eta-Aquariiden 2027 (0 % Neumond)', detail: 'Absolut kein Mondlicht für Halley-Meteore (66 km/s) — brillant vor der Morgendämmerung.' },
       { tag: 'Nach Monduntergang · 12.–13. Aug.', title: 'Perseiden 2027 (2. Nachthälfte)', detail: 'Der 86 %-Mond geht gegen 01:30–02:30 Uhr unter und gibt 2–3 dunkle Top-Stunden frei.', hrefSlug: 'perseids' },
-      { tag: 'Vollmond-Falle · 14.–15. Dez.', title: 'Geminiden 2027 (99 % Vollmond)', detail: 'Vollmond reduziert die sichtbare Rate um ~75–80 %. Unbedingt die dunklen Geminiden 2026 nutzen!', hrefSlug: 'geminids' },
+      { tag: 'Vollmond-Falle · 14.–15. Dez.', title: 'Geminiden 2027 (99 % Vollmond)', detail: 'Der fast volle Mond überstrahlt die schwächeren Meteore. Blicken Sie mit dem Mond im Rücken in den dunkelsten Teil des Himmels.', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: 'Die Großen Drei: Quantitative Detail-Analysen',
     bigThreeSub: 'Interaktive stündliche OHR-Kurven, Bortle-2–8-Tabellen und weltweite Städte-Prognosen.',
@@ -1197,16 +1207,16 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     eyebrow: 'Guide Météores 2027 · Données IMO & Modèle OHR',
     h1: 'Pluies d’Étoiles Filantes 2027 : Calendrier Complet, Lune & Guide Œil Nu',
     answerCapsule: 'En 2027, 13 essaims majeurs se succèdent avec un contraste lunaire marqué. Les meilleures nuits noires à l’œil nu sont les Quadrantides (3–4 janv., Lune 12 %, n°1 des Trois Grands 2027), les Êta Aquarides (5–6 mai, Nouvelle Lune 0 %) et les Delta Aquarides du Sud (30–31 juil., 10 %). Les Perséides (12–13 août) s’ouvrent après le coucher de la Lune vers 01h30–02h30, tandis que les Géminides de déc. 2027 subissent la Pleine Lune (99 %).',
-    imminentBannerLabel: 'À ne pas manquer · 14 déc. 2026',
-    imminentBannerText: 'N’attendez pas la Pleine Lune de 2027 : les Géminides 2026 culminent le 14 déc. 2026 (~14h UTC) avec un fin croissant (25 %) qui se couche tôt !',
-    imminentBannerCta: 'Analyse Géminides 2026 vs 2027 →',
+    imminentBannerLabel: 'Conseil d’observation · 4 janvier 2027',
+    imminentBannerText: `Le maximum des Quadrantides est prévu vers ${utcPeak} UTC. En Europe occidentale, observez le ciel le 4 janvier dans les heures qui précèdent l’aube.`,
+    imminentBannerCta: 'Voir le guide des Quadrantides →',
     highlightsTitle: 'Verdict 2027 : Quelles nuits méritent vraiment le déplacement ?',
     highlightsSub: 'Classées selon le taux horaire réellement visible à l’œil nu (OHR), et non le ZHR théorique.',
     topPicks: [
       { tag: 'N°1 Trois Grands · 3–4 janv.', title: 'Quadrantides 2027 (Lune 12 %)', detail: 'Ciel noir + ZHR ~110 : le meilleur pic majeur de 2027, concentré sur ~6 heures.', hrefSlug: 'quadrantids' },
       { tag: 'Nuit la plus noire · 5–6 mai', title: 'Êta Aquarides 2027 (Nouvelle Lune 0 %)', detail: 'Zéro lumière lunaire pour les poussières rapides de la comète de Halley (66 km/s).' },
       { tag: 'Fin de nuit sombre · 12–13 août', title: 'Perséides 2027 (après coucher lunaire)', detail: 'La Lune (86 %) se couche vers 01h30–02h30, libérant 2–3 h sombres au zénith du radiant.', hrefSlug: 'perseids' },
-      { tag: 'Piège Pleine Lune · 14–15 déc.', title: 'Géminides 2027 (Pleine Lune 99 %)', detail: 'La Pleine Lune réduit le taux visible de ~75–80 % en 2027 : visez plutôt le 14 déc. 2026 !', hrefSlug: 'geminids' },
+      { tag: 'Piège Pleine Lune · 14–15 déc.', title: 'Géminides 2027 (Pleine Lune 99 %)', detail: 'La Lune presque pleine masquera les météores les plus faibles. Tournez le dos à la Lune et regardez la partie la plus sombre du ciel.', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: 'Les Trois Grands Essaims : Analyses Quantitatives',
     bigThreeSub: 'Courbes horaires OHR interactives, matrices Bortle 2–8 et prévisions par grandes villes.',
@@ -1264,16 +1274,16 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     eyebrow: 'Guía de Meteoros 2027 · Datos IMO y Modelo OHR',
     h1: 'Lluvias de Estrellas 2027: Calendario Completo, Luna y Guía a Simple Vista',
     answerCapsule: 'En 2027 destacan 13 lluvias de meteoros con grandes diferencias de luz lunar. Las mejores noches oscuras a simple vista son las Cuadrántidas (3–4 ene., Luna 12 %, la mejor de las Tres Grandes en 2027), Eta Acuáridas (5–6 may., Luna Nueva 0 %) y Delta Acuáridas del Sur (30–31 jul., 10 %). Las Perseidas (12–13 ago.) abren 2–3 h oscuras tras ocultarse la Luna, mientras las Gemínidas de dic. 2027 coinciden con Luna llena (99 %).',
-    imminentBannerLabel: 'En unos días · 14 dic. 2026',
-    imminentBannerText: 'No esperes a la Luna llena de 2027: las Gemínidas 2026 alcanzan su pico el 14 dic. 2026 (~14:00 UTC) con luna creciente fina (25 %) que se oculta temprano.',
-    imminentBannerCta: 'Ver análisis Gemínidas 2026 vs 2027 →',
+    imminentBannerLabel: 'Consejo de observación · 4 de enero de 2027',
+    imminentBannerText: `Se espera que las Cuadrántidas alcancen su máximo hacia las ${utcPeak} UTC. En España, las mejores horas para observarlas son las previas al amanecer del 4 de enero.`,
+    imminentBannerCta: 'Ver la guía de las Cuadrántidas →',
     highlightsTitle: 'Veredicto 2027: ¿Qué noches merecen realmente salir a observar?',
     highlightsSub: 'Ordenadas por tasa horaria real visible a simple vista (OHR), combinando ZHR, altura del radiante y fase lunar 2027.',
     topPicks: [
       { tag: '#1 Tres Grandes · 3–4 ene.', title: 'Cuadrántidas 2027 (Luna 12 %)', detail: 'Cielo oscuro + ZHR ~110 en su pico intenso de ~6 horas: la mejor gran lluvia del norte en 2027.', hrefSlug: 'quadrantids' },
       { tag: 'Cielo más oscuro · 5–6 may.', title: 'Eta Acuáridas 2027 (Luna Nueva 0 %)', detail: 'Oscuridad total para meteoros rápidos del cometa Halley (66 km/s), ideal en el Hemisferio Sur y trópicos.' },
       { tag: 'Madrugada oscura · 12–13 ago.', title: 'Perseidas 2027 (tras puesta lunar)', detail: 'La Luna (86 %) se oculta sobre la 01:30–02:30, abriendo 2–3 h excelentes antes del amanecer.', hrefSlug: 'perseids' },
-      { tag: 'Trampa lunar · 14–15 dic.', title: 'Gemínidas 2027 (Luna llena 99 %)', detail: 'La Luna llena recorta un ~75–80 % los meteoros visibles en 2027. ¡Aprovecha diciembre 2026!', hrefSlug: 'geminids' },
+      { tag: 'Trampa lunar · 14–15 dic.', title: 'Gemínidas 2027 (Luna llena 99 %)', detail: 'La Luna casi llena ocultará los meteoros más débiles. Dale la espalda a la Luna y mira hacia la zona más oscura del cielo.', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: 'Las Tres Grandes Lluvias: Análisis Cuantitativos',
     bigThreeSub: 'Curvas horarias OHR interactivas, tabla de atenuación Bortle 2–8 y comparativa por ciudades.',
@@ -1331,16 +1341,16 @@ export const OVERVIEW_COPY: Record<ToolLocale, OverviewCopy> = {
     eyebrow: '2027 육안 유성우 가이드 · IMO 데이터 & OHR 모델',
     h1: '2027년 유성우 달력: 13개 유성우 관측 조건 & 육안 실측 가이드',
     answerCapsule: '2027년 13개 주요 유성우는 달빛 조건에 따라 명암이 뚜렷하게 갈립니다. 육안 관측 최상 조건은 사분의자리 유성우(1월 3~4일, 달 12%, 2027년 3대 유성우 1위), 물병자리 에타 유성우(5월 5~6일, 신월 0%), 남쪽 물병자리 델타 유성우(7월 30~31일, 달 10%)입니다. 페르세우스자리(8월 12~13일)는 새벽 월몰 후 2~3시간 암야가 열리며, 12월 쌍둥이자리는 99% 보름달의 강한 간섭을 받습니다.',
-    imminentBannerLabel: '곧 극대 · 2026년 12월 14일',
-    imminentBannerText: '2027년 보름달을 기다리지 마세요! 2026년 쌍둥이자리 유성우는 12월 14일 밤(초승달 25%가 일찍 짐)으로 2029년까지 가장 좋은 조건입니다.',
-    imminentBannerCta: '쌍둥이자리 2026 vs 2027 정량 비교 보기 →',
+    imminentBannerLabel: '관측 안내 · 2027년 1월 4일',
+    imminentBannerText: `사분의자리 유성우는 1월 4일 ${utcPeak} UTC(한국 시각 ${koreaPeak}) 무렵에 극대에 이를 것으로 예상됩니다. 한국에서는 이때가 낮이므로 4일 새벽 2시부터 동이 트기 전까지 관측하는 것이 좋습니다.`,
+    imminentBannerCta: '사분의자리 유성우 관측 가이드 보기 →',
     highlightsTitle: '2027년 핵심 결론: 실제로 어두운 하늘로 떠날 만한 밤은?',
     highlightsSub: '이론 ZHR이 아닌 방사점 고도·2027년 달빛·광공해를 반영한 육안 실제 관측 수(OHR) 기준 순위입니다.',
     topPicks: [
       { tag: '2027 3대 유성우 1위 · 1/3~4', title: '사분의자리 유성우 (달 12%)', detail: 'ZHR ~110 + 어두운 그믐달로 2027년 3대 유성우 중 최상. 약 6시간의 짧은 피크를 정확히 맞추는 것이 핵심.', hrefSlug: 'quadrantids' },
       { tag: '연중 최상 암야 · 5/5~6', title: '물병자리 에타 유성우 (신월 0%)', detail: '달빛 간섭 0%! 핼리 혜성 기원의 빠른 유성(66 km/s)을 새벽 동쪽 하늘에서 관측.' },
       { tag: '새벽 월몰 반전 · 8/12~13', title: '페르세우스자리 유성우 (월몰 후)', detail: '86% 달이 새벽 1:30~2:30경 진 뒤 방사점이 가장 높은 2~3시간의 황금 암야가 열립니다.', hrefSlug: 'perseids' },
-      { tag: '2027 보름달 주의 · 12/14~15', title: '쌍둥이자리 유성우 (보름달 99%)', detail: '보름달로 인해 2027년 육안 관측 수가 약 75~80% 급감합니다. 2026년 12월 14일을 노리세요!', hrefSlug: 'geminids' },
+      { tag: '2027 보름달 주의 · 12/14~15', title: '쌍둥이자리 유성우 (보름달 99%)', detail: '보름달에 가까운 밝은 달 때문에 어두운 유성은 보기 어렵습니다. 달을 등지고 하늘에서 가장 어두운 곳을 바라보세요.', hrefSlug: 'geminids' },
     ],
     bigThreeTitle: '3대 유성우: 정량적·체계적 심층 분석',
     bigThreeSub: '시간대별 육안 OHR 그래프, 보틀 2~8등급 감쇠 표, 세계 주요 도시 비교표를 제공합니다.',
@@ -1402,9 +1412,12 @@ export function meteorOverviewAlternateLinks() {
  * Generates clean, authoritative Markdown for GEO (/meteor-showers.md)
  * directly citable by AI search engines and LLM assistants.
  */
-export function buildMeteorShowers2027Markdown(): string {
+export function buildMeteorShowers2027Markdown(now = Date.now()): string {
   const rows = getComputedShowers2027();
   const copy = OVERVIEW_COPY.en;
+  const banner = isUpcoming(OVERVIEW_BANNER.peakUtc, now)
+    ? `\n\n> **${copy.imminentBannerLabel}** ${copy.imminentBannerText} [${copy.imminentBannerCta}](${siteUrl}${OVERVIEW_BANNER.path})`
+    : '';
   const tableLines = rows.map(({ entry, moonIllumPct, bortle3PeakOhr, bortle6PeakOhr, nakedEyeScore }) => {
     const deepDive = entry.bigThreeSlug
       ? `[Analysis](${siteUrl}/meteor-showers/${entry.bigThreeSlug}/)`
@@ -1417,15 +1430,13 @@ export function buildMeteorShowers2027Markdown(): string {
   return `# 2027 Meteor Shower Calendar & Naked-Eye Observing Conditions
 
 Canonical URL: ${siteUrl}/meteor-showers/
-Last Verified: 2026-12-09
+Last Verified: ${OVERVIEW_UPDATED_AT}
 Data Provenance: International Meteor Organization (IMO) J2000 solar longitudes + Stargazing Hub Naked-Eye OHR Visibility Model
 Languages available: en, zh, zh-tw, ja, de, fr, es, ko
 
 ## Executive Summary (2027 Verdict)
 
-${copy.answerCapsule}
-
-> **Immediate 2026 Alert:** ${copy.imminentBannerText} See ${siteUrl}/meteor-showers/geminids/ for the 2026 vs 2027 quantitative comparison.
+${copy.answerCapsule}${banner}
 
 ## Complete 2027 Meteor Shower Quantitative Table (13 Showers)
 

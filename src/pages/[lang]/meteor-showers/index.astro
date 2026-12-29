@@ -5,6 +5,7 @@ import {
   getComputedShowers2027,
   meteorOverviewAlternateLinks,
   OVERVIEW_COPY,
+  OVERVIEW_UPDATED_AT,
 } from '../../../data/meteorShowers2027';
 import { GROWTH_HREFLANG, TOOL_LOCALES, toolPath, type ToolLocale } from '../../../data/growthHub';
 import { siteUrl } from '../../../data/appKnowledge';
@@ -28,10 +29,10 @@ const structuredData = [
     headline: copy.h1,
     description: copy.metaDescription,
     datePublished: '2026-12-09',
-    dateModified: '2026-12-09',
+    dateModified: OVERVIEW_UPDATED_AT,
     inLanguage: GROWTH_HREFLANG[lang],
     mainEntityOfPage: pageUrl,
-    author: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
+    author: { '@type': 'Organization', name: lang === 'zh' ? '天文通官方' : 'Stargazing Hub', url: siteUrl },
     publisher: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
   },
   {

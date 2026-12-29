@@ -2,8 +2,12 @@ const hour = 3_600_000;
 
 // The peak time is an estimate. Keep the event visible during the six hours
 // immediately following the peak, as on the original homepage.
+export function isUpcoming(peakUtc: string, now: number) {
+  return Date.parse(peakUtc) + 6 * hour >= now;
+}
+
 export function upcoming<T extends {peakUtc: string}>(events: readonly T[], now: number) {
-  return events.filter(event => Date.parse(event.peakUtc) + 6 * hour >= now)
+  return events.filter(event => isUpcoming(event.peakUtc, now))
     .sort((a, b) => Date.parse(a.peakUtc) - Date.parse(b.peakUtc));
 }
 

@@ -5,11 +5,13 @@ import { translations } from '../../i18n/ui';
 import { normalizeToolLocale, toolPath, type ToolLocale } from '../../data/growthHub';
 import {
   getComputedShowers2027,
+  OVERVIEW_BANNER,
   OVERVIEW_COPY,
   type ConditionGrade,
 } from '../../data/meteorShowers2027';
 import { BIG_THREE_SHOWERS } from '../../data/bigThreeShowers';
 import { getAstroEventBySlug } from '../../data/eventsData';
+import { isUpcoming } from '../../utils/observing-calendar';
 import '../../styles/growth-hub.css';
 
 interface Props {
@@ -54,15 +56,17 @@ function resolveEventHref(eventSlug: string): string {
         <p class="ms-provenance">{copy.updatedLabel}</p>
       </div>
 
-      <aside class="ms-alert-banner">
-        <div>
-          <span class="gh-badge gh-badge-prime">{copy.imminentBannerLabel}</span>
-          <p>{copy.imminentBannerText}</p>
-        </div>
-        <a class="gh-btn" href={toolPath(loc, '/meteor-showers/geminids/')}>
-          {copy.imminentBannerCta}
-        </a>
-      </aside>
+      {isUpcoming(OVERVIEW_BANNER.peakUtc, Date.now()) && (
+        <aside class="ms-alert-banner" data-peak={OVERVIEW_BANNER.peakUtc}>
+          <div>
+            <span class="gh-badge gh-badge-prime">{copy.imminentBannerLabel}</span>
+            <p>{copy.imminentBannerText}</p>
+          </div>
+          <a class="gh-btn" href={toolPath(loc, OVERVIEW_BANNER.path)}>
+            {copy.imminentBannerCta}
+          </a>
+        </aside>
+      )}
     </div>
   </section>
 
@@ -299,6 +303,15 @@ function resolveEventHref(eventSlug: string): string {
 <Footer t={t} lang={lang} />
 
 <script>
+  import { isUpcoming } from '../../utils/observing-calendar';
+
+  function dismissExpiredBanner() {
+    const banner = document.querySelector<HTMLElement>('.ms-alert-banner[data-peak]');
+    if (banner?.dataset.peak && !isUpcoming(banner.dataset.peak, Date.now())) banner.remove();
+  }
+  dismissExpiredBanner();
+  document.addEventListener('visibilitychange', dismissExpiredBanner);
+
   const buttons = document.querySelectorAll<HTMLButtonElement>('.ms-filter-btn');
   const tableRows = document.querySelectorAll<HTMLTableRowElement>('#ms-2027-table tbody tr');
 

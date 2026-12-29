@@ -5,6 +5,7 @@ import {
   getComputedShowers2027,
   meteorOverviewAlternateLinks,
   OVERVIEW_COPY,
+  OVERVIEW_UPDATED_AT,
 } from '../../data/meteorShowers2027';
 import { siteUrl } from '../../data/appKnowledge';
 
@@ -19,7 +20,7 @@ const structuredData = [
     headline: copy.h1,
     description: copy.metaDescription,
     datePublished: '2026-12-09',
-    dateModified: '2026-12-09',
+    dateModified: OVERVIEW_UPDATED_AT,
     inLanguage: 'en',
     mainEntityOfPage: pageUrl,
     author: { '@type': 'Organization', name: 'Stargazing Hub', url: siteUrl },
