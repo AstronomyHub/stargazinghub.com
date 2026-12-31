@@ -252,3 +252,12 @@ export const fovFaqsByLang: Record<ToolLocale, Array<{ q: string; a: string }>> 
     { q: '안드로메다 은하(M31)와 은하수 촬영 권장 초점거리는?', a: '은하수는 14~24mm 광각, 안드로메다 은하는 시직경이 3°에 달해 200~400mm 망원이 가장 이상적입니다.' },
   ],
 };
+
+export const milkyWayFaqsEn: Array<{ q: string; a: string }> = [
+  { q: 'When is the Milky Way Galactic Core visible in 2026–2027?', a: 'In Northern mid-latitudes, the bright Galactic Core shines pre-dawn late Feb–April, spans midnight May–July, sits in the evening sky Aug–Oct, and sits behind the Sun Dec–Jan.' },
+  { q: 'What defines a "Prime Dark Night"?', a: 'At least 1.5 hours with the Galactic Core above 15° in twilight <= -12° while Moon illumination stays <= 30%.' },
+  { q: 'How dark does the sky need to be to photograph the Milky Way?', a: 'Bortle Class 4 or darker (SQM roughly 20.4+ mag/arcsec²) is where Milky Way core structure stands out cleanly; Class 1–3 sites give the strongest contrast and dust-lane detail.' },
+  { q: 'Is this Milky Way calendar free and does it require signup?', a: 'Yes. It is 100% free in your browser with no account required, and computes rise, transit, set and moonless dark hours locally for any city or GPS coordinate.' },
+  { q: 'How do I plan camera focal length and shutter speed after picking a date?', a: 'Pair your chosen dark night with our free Astrophotography FOV & NPF Shutter Calculator (/tools/fov-calculator/) to check framing and star-trailing limits, then verify hourly cloud cover and light pollution in Stargazing Hub.' },
+  { q: 'Why do I still need an astronomy weather check on a Prime Dark Night?', a: 'Calendar dates only guarantee geometry and low moonlight. Low cloud, thin high cirrus or haze can still wash out the core, so check hourly ECMWF/ICON cloud layers and transparency in Stargazing Hub before driving out.' },
+];
