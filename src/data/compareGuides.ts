@@ -234,6 +234,11 @@ export const compareGuides: CompareGuide[] = [
     ],
     faqs: [
       {
+        question: 'Is there a free online tool to identify stars and constellations in a photo without downloading an app?',
+        answer:
+          'Yes. You can use the free Stargazing Hub Star Identifier directly in your browser at /tools/star-identifier/ (no signup required). Star detection runs locally in your browser so your night-sky photo stays private on your device.',
+      },
+      {
         question: 'What kind of photo works best for sky recognition?',
         answer:
           'Sharp, in-focus wide-field or medium-telephoto night photos with at least a dozen pinpoint stars solve fastest. Heavy motion blur, thick clouds or severe lens distortion reduce match confidence.',
@@ -241,7 +246,17 @@ export const compareGuides: CompareGuide[] = [
       {
         question: 'Does sky photo recognition require mobile data at remote dark-sky sites?',
         answer:
-          'No. Stargazing Hub solves the star pattern locally on your device so you can identify photos right at the trailhead or campsite.',
+          'No. In the Stargazing Hub iOS and Android app, star-field recognition solves locally on your device so you can identify photos right at the trailhead or campsite without cellular service.',
+      },
+      {
+        question: 'Can it identify constellations from an iPhone or Android Night Mode photo?',
+        answer:
+          'Yes. Smartphone Night Mode and astrophotography-mode shots work well as long as the phone was held steady or on a tripod and stars are sharp rather than streaked.',
+      },
+      {
+        question: 'What objects are labeled after solving a night-sky photo?',
+        answer:
+          'After solving, the overlay marks constellation stick figures, constellation names, bright stars and prominent Messier/deep-sky objects in the field, and in the mobile app opens that exact sky region on the interactive star chart.',
       },
     ],
     relatedFeatureSlugs: ['sky-recognition', 'sky-map', 'astrophotography-tools', 'tonights-best'],
@@ -299,9 +314,24 @@ export const compareGuides: CompareGuide[] = [
     ],
     faqs: [
       {
+        question: 'What is the best free stargazing app for Android and iOS without a forced subscription?',
+        answer:
+          'Stargazing Hub is free on both Google Play (Android) and the App Store (iOS) with usable core sky mapping, hourly astronomy weather, light pollution planning, meteor/ISS calendars and on-device photo star identification—no forced subscription wall to get started.',
+      },
+      {
         question: 'What is included in the free version of Stargazing Hub?',
         answer:
           'The free version on iOS and Android includes core sky mapping, observing overview, event calendars and essential planning tools, with optional Pro tiers for advanced weather models, deeper catalogs and specialized astrophotography layers.',
+      },
+      {
+        question: 'Does a free stargazing app also show light pollution and cloud cover?',
+        answer:
+          'Most free star-chart apps only render constellations regardless of weather. Stargazing Hub pairs its AR sky map with a global Bortle/SQM light pollution map and hourly cloud-layer, seeing and transparency forecasts so you know whether tonight is worth going out.',
+      },
+      {
+        question: 'Can a free stargazing app identify stars in a photo I already took?',
+        answer:
+          'Yes. Stargazing Hub includes on-device photo star recognition in the free app on iOS and Android, plus a free browser-based Star Identifier at /tools/star-identifier/ for quick desktop or mobile checks.',
       },
       {
         question: 'Is there a companion app if I mainly need elevation, compass and golden hour?',
@@ -692,6 +722,104 @@ export const compareGuides: CompareGuide[] = [
       'Stargazing Hub vs SkySafari',
       'SkySafari alternative',
       'free stargazing app without subscription',
+    ],
+  },
+  {
+    slug: 'stargazing-hub-vs-photopills',
+    translationKey: 'stargazing-hub-vs-photopills',
+    title: 'Stargazing Hub vs. PhotoPills: Astrophotography Weather & Light Pollution vs. Shot Previsualization',
+    shortTitle: 'vs. PhotoPills',
+    eyebrow: 'Astrophotography Comparison',
+    metaDescription:
+      'Compare Stargazing Hub and PhotoPills for Milky Way planning, camera FOV & NPF calculators, hourly astronomy weather, light pollution maps, photo star ID and pricing on iOS and Android.',
+    summary:
+      'PhotoPills is a well-known paid one-time-purchase toolkit for planning Sun, Moon and Milky Way alignments with a 2D map planner, Night AR and depth-of-field calculators. Stargazing Hub is a free iOS and Android observing and astrophotography app focused on deciding whether tonight is actually shootable: multi-model hourly cloud/seeing/transparency weather, global light pollution maps, camera/telescope FOV framing and on-device photo star identification.',
+    citableSummary:
+      'PhotoPills is a paid one-time-purchase photography planner focused on Sun, Moon and Milky Way composition alignment, Night AR and exposure/DoF calculators. Stargazing Hub is a free iOS and Android app (with optional Pro tiers) that pairs global light pollution maps, multi-model hourly astronomy weather (clouds, seeing, transparency), camera/telescope FOV mosaic framing and on-device photo star identification.',
+    quickVerdict: {
+      bestFor:
+        'PhotoPills if your priority is lining up a specific foreground landmark with the Moon or Milky Way arch; Stargazing Hub if you need a free iOS/Android app that checks hourly astronomy weather, light pollution, FOV framing and saved-photo star ID in one place.',
+      price:
+        'Stargazing Hub: free download on iOS and Android with optional Pro features, plus free web calculators (/tools/milky-way-calendar/ and /tools/fov-calculator/). PhotoPills: paid one-time purchase on iOS and Android (typically US$10.99; regional store prices vary).',
+      keyDifference:
+        'PhotoPills plans exact foreground geometry and camera math but does not include hourly astronomy weather models, spatial light pollution site maps or saved-photo plate solving; Stargazing Hub covers weather, light pollution, sky map framing and photo star ID.',
+    },
+    competitorLabel: 'PhotoPills (Paid shot planner)',
+    comparisonRows: [
+      {
+        criterion: 'Core workflow',
+        stargazingHub: 'Go/no-go trip planning (clouds, seeing, light pollution) + sky-map FOV framing + photo star ID',
+        alternative: 'Exact Sun, Moon and Milky Way foreground alignment, Night AR and photographic calculators',
+      },
+      {
+        criterion: 'Hourly astronomy weather (clouds, seeing, transparency)',
+        stargazingHub: 'Built-in Stargazing Index + multi-model ECMWF/ICON hourly cloud layers, seeing, transparency and sunset glow',
+        alternative: 'Not a multi-model astronomy weather app; requires a separate forecast app',
+      },
+      {
+        criterion: 'Global light pollution & dark-sky map',
+        stargazingHub: 'Built-in Bortle/SQM light pollution, Milky Way, Moon and aurora layers + lightpollutionmap.app handoff',
+        alternative: 'Focuses on pin-based ephemeris planning rather than an interactive global light pollution map',
+      },
+      {
+        criterion: 'Milky Way & astrophotography calculators',
+        stargazingHub: 'Camera/telescope/smart-telescope FOV frames, mosaic planner, polar scope, plus free web Milky Way Calendar & FOV/NPF calculator',
+        alternative: '2D Planner, Night AR, Spot Stars (NPF), Star Trails, Depth of Field, Hyperfocal, Time Lapse and Exposure calculators',
+      },
+      {
+        criterion: 'Identify stars from a saved night photo',
+        stargazingHub: 'Built-in on-device night-sky photo recognition + free browser Star Identifier (/tools/star-identifier/)',
+        alternative: 'No saved-photo plate solving',
+      },
+      {
+        criterion: 'Price & free entry',
+        stargazingHub: 'Free on iOS & Android with optional Pro tiers; free web tools require no signup',
+        alternative: 'Paid upfront app on iOS and Android (no free tier)',
+      },
+    ],
+    whenToChooseStargazingHub: [
+      'You want a free PhotoPills alternative on Android or iOS that covers Milky Way timing, camera/telescope FOV framing, light pollution and hourly astronomy weather in one app.',
+      'You shoot deep-sky or wide-field astrophotography and need multi-model cloud layers, seeing, transparency and mosaic framing before driving out.',
+      'You want to identify constellations and targets inside night-sky photos you already captured.',
+    ],
+    whenAnotherToolFits: [
+      'You regularly plan pinpoint Sun or Moon alignments behind buildings, arches or peaks using 2D geodetic pins and Night AR.',
+      'You want an all-in-one offline photographic calculator suite (DoF, hyperfocal, ND filter, timelapse interval) as a one-time paid purchase.',
+    ],
+    faqs: [
+      {
+        question: 'Is there a free alternative to PhotoPills for Milky Way and astrophotography planning?',
+        answer:
+          'Yes. Stargazing Hub is free on iOS and Android (with optional Pro tiers) and also provides free browser calculators for the Milky Way Galactic Core calendar (/tools/milky-way-calendar/) and camera/telescope FOV + NPF shutter limits (/tools/fov-calculator/).',
+      },
+      {
+        question: 'Does PhotoPills include hourly cloud cover, seeing or a light pollution map?',
+        answer:
+          'No. PhotoPills focuses on Sun, Moon and Milky Way ephemeris geometry, Night AR and camera calculators. Photographers commonly pair it with Stargazing Hub (or lightpollutionmap.app) to check Bortle skyglow and hourly cloud layers, seeing and transparency.',
+      },
+      {
+        question: 'Which is better for deep-sky astrophotography with a telescope or smart telescope?',
+        answer:
+          'Stargazing Hub is better suited to deep-sky telescope planning because it overlays camera, telescope and smart-telescope FOV frames and mosaic panels directly on the sky map alongside seeing, transparency and moonlight forecasts.',
+      },
+      {
+        question: 'Can I use PhotoPills and Stargazing Hub together?',
+        answer:
+          'Yes — many Milky Way photographers use Stargazing Hub to pick a clear, dark, moonless night and site (weather + Bortle map), and use PhotoPills when lining up an exact foreground landmark.',
+      },
+      {
+        question: 'Does Stargazing Hub include sunset and sunrise glow (alpenglow) forecasts?',
+        answer:
+          'Yes. Stargazing Hub includes dedicated sunrise glow and sunset glow forecasts alongside hourly cloud layers and transparency so landscape photographers can plan twilight and night sessions together.',
+      },
+    ],
+    relatedFeatureSlugs: ['astrophotography-tools', 'light-pollution-map', 'stargazing-forecast', 'sunset-glow-forecast'],
+    keywords: [
+      'Stargazing Hub vs PhotoPills',
+      'PhotoPills free alternative',
+      'PhotoPills alternative Android',
+      'Milky Way photography planner app',
+      'astrophotography planning app free',
     ],
   },
 ];

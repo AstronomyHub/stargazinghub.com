@@ -4,14 +4,14 @@ export const stargazingWeatherAppAndroid = {
   slug: 'stargazing-weather-app-android',
   path: '/stargazing-weather-app-android/',
   markdownPath: '/stargazing-weather-app-android.md',
-  title: 'Astronomy Weather App for Android: Stargazing Forecast, Clouds & Seeing | Stargazing Hub',
-  headline: 'The Astronomy Weather App for Android That Shows Whether Tonight Is Worth It',
+  title: 'Free Stargazing & Astronomy Weather App for Android: Sky Map, Clouds & Seeing | Stargazing Hub',
+  headline: 'Free Stargazing & Astronomy Weather App for Android: Sky Map, Clouds, Seeing & Light Pollution',
   metaDescription:
-    'Astronomy weather app for Android with hourly stargazing forecasts built on ECMWF and ICON model data: cloud layers, seeing, transparency and a stargazing index. All features are free; only some home-screen widgets are unlocked with a paid membership.',
-  publishedAt: '2026-10-31',
+    'Free stargazing app for Android combining an AR star map, light pollution map, on-device photo star ID, and hourly ECMWF/ICON astronomy weather (cloud layers, seeing, transparency). All core features are free; only some home-screen widgets require membership.',
+  publishedAt: '2026-12-31',
   author: 'Aaron Hsu',
   pricingNote:
-    'All features are free; only some home-screen widgets are unlocked with a paid membership.',
+    'Stargazing Hub is a free stargazing and astronomy weather app for Android (and iOS) — all core features including sky map, light pollution map, photo star ID and hourly ECMWF/ICON forecasts are free; only some home-screen widgets require a paid membership.',
   heroCtas: {
     googlePlay:
       'https://play.google.com/store/apps/details?id=com.twtapp&referrer=utm_source%3Dstargazinghub.com%26utm_medium%3Dseo%26utm_campaign%3Dstargazing_weather_app_android%26utm_content%3Dcta_hero',
@@ -28,9 +28,19 @@ export const stargazingWeatherAppAndroid = {
     'https://auroramap.app/?utm_source=stargazinghub.com&utm_medium=seo&utm_campaign=stargazing_weather_app_android&utm_content=aurora_source',
   faq: [
     {
+      question: 'What is the best free stargazing app for Android?',
+      answer:
+        'A genuinely useful free Android stargazing app should answer both "will it be clear tonight?" and "what am I looking at?". Stargazing Hub combines a terrain-aware AR sky map, global Bortle/SQM light pollution map, on-device photo star identification, and hourly ECMWF/ICON astronomy forecasts (cloud layers, seeing, transparency) on Google Play with no forced subscription.',
+    },
+    {
       question: 'What is the best astronomy weather app for Android?',
       answer:
         'The best one gives you cloud layers, seeing and transparency, darkness times and more than one forecast model. Stargazing Hub combines hourly forecasts built on ECMWF and ICON model data, low, mid and high cloud, seeing and transparency, a stargazing index and a light pollution map in one Android app. All features are free; only some home-screen widgets are unlocked with a paid membership.',
+    },
+    {
+      question: 'Can Stargazing Hub identify stars and constellations from a photo on Android?',
+      answer:
+        'Yes. You can import any saved night-sky photo from your Android gallery and Stargazing Hub solves the star field locally on your device, overlays constellation lines and names, and opens the exact sky region in the interactive star chart. You can also test the free browser tool at /tools/star-identifier/.',
     },
     {
       question: 'Where does the forecast data come from?',
