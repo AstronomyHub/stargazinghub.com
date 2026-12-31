@@ -1,0 +1,340 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import type { CityStargazingItem } from '../../data/cityStargazingData';
+import { japanCitiesJa, type JapanCityJaItem } from '../../data/cities/japanCitiesJa';
+import { destinations } from '../../data/destinationsData';
+import { getMonthNames } from '../../data/growthHub';
+import {
+  computeAnnualLocationProfile,
+  computeDailySolarEvents,
+  computeTargetNightSummary,
+  GALACTIC_CORE_DEC_DEG,
+  GALACTIC_CORE_RA_HOURS,
+  getLunarDetails,
+} from '../../utils/astronomy-engine';
+import { formatCoordinatesDms } from '../../utils/outdoor-astronomy';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  city: CityStargazingItem;
+  ja: JapanCityJaItem;
+  faqs: Array<{ question: string; answer: string }>;
+}
+
+const { city, ja, faqs } = Astro.props;
+const t = translations.ja;
+const monthNames = getMonthNames('ja');
+
+const buildNow = new Date();
+const buildYear = buildNow.getUTCFullYear();
+const profile = computeAnnualLocationProfile(
+  Math.max(2026, buildYear),
+  city.lat,
+  city.lng,
+  city.utcOffsetHours,
+  city.elevationM,
+);
+const dmsStr = formatCoordinatesDms(city.lat, city.lng);
+const benchSolar = computeDailySolarEvents(
+  buildYear,
+  buildNow.getUTCMonth() + 1,
+  buildNow.getUTCDate(),
+  city.lat,
+  city.lng,
+  city.utcOffsetHours,
+);
+const benchMw = computeTargetNightSummary(
+  buildYear,
+  buildNow.getUTCMonth() + 1,
+  buildNow.getUTCDate(),
+  city.lat,
+  city.lng,
+  city.utcOffsetHours,
+  GALACTIC_CORE_RA_HOURS,
+  GALACTIC_CORE_DEC_DEG,
+);
+const benchMoon = getLunarDetails(buildNow);
+
+const peerCities = japanCitiesJa.filter((item) => item.slug !== ja.slug).slice(0, 8);
+const linkedDestinations = (city.nearbyDestinationSlugs ?? [])
+  .map((slug) => destinations.find((d) => d.slug === slug))
+  .filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+const fastestEscape = [...ja.escapeSpots].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+
+const clientData = {
+  lat: city.lat,
+  lng: city.lng,
+  offset: city.utcOffsetHours,
+  jaName: ja.jaName,
+};
+---
+
+<main class="gh-main" id="ja-city-stargazing-root" data-cfg={JSON.stringify(clientData)}>
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/ja/">{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/ja/stargazing/">日本の都市別・星空予報</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{ja.jaName}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{ja.areaLabel} · {ja.prefecture} · {dmsStr}</p>
+      <h1 class="gh-h1">{ja.jaName}の今夜の星空予報・おすすめ観測スポット</h1>
+      <p class="gh-lead">
+        {ja.jaName}の今夜のリアルタイム雲量・星空指数、市街地の光害レベル（{city.cityBortle} / {city.citySqm}）、車で抜けられる周辺の暗空スポット3選、年間12ヶ月の天の川カレンダーをまとめて確認できます。
+      </p>
+      <div class="gh-pill-row">
+        <span class="gh-pill gh-pill-accent">{city.cityBortle}</span>
+        <span class="gh-pill">SQM {city.citySqm}</span>
+        <span class="gh-pill">標高 {profile.elevationM} m</span>
+        <span class="gh-pill">最寄り暗空: {fastestEscape.driveTime}（{fastestEscape.bortle}）</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-card-elevated" style="margin-bottom:1.5rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
+          <h2 class="gh-h2" style="font-size:1.25rem;margin:0;">今夜の{ja.jaName} リアルタイム星空予報</h2>
+          <span id="ja-city-live-status" class="gh-badge gh-badge-muted">天文データ計算済・雲量を取得中…</span>
+        </div>
+        <dl class="gh-metrics">
+          <div>
+            <dt>今夜の星空指数</dt>
+            <dd id="ja-city-sky-score">雲量を確認中…</dd>
+          </div>
+          <div>
+            <dt>今夜の平均雲量（20:00〜04:00）</dt>
+            <dd id="ja-city-cloud-cover">--</dd>
+          </div>
+          <div>
+            <dt>月明かり・今夜の銀河中心</dt>
+            <dd id="ja-city-mw">最大高度 {benchMw.maxAltitudeDeg}° · 暗夜 {benchMw.darkVisibleHours}時間（月齢輝面 {Math.round(benchMoon.illuminationPercent)}%）</dd>
+          </div>
+          <div>
+            <dt>日没 / 夕方のゴールデンアワー</dt>
+            <dd id="ja-city-sunset">{benchSolar.sunset ?? '--'} · {benchSolar.eveningGoldenStart ?? '--'} – {benchSolar.eveningBlueEnd ?? '--'}</dd>
+          </div>
+        </dl>
+        <div id="ja-city-hourly-strip" style="display:none;margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--night-border, rgba(255,255,255,0.1));">
+          <p id="ja-city-best-hour" style="margin:0 0 0.65rem;font-size:0.88rem;color:var(--night-muted);"></p>
+          <div id="ja-city-hourly-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:0.5rem;"></div>
+        </div>
+      </div>
+
+      <div class="gh-grid-3">
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">{ja.jaName}市街から見える星空の現実</h3>
+          <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.7;">{ja.canSeeFromCity}</p>
+        </article>
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">現地の気象・季節の特徴</h3>
+          <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.7;">{ja.localConditions}</p>
+        </article>
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">ベストシーズン &amp; 無料Webツール</h3>
+          <p style="margin:0 0 0.75rem;color:var(--night-muted);font-size:0.93rem;line-height:1.65;"><strong>おすすめ時期:</strong> {ja.bestMonths}</p>
+          <ul class="gh-list">
+            <li><a href="/ja/tools/star-identifier/">星空写真から星座・天体を自動解析 →</a></li>
+            <li><a href="/ja/tools/milky-way-calendar/">天の川カレンダーで撮影日を決める →</a></li>
+            <li><a href="/ja/destinations/">日本の名所・世界の暗空スポット40選 →</a></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{ja.jaName}から行けるおすすめ暗空・天の川スポット3選</h2>
+        <p style="margin:0.35rem 0 0;color:var(--night-muted);">
+          {ja.jaName}の{city.cityBortle}光害ドームから抜け出して、天の川や流星群を満喫できる定番スポットを比較しました。
+        </p>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>暗空スポット名</th>
+              <th>方角</th>
+              <th>所要時間・距離</th>
+              <th>暗さ (Bortle)</th>
+              <th>特徴・おすすめポイント</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ja.escapeSpots.map((spot) => (
+              <tr>
+                <td><strong>{spot.name}</strong></td>
+                <td>{spot.direction}</td>
+                <td>{spot.driveTime}（約{spot.distanceKm} km）</td>
+                <td><span class="gh-badge gh-badge-prime">{spot.bortle}</span></td>
+                <td>{spot.highlight}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {linkedDestinations.length > 0 && (
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.6rem;">
+          {linkedDestinations.map((dest) => (
+            <a class="gh-pill gh-pill-accent" href={`/ja/destinations/${dest.slug}/`}>
+              詳細ガイド: {dest.locales.ja.name}（{dest.bortle}）→
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{ja.jaName} 年間12ヶ月 暗夜時間・日没方位・天の川カレンダー</h2>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>月</th>
+              <th>天文暗夜</th>
+              <th>日の出（方位）</th>
+              <th>日の入（方位）</th>
+              <th>銀河中心最大高度</th>
+              <th>暗夜観察時間</th>
+            </tr>
+          </thead>
+          <tbody>
+            {profile.months.map((m) => (
+              <tr class={m.milkyWayRating === 'prime' ? 'is-prime' : undefined}>
+                <td>{monthNames[m.month - 1]}</td>
+                <td>{m.darkHours}時間</td>
+                <td>{m.sunrise ? `${m.sunrise} (${m.sunriseAzimuthDeg}°)` : '--'}</td>
+                <td>{m.sunset ? `${m.sunset} (${m.sunsetAzimuthDeg}°)` : '--'}</td>
+                <td>{m.milkyWayMaxAltDeg}°</td>
+                <td>
+                  <span class={`gh-badge ${m.milkyWayRating === 'prime' ? 'gh-badge-prime' : m.milkyWayRating === 'below' ? 'gh-badge-warn' : 'gh-badge-muted'}`}>
+                    {m.milkyWayDarkHours}時間
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{ja.jaName}の星空観望 よくある質問</h2>
+      </div>
+      <div class="gh-grid-2">
+        {faqs.map((faq) => (
+          <article class="gh-card">
+            <h3 style="margin:0 0 0.5rem;font-size:1.05rem;">{faq.question}</h3>
+            <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.7;">{faq.answer}</p>
+          </article>
+        ))}
+      </div>
+
+      <div style="margin-top:2rem;">
+        <h3 style="margin:0 0 0.9rem;font-size:1.12rem;">日本の他エリアの今夜の星空予報</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+          {peerCities.map((peer) => (
+            <a class="gh-pill" href={`/ja/stargazing/${peer.slug}/`}>
+              {peer.jaName}（{peer.areaLabel}）→
+            </a>
+          ))}
+          <a class="gh-pill" href="/ja/stargazing/">全16都市一覧を見る →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ContentDownload lang="ja" placement={`ja-city-${city.slug}`} />
+</main>
+<Footer t={t} lang="ja" />
+
+<script>
+  import {
+    computeDailySolarEvents,
+    computeTargetNightSummary,
+    GALACTIC_CORE_DEC_DEG,
+    GALACTIC_CORE_RA_HOURS,
+    getLunarDetails,
+  } from '../../utils/astronomy-engine';
+  import { fetchLiveSkyForecast } from '../../utils/sky-forecast-client';
+
+  const ratingJa: Record<string, string> = {
+    Excellent: '最高',
+    Good: '良好',
+    Fair: '普通',
+    Poor: '不向き',
+  };
+
+  const root = document.getElementById('ja-city-stargazing-root');
+  const cfg = root?.dataset.cfg ? JSON.parse(root.dataset.cfg) : null;
+
+  if (cfg) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+
+    const solar = computeDailySolarEvents(y, m, d, cfg.lat, cfg.lng, cfg.offset);
+    const mw = computeTargetNightSummary(y, m, d, cfg.lat, cfg.lng, cfg.offset, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+    const moon = getLunarDetails(now);
+
+    const mwEl = document.getElementById('ja-city-mw');
+    const sunsetEl = document.getElementById('ja-city-sunset');
+    if (mwEl) mwEl.textContent = `最大高度 ${mw.maxAltitudeDeg}° · 暗夜 ${mw.darkVisibleHours}時間（月齢輝面 ${Math.round(moon.illuminationPercent)}%）`;
+    if (sunsetEl) sunsetEl.textContent = `${solar.sunset ?? '--'} · ${solar.eveningGoldenStart ?? '--'} – ${solar.eveningBlueEnd ?? '--'}`;
+
+    const scoreEl = document.getElementById('ja-city-sky-score');
+    const cloudEl = document.getElementById('ja-city-cloud-cover');
+    const statusEl = document.getElementById('ja-city-live-status');
+    const stripEl = document.getElementById('ja-city-hourly-strip');
+    const bestHourEl = document.getElementById('ja-city-best-hour');
+    const gridEl = document.getElementById('ja-city-hourly-grid');
+
+    fetchLiveSkyForecast(cfg.lat, cfg.lng)
+      .then((tonight) => {
+        if (!tonight) throw new Error('unavailable');
+        const label = ratingJa[tonight.rating] ?? tonight.rating;
+        if (scoreEl) scoreEl.textContent = `${tonight.score}/100（${label}）`;
+        if (cloudEl) cloudEl.textContent = `雲量 ${tonight.avgCloudCover}% · 視程 ${tonight.avgVisibilityKm} km`;
+        if (statusEl) {
+          statusEl.textContent = `リアルタイム予報 · 今夜は${label}`;
+          statusEl.className = `gh-badge ${tonight.score >= 58 ? 'gh-badge-prime' : tonight.score >= 35 ? 'gh-badge-muted' : 'gh-badge-warn'}`;
+        }
+        if (stripEl && bestHourEl && gridEl && tonight.hours.length > 0) {
+          stripEl.style.display = 'block';
+          if (tonight.bestHour) {
+            bestHourEl.textContent = `今夜のベスト観測時間帯: ${tonight.bestHour.hourLabel}頃（雲量 ${tonight.bestHour.cloudCover}%・星空指数 ${tonight.bestHour.score}/100）。`;
+          }
+          gridEl.innerHTML = '';
+          for (const h of tonight.hours.slice(0, 9)) {
+            const cell = document.createElement('div');
+            cell.style.cssText = 'padding:0.45rem 0.55rem;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:0.8rem;';
+            cell.innerHTML = `<div style="font-weight:600;">${h.hourLabel}</div><div style="color:var(--night-muted);">雲量 ${h.cloudCover}%</div><div style="color:var(--night-accent);font-weight:600;">${h.score}/100</div>`;
+            gridEl.appendChild(cell);
+          }
+        }
+      })
+      .catch(() => {
+        if (scoreEl) scoreEl.textContent = 'アプリで最新予報を確認';
+        if (cloudEl) cloudEl.textContent = 'Stargazing Hub で表示';
+        if (statusEl) statusEl.textContent = '天文データ計算済';
+      });
+  }
+</script>

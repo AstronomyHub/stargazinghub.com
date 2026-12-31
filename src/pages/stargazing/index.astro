@@ -34,11 +34,17 @@ const structuredData = [
     ],
   },
 ];
+const alternateLinks = [
+  { hreflang: 'en', path: '/stargazing/' },
+  { hreflang: 'ja', path: '/ja/stargazing/' },
+  { hreflang: 'x-default', path: '/stargazing/' },
+];
 ---
 <Layout
   title="Stargazing Near Me Tonight: City Forecasts & Dark-Sky Spots | Stargazing Hub"
   description={`Check tonight's live cloud cover, Bortle light pollution rating, 12-month Milky Way calendar, and closest dark-sky escape spots for ${cityStargazingList.length} major cities worldwide.`}
   lang="en"
+  alternateLinks={alternateLinks}
   structuredData={structuredData}
 >
   <main class="gh-main">

@@ -1,0 +1,136 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Direction from '../../../components/Direction.astro';
+import ContentDownload from '../../../components/ContentDownload.astro';
+import Footer from '../../../components/Footer.astro';
+import { translations } from '../../../i18n/ui';
+import { getCityBySlug } from '../../../data/cityStargazingData';
+import { japanCitiesJa } from '../../../data/cities/japanCitiesJa';
+import { siteUrl } from '../../../data/appKnowledge';
+import '../../../styles/growth-hub.css';
+
+const t = translations.ja;
+const pageUrl = `${siteUrl}/ja/stargazing/`;
+const enUrl = `${siteUrl}/stargazing/`;
+
+const alternateLinks = [
+  { hreflang: 'ja', path: '/ja/stargazing/' },
+  { hreflang: 'en', path: '/stargazing/' },
+  { hreflang: 'x-default', path: '/stargazing/' },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: '日本の主要16都市 今夜の星空予報・周辺暗空スポット一覧',
+    description: '東京・大阪・名古屋・札幌・福岡・京都・仙台・那覇など日本主要16都市の今夜の雲量予報、光害レベル、天の川スポットと12ヶ月カレンダー。',
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: `${siteUrl}/ja/` },
+      { '@type': 'ListItem', position: 2, name: '日本の都市別・星空予報', item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title="今夜の星空予報・日本主要16都市の天の川＆暗空スポット一覧 | Stargazing Hub"
+  description="東京・横浜・大阪・京都・名古屋・札幌・福岡・仙台・沖縄など日本主要16都市の今夜のリアルタイム雲量予報、光害（Bortle）評価、車で抜けられる暗空スポットを一覧で確認できます。"
+  lang="ja"
+  alternateLinks={alternateLinks}
+  structuredData={structuredData}
+>
+  <main class="gh-main">
+    <section class="gh-hero">
+      <div class="gh-shell">
+        <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/ja/">{t.brand.name}</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">日本の都市別・星空予報</li>
+          </ol>
+        </nav>
+        <p class="gh-eyebrow">日本全国 リアルタイム雲量・光害・暗空スポット</p>
+        <h1 class="gh-h1">今夜の星空予報（日本主要{japanCitiesJa.length}都市）</h1>
+        <p class="gh-lead">
+          お住まいの都市を選ぶと、今夜のリアルタイム雲量と星空指数、市街地の光害（Bortle）実態、車で抜けられる周辺暗空スポット3選、12ヶ月の天の川カレンダーをまとめて確認できます。
+        </p>
+        <div class="gh-pill-row">
+          <a class="gh-pill gh-pill-accent" href="/ja/destinations/">世界の暗空・名峰40選 →</a>
+          <a class="gh-pill" href="/ja/tools/star-identifier/">星空写真から星座を自動判定 →</a>
+          <a class="gh-pill" href="/stargazing/">世界92都市の英語版一覧 →</a>
+        </div>
+        <div style="margin-top:1.35rem;max-width:480px;">
+          <label for="ja-city-filter" style="display:block;font-size:0.84rem;color:var(--night-muted);margin-bottom:0.4rem;">
+            都市名・エリア名・スポット名で絞り込み
+          </label>
+          <input
+            id="ja-city-filter"
+            type="search"
+            placeholder="例: 東京、大阪、札幌、阿智村、長野、tokyo…"
+            autocomplete="off"
+            style="width:100%;padding:0.7rem 0.95rem;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);color:inherit;font-size:0.95rem;"
+          />
+          <p id="ja-city-filter-count" style="margin:0.45rem 0 0;font-size:0.82rem;color:var(--night-muted);">
+            全{japanCitiesJa.length}都市を表示中
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="gh-section">
+      <div class="gh-shell">
+        <div class="gh-grid-3">
+          {japanCitiesJa.map((item) => {
+            const enCity = getCityBySlug(item.slug);
+            const nearest = [...item.escapeSpots].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+            const searchKey = `${item.jaName} ${item.prefecture} ${item.areaLabel} ${item.slug} ${item.escapeSpots.map((s) => s.name).join(' ')}`.toLowerCase();
+            return (
+              <a class="gh-link-card" href={`/ja/stargazing/${item.slug}/`} data-ja-city-card={searchKey}>
+                <div>
+                  <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
+                    <span class="gh-badge gh-badge-prime">{enCity?.cityBortle ?? 'Bortle 8–9'}</span>
+                    <span class="gh-badge gh-badge-muted">最寄り暗空: {nearest.driveTime}</span>
+                  </div>
+                  <h3>{item.jaName}（{item.areaLabel}）</h3>
+                  <p style="font-size:0.82rem;color:var(--night-accent);margin-bottom:0.4rem;">定番スポット: {nearest.name}（{nearest.bortle}）</p>
+                  <p>{item.canSeeFromCity}</p>
+                </div>
+                <span class="gh-card-cta">今夜の星空予報を見る<Direction /></span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <ContentDownload lang="ja" placement="ja-city-stargazing-hub" />
+  </main>
+  <Footer t={t} lang="ja" />
+</Layout>
+
+<script>
+  const input = document.getElementById('ja-city-filter') as HTMLInputElement | null;
+  const countEl = document.getElementById('ja-city-filter-count');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-ja-city-card]'));
+
+  if (input && cards.length) {
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const hay = card.dataset.jaCityCard || '';
+        const match = !q || hay.includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      }
+      if (countEl) {
+        countEl.textContent = q ? `${visible}都市が一致` : `全${cards.length}都市を表示中`;
+      }
+    });
+  }
+</script>

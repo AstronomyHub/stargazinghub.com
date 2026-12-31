@@ -1,0 +1,100 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import CityStargazingPageJa from '../../../components/growth/CityStargazingPageJa.astro';
+import { getCityBySlug, type CityStargazingItem } from '../../../data/cityStargazingData';
+import { japanCitiesJa, type JapanCityJaItem } from '../../../data/cities/japanCitiesJa';
+import { siteUrl } from '../../../data/appKnowledge';
+
+export function getStaticPaths() {
+  return japanCitiesJa
+    .map((ja) => {
+      const city = getCityBySlug(ja.slug);
+      if (!city) return null;
+      return {
+        params: { slug: ja.slug },
+        props: { city, ja },
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+}
+
+const { city, ja } = Astro.props as { city: CityStargazingItem; ja: JapanCityJaItem };
+const pageUrl = new URL(`/ja/stargazing/${ja.slug}/`, siteUrl).toString();
+const enUrl = new URL(`/stargazing/${ja.slug}/`, siteUrl).toString();
+const closestSpot = [...ja.escapeSpots].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+const darkestSpot = [...ja.escapeSpots].sort((a, b) => a.bortle.localeCompare(b.bortle))[0];
+
+const faqs = [
+  {
+    question: `${ja.jaName}から天の川は見えますか？`,
+    answer: `${ja.jaName}中心部は${city.cityBortle}（${city.citySqm}）の光害があるため、市街地から肉眼で天の川を見るのは困難です。天の川を狙うなら${closestSpot.name}（${closestSpot.driveTime}・${closestSpot.bortle}）や${darkestSpot.name}（${darkestSpot.driveTime}・${darkestSpot.bortle}）へ移動するのがおすすめです。`,
+  },
+  {
+    question: `${ja.jaName}周辺で一番おすすめの星空スポットはどこですか？`,
+    answer: `アクセス重視なら${closestSpot.name}（${closestSpot.direction}へ${closestSpot.driveTime}、約${closestSpot.distanceKm} km・${closestSpot.bortle}）、空の暗さ重視なら${darkestSpot.name}（${darkestSpot.driveTime}・${darkestSpot.bortle}）が定番です。${darkestSpot.highlight}`,
+  },
+  {
+    question: `${ja.jaName}の光害レベル（Bortleスケール）はいくつですか？`,
+    answer: `${ja.jaName}の市街地は${city.cityBortle}（天頂輝度 ${city.citySqm}）に分類されます。市街地から60〜150 kmほど山間部や外洋側へ離れると Bortle 2〜4 まで一気に暗くなります。`,
+  },
+  {
+    question: `${ja.jaName}で星空・天の川観望のベストシーズンはいつですか？`,
+    answer: `${ja.bestMonths}が最もおすすめです。${ja.localConditions}`,
+  },
+];
+
+const title = `${ja.jaName}の今夜の星空予報・天の川スポット3選 | Stargazing Hub`;
+const description = `${ja.jaName}（${city.cityBortle}）の今夜のリアルタイム雲量・星空指数、車で抜けられる暗空スポット（${closestSpot.name}ほか）、12ヶ月の天の川カレンダーを掲載。`;
+
+const alternateLinks = [
+  { hreflang: 'ja', path: `/ja/stargazing/${ja.slug}/` },
+  { hreflang: 'en', path: `/stargazing/${ja.slug}/` },
+  { hreflang: 'x-default', path: `/stargazing/${ja.slug}/` },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    name: `${ja.jaName}（${ja.prefecture}）`,
+    description: `${ja.canSeeFromCity} ${ja.localConditions}`,
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: city.lat,
+      longitude: city.lng,
+      elevation: `${city.elevationM} m`,
+    },
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: `${siteUrl}/ja/` },
+      { '@type': 'ListItem', position: 2, name: '日本の都市別・星空予報', item: `${siteUrl}/ja/stargazing/` },
+      { '@type': 'ListItem', position: 3, name: ja.jaName, item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title={title}
+  description={description}
+  lang="ja"
+  alternateLinks={alternateLinks}
+  structuredData={structuredData}
+>
+  <CityStargazingPageJa city={city} ja={ja} faqs={faqs} />
+</Layout>

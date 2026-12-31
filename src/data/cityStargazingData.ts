@@ -1,6 +1,7 @@
 import { wave2NorthAmericaCities } from './cities/wave2NorthAmerica';
 import { wave2EuropeCities } from './cities/wave2Europe';
 import { wave2AsiaOceaniaCities } from './cities/wave2AsiaOceania';
+import { wave2JapanExtraCities } from './cities/wave2JapanExtra';
 
 export type CityRegion = 'north-america' | 'europe' | 'east-asia' | 'oceania' | 'south-asia';
 
@@ -1116,6 +1117,7 @@ export const cityStargazingList: CityStargazingItem[] = [
   ...wave2NorthAmericaCities,
   ...wave2EuropeCities,
   ...wave2AsiaOceaniaCities,
+  ...wave2JapanExtraCities,
 ];
 
 export function getCityBySlug(slug: string): CityStargazingItem | undefined {

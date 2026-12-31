@@ -5,6 +5,7 @@ import { localizedCompareGuides, localizedCompareLocales } from '../data/compare
 import { astroEvents } from '../data/eventsData';
 import { destinations } from '../data/destinationsData';
 import { cityStargazingList } from '../data/cityStargazingData';
+import { japanCitiesJa } from '../data/cities/japanCitiesJa';
 import { skyTargets } from '../data/skyTargetsData';
 import { BIG_THREE_SHOWERS } from '../data/bigThreeShowers';
 
@@ -46,10 +47,12 @@ export function GET() {
     '/events/',
     '/destinations/',
     '/stargazing/',
+    '/ja/stargazing/',
     '/sky/',
     ...astroEvents.map((ev) => `/events/${ev.slug}/`),
     ...destinations.map((dest) => `/destinations/${dest.slug}/`),
     ...cityStargazingList.map((city) => `/stargazing/${city.slug}/`),
+    ...japanCitiesJa.map((city) => `/ja/stargazing/${city.slug}/`),
     ...skyTargets.map((target) => `/sky/${target.slug}/`),
     '/compare/',
     ...compareGuides.flatMap((guide) => [

@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import CityStargazingPage from '../../components/growth/CityStargazingPage.astro';
 import { cityStargazingList, type CityStargazingItem } from '../../data/cityStargazingData';
+import { JAPAN_JA_SLUGS } from '../../data/cities/japanCitiesJa';
 import { siteUrl } from '../../data/appKnowledge';
 
 export function getStaticPaths() {
@@ -75,11 +76,19 @@ const structuredData = [
     ],
   },
 ];
+const alternateLinks = JAPAN_JA_SLUGS.has(city.slug)
+  ? [
+      { hreflang: 'en', path: `/stargazing/${city.slug}/` },
+      { hreflang: 'ja', path: `/ja/stargazing/${city.slug}/` },
+      { hreflang: 'x-default', path: `/stargazing/${city.slug}/` },
+    ]
+  : undefined;
 ---
 <Layout
   title={title}
   description={description}
   lang="en"
+  alternateLinks={alternateLinks}
   structuredData={structuredData}
 >
   <CityStargazingPage city={city} faqs={faqs} />
