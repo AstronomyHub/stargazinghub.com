@@ -327,65 +327,100 @@ const structuredDataList = [
     {structuredDataList.map((data) => (
       <script is:inline type="application/ld+json" set:html={JSON.stringify(data)}></script>
     ))}
-    <!-- Matomo -->
-    <script is:inline>
-      (function() {
-        var productionHosts = ['stargazinghub.com', 'www.stargazinghub.com'];
-        if (!productionHosts.includes(window.location.hostname)) return;
+    <!-- Matomo + AI Attribution -->
+    <script>
+      import {
+        resolveVisitAttribution,
+        updateStoredAttribution,
+      } from '../utils/ai-attribution';
 
-        var _paq = window._paq = window._paq || [];
-        var trackerBaseUrl = 'https://matomotech.com/';
+      const visit = resolveVisitAttribution({
+        search: window.location.search,
+        referrer: document.referrer,
+        pathname: window.location.pathname,
+      });
+
+      let storage: Storage | null = null;
+      try {
+        storage = window.localStorage;
+      } catch {
+        storage = null;
+      }
+
+      const attribution = updateStoredAttribution(storage, visit);
+
+      const productionHosts = ['stargazinghub.com', 'www.stargazinghub.com'];
+      if (productionHosts.includes(window.location.hostname)) {
+        const win = window as unknown as { _paq?: unknown[][] };
+        const _paq = (win._paq = win._paq || []);
+        const trackerBaseUrl = 'https://matomotech.com/';
 
         _paq.push(['setDoNotTrack', true]);
         _paq.push(['disableCookies']);
-        _paq.push(['setTrackerUrl', trackerBaseUrl + 'matomo.php']);
+        _paq.push(['setTrackerUrl', `${trackerBaseUrl}matomo.php`]);
         _paq.push(['setSiteId', '28']);
         _paq.push(['trackPageView']);
         _paq.push(['enableLinkTracking']);
 
-        document.addEventListener('click', function(event) {
-          var clickedElement = event.target;
+        if (visit.aiSource) {
+          _paq.push(['trackEvent', 'AI Attribution', `landing:${visit.aiSource}`, visit.landing]);
+        }
+
+        document.addEventListener('click', (event) => {
+          const clickedElement = event.target;
           if (!(clickedElement instanceof Element)) return;
 
-          var storeLink = clickedElement.closest('a[data-store][data-placement]');
-          if (!storeLink) return;
+          const storeLink = clickedElement.closest('a[data-store][data-placement]');
+          if (storeLink) {
+            const store = (storeLink.getAttribute('data-store') || '').trim();
+            const placement = (storeLink.getAttribute('data-placement') || '').trim();
+            if (store && placement) {
+              _paq.push(['trackEvent', 'Download', store, placement]);
+              if (attribution.first_ai) {
+                _paq.push([
+                  'trackEvent',
+                  'AI Attribution',
+                  `download:${attribution.first_ai.source}`,
+                  `${store}|${placement}|${attribution.first_ai.landing}`,
+                ]);
+              }
+            }
+            return;
+          }
 
-          var store = (storeLink.getAttribute('data-store') || '').trim();
-          var placement = (storeLink.getAttribute('data-placement') || '').trim();
-          if (!store || !placement) return;
-
-          _paq.push(['trackEvent', 'Download', store, placement]);
-        });
-
-        document.addEventListener('click', function(event) {
-          var clickedElement = event.target;
-          if (!(clickedElement instanceof Element)) return;
-
-          var featureLink = clickedElement.closest('a[data-feature][data-placement]');
+          const featureLink = clickedElement.closest('a[data-feature][data-placement]');
           if (featureLink) {
-            var feature = (featureLink.getAttribute('data-feature') || '').trim();
-            var featurePlacement = (featureLink.getAttribute('data-placement') || '').trim();
+            const feature = (featureLink.getAttribute('data-feature') || '').trim();
+            const featurePlacement = (featureLink.getAttribute('data-placement') || '').trim();
             if (feature && featurePlacement) {
               _paq.push(['trackEvent', 'Feature', feature, featurePlacement]);
+              if (attribution.first_ai) {
+                _paq.push([
+                  'trackEvent',
+                  'AI Attribution',
+                  `feature:${attribution.first_ai.source}`,
+                  `${feature}|${featurePlacement}`,
+                ]);
+              }
             }
           }
 
-          var carouselControl = clickedElement.closest('[data-carousel-action]');
+          const carouselControl = clickedElement.closest('[data-carousel-action]');
           if (carouselControl) {
-            var carouselAction = (carouselControl.getAttribute('data-carousel-action') || '').trim();
+            const carouselAction = (carouselControl.getAttribute('data-carousel-action') || '').trim();
             if (carouselAction) {
               _paq.push(['trackEvent', 'Carousel', 'hero', carouselAction]);
             }
           }
         });
 
-        var trackerScript = document.createElement('script');
+        const trackerScript = document.createElement('script');
         trackerScript.async = true;
-        trackerScript.src = trackerBaseUrl + 'matomo.js';
+        trackerScript.src = `${trackerBaseUrl}matomo.js`;
         document.head.appendChild(trackerScript);
-      })();
+      }
     </script>
-    <!-- End Matomo -->
+    <!-- End Matomo + AI Attribution -->
   </head>
   <body class:list={['starry-bg', isHomepage ? 'home-page' : 'content-page']}>
     <a class="skip-link" href="#main-content">{a11y.skipToContent}</a>
