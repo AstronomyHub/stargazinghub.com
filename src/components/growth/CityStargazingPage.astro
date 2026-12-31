@@ -1,0 +1,340 @@
+---
+import ContentDownload from '../ContentDownload.astro';
+import Footer from '../Footer.astro';
+import { translations } from '../../i18n/ui';
+import {
+  CITY_REGION_LABELS,
+  cityStargazingList,
+  type CityStargazingItem,
+} from '../../data/cityStargazingData';
+import { destinations } from '../../data/destinationsData';
+import { getMonthNames } from '../../data/growthHub';
+import {
+  computeAnnualLocationProfile,
+  computeDailySolarEvents,
+  computeTargetNightSummary,
+  GALACTIC_CORE_DEC_DEG,
+  GALACTIC_CORE_RA_HOURS,
+  getLunarDetails,
+} from '../../utils/astronomy-engine';
+import { formatCoordinatesDms } from '../../utils/outdoor-astronomy';
+import '../../styles/growth-hub.css';
+
+interface Props {
+  city: CityStargazingItem;
+  faqs: Array<{ question: string; answer: string }>;
+}
+
+const { city, faqs } = Astro.props;
+const t = translations.en;
+const monthNames = getMonthNames('en');
+
+const buildNow = new Date();
+const buildYear = buildNow.getUTCFullYear();
+const profile = computeAnnualLocationProfile(
+  Math.max(2026, buildYear),
+  city.lat,
+  city.lng,
+  city.utcOffsetHours,
+  city.elevationM,
+);
+const dmsStr = formatCoordinatesDms(city.lat, city.lng);
+const benchSolar = computeDailySolarEvents(
+  buildYear,
+  buildNow.getUTCMonth() + 1,
+  buildNow.getUTCDate(),
+  city.lat,
+  city.lng,
+  city.utcOffsetHours,
+);
+const benchMw = computeTargetNightSummary(
+  buildYear,
+  buildNow.getUTCMonth() + 1,
+  buildNow.getUTCDate(),
+  city.lat,
+  city.lng,
+  city.utcOffsetHours,
+  GALACTIC_CORE_RA_HOURS,
+  GALACTIC_CORE_DEC_DEG,
+);
+const benchMoon = getLunarDetails(buildNow);
+
+const peerCities = cityStargazingList
+  .filter((c) => c.region === city.region && c.slug !== city.slug)
+  .slice(0, 6);
+
+const linkedDestinations = (city.nearbyDestinationSlugs ?? [])
+  .map((slug) => destinations.find((d) => d.slug === slug))
+  .filter((d): d is NonNullable<typeof d> => Boolean(d));
+
+const fastestEscape = [...city.escapeSpots].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+
+const clientData = {
+  lat: city.lat,
+  lng: city.lng,
+  offset: city.utcOffsetHours,
+  cityName: city.city,
+};
+---
+
+<main class="gh-main" id="city-stargazing-root" data-cfg={JSON.stringify(clientData)}>
+  <section class="gh-hero">
+    <div class="gh-shell">
+      <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">{t.brand.name}</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/stargazing/">City Stargazing Forecast</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page">{city.city}</li>
+        </ol>
+      </nav>
+      <p class="gh-eyebrow">{city.stateOrArea}, {city.country} · {dmsStr}</p>
+      <h1 class="gh-h1">Stargazing Near {city.city} Tonight</h1>
+      <p class="gh-lead">
+        Live cloud cover &amp; stargazing score, {city.cityBortle} light pollution reality ({city.citySqm}), curated dark-sky escape spots within driving distance, and a 12-month Galactic Core calendar for {city.city}.
+      </p>
+      <div class="gh-pill-row">
+        <span class="gh-pill gh-pill-accent">{city.cityBortle}</span>
+        <span class="gh-pill">SQM {city.citySqm}</span>
+        <span class="gh-pill">Elev {profile.elevationM} m</span>
+        <span class="gh-pill">Closest Dark Sky: {fastestEscape.driveTime} ({fastestEscape.bortle})</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-card-elevated" style="margin-bottom:1.5rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
+          <h2 class="gh-h2" style="font-size:1.25rem;margin:0;">Tonight&apos;s Live Stargazing Forecast in {city.city}</h2>
+          <span id="city-live-status" class="gh-badge gh-badge-muted">Astronomical telemetry ready · Loading live cloud cover…</span>
+        </div>
+        <dl class="gh-metrics">
+          <div>
+            <dt>Tonight&apos;s Sky Score</dt>
+            <dd id="city-sky-score">Checking clouds…</dd>
+          </div>
+          <div>
+            <dt>Avg Cloud Cover (20:00–04:00)</dt>
+            <dd id="city-cloud-cover">--</dd>
+          </div>
+          <div>
+            <dt>Moon &amp; Galactic Core Tonight</dt>
+            <dd id="city-mw">{benchMw.maxAltitudeDeg}° max · {benchMw.darkVisibleHours}h dark ({Math.round(benchMoon.illuminationPercent)}% Moon)</dd>
+          </div>
+          <div>
+            <dt>Sunset / Evening Golden Hour</dt>
+            <dd id="city-sunset">{benchSolar.sunset ?? '--'} · {benchSolar.eveningGoldenStart ?? '--'} – {benchSolar.eveningBlueEnd ?? '--'}</dd>
+          </div>
+        </dl>
+        <div id="city-hourly-strip" style="display:none;margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--night-border, rgba(255,255,255,0.1));">
+          <p id="city-best-hour" style="margin:0 0 0.65rem;font-size:0.88rem;color:var(--night-muted);"></p>
+          <div id="city-hourly-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:0.5rem;"></div>
+        </div>
+      </div>
+
+      <div class="gh-grid-3">
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">What You Can See From {city.city}</h3>
+          <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.65;">{city.canSeeFromCity}</p>
+        </article>
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">Local Weather &amp; Atmospheric Notes</h3>
+          <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.65;">{city.localConditions}</p>
+        </article>
+        <article class="gh-card">
+          <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">Best Months &amp; Quick Tools</h3>
+          <p style="margin:0 0 0.75rem;color:var(--night-muted);font-size:0.93rem;line-height:1.6;"><strong>Prime Season:</strong> {city.bestMonths}</p>
+          <ul class="gh-list">
+            <li><a href="/tools/star-identifier/">Identify stars in your {city.city} photo →</a></li>
+            <li><a href="/tools/milky-way-calendar/">Check Milky Way core visibility dates →</a></li>
+            <li><a href="/bortle-scale/">Compare {city.cityBortle} on the Bortle Scale →</a></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>Best Dark-Sky Spots Near {city.city}</h2>
+        <p style="margin:0.35rem 0 0;color:var(--night-muted);">
+          Escape {city.city}&apos;s {city.cityBortle} light dome to these verified observing sites for Milky Way photography and meteor showers.
+        </p>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>Dark-Sky Location</th>
+              <th>Dir</th>
+              <th>Drive Time</th>
+              <th>Sky Darkness</th>
+              <th>Why Stargazers Pick It</th>
+            </tr>
+          </thead>
+          <tbody>
+            {city.escapeSpots.map((spot) => (
+              <tr>
+                <td><strong>{spot.name}</strong></td>
+                <td>{spot.direction}</td>
+                <td>{spot.driveTime} ({spot.distanceKm} km)</td>
+                <td><span class="gh-badge gh-badge-prime">{spot.bortle}</span></td>
+                <td>{spot.highlight}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {linkedDestinations.length > 0 && (
+        <div style="margin-top:1rem;display:flex;flex-wrap:wrap;gap:0.6rem;">
+          {linkedDestinations.map((dest) => (
+            <a class="gh-pill gh-pill-accent" href={`/destinations/${dest.slug}/`}>
+              Full 12-Month Guide: {dest.locales.en.name} ({dest.bortle}) →
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>12-Month Darkness, Sunset &amp; Milky Way Calendar for {city.city}</h2>
+      </div>
+      <div class="gh-table-wrap">
+        <table class="gh-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Astro Dark</th>
+              <th>Sunrise (Az)</th>
+              <th>Sunset (Az)</th>
+              <th>Core Max Alt</th>
+              <th>Core Dark Window</th>
+            </tr>
+          </thead>
+          <tbody>
+            {profile.months.map((m) => (
+              <tr class={m.milkyWayRating === 'prime' ? 'is-prime' : undefined}>
+                <td>{monthNames[m.month - 1]}</td>
+                <td>{m.darkHours}h</td>
+                <td>{m.sunrise ? `${m.sunrise} (${m.sunriseAzimuthDeg}°)` : '--'}</td>
+                <td>{m.sunset ? `${m.sunset} (${m.sunsetAzimuthDeg}°)` : '--'}</td>
+                <td>{m.milkyWayMaxAltDeg}°</td>
+                <td>
+                  <span class={`gh-badge ${m.milkyWayRating === 'prime' ? 'gh-badge-prime' : m.milkyWayRating === 'below' ? 'gh-badge-warn' : 'gh-badge-muted'}`}>
+                    {m.milkyWayDarkHours}h
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="gh-section">
+    <div class="gh-shell">
+      <div class="gh-section-head">
+        <h2>{city.city} Stargazing FAQ</h2>
+      </div>
+      <div class="gh-grid-2">
+        {faqs.map((faq) => (
+          <article class="gh-card">
+            <h3 style="margin:0 0 0.5rem;font-size:1.05rem;">{faq.question}</h3>
+            <p style="margin:0;color:var(--night-muted);font-size:0.93rem;line-height:1.65;">{faq.answer}</p>
+          </article>
+        ))}
+      </div>
+
+      {peerCities.length > 0 && (
+        <div style="margin-top:2rem;">
+          <h3 style="margin:0 0 0.9rem;font-size:1.12rem;">More Stargazing Forecasts in {CITY_REGION_LABELS[city.region]}</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+            {peerCities.map((peer) => (
+              <a class="gh-pill" href={`/stargazing/${peer.slug}/`}>
+                {peer.city} ({peer.cityBortle}) →
+              </a>
+            ))}
+            <a class="gh-pill" href="/destinations/">40 Iconic Dark-Sky Parks →</a>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <ContentDownload lang="en" placement={`city-${city.slug}`} />
+</main>
+<Footer t={t} lang="en" />
+
+<script>
+  import {
+    computeDailySolarEvents,
+    computeTargetNightSummary,
+    GALACTIC_CORE_DEC_DEG,
+    GALACTIC_CORE_RA_HOURS,
+    getLunarDetails,
+  } from '../../utils/astronomy-engine';
+
+  const root = document.getElementById('city-stargazing-root');
+  const cfg = root?.dataset.cfg ? JSON.parse(root.dataset.cfg) : null;
+
+  if (cfg) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+
+    const solar = computeDailySolarEvents(y, m, d, cfg.lat, cfg.lng, cfg.offset);
+    const mw = computeTargetNightSummary(y, m, d, cfg.lat, cfg.lng, cfg.offset, GALACTIC_CORE_RA_HOURS, GALACTIC_CORE_DEC_DEG);
+    const moon = getLunarDetails(now);
+
+    const mwEl = document.getElementById('city-mw');
+    const sunsetEl = document.getElementById('city-sunset');
+    if (mwEl) mwEl.textContent = `${mw.maxAltitudeDeg}° max · ${mw.darkVisibleHours}h dark (${Math.round(moon.illuminationPercent)}% Moon)`;
+    if (sunsetEl) sunsetEl.textContent = `${solar.sunset ?? '--'} · ${solar.eveningGoldenStart ?? '--'} – ${solar.eveningBlueEnd ?? '--'}`;
+
+    const scoreEl = document.getElementById('city-sky-score');
+    const cloudEl = document.getElementById('city-cloud-cover');
+    const statusEl = document.getElementById('city-live-status');
+    const stripEl = document.getElementById('city-hourly-strip');
+    const bestHourEl = document.getElementById('city-best-hour');
+    const gridEl = document.getElementById('city-hourly-grid');
+
+    fetch(`/api/sky-forecast?lat=${encodeURIComponent(cfg.lat)}&lng=${encodeURIComponent(cfg.lng)}`)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('unavailable'))))
+      .then((data) => {
+        const tonight = data?.tonight;
+        if (!tonight) return;
+        if (scoreEl) scoreEl.textContent = `${tonight.score}/100 (${tonight.rating})`;
+        if (cloudEl) cloudEl.textContent = `${tonight.avgCloudCover}% clouds · ${tonight.avgVisibilityKm} km vis`;
+        if (statusEl) {
+          statusEl.textContent = `Live forecast · ${tonight.rating} tonight`;
+          statusEl.className = `gh-badge ${tonight.score >= 58 ? 'gh-badge-prime' : tonight.score >= 35 ? 'gh-badge-muted' : 'gh-badge-warn'}`;
+        }
+        if (stripEl && bestHourEl && gridEl && Array.isArray(tonight.hours) && tonight.hours.length > 0) {
+          stripEl.style.display = 'block';
+          if (tonight.bestHour) {
+            bestHourEl.textContent = `Best clear window tonight: around ${tonight.bestHour.hourLabel} local time (${tonight.bestHour.cloudCover}% cloud cover, score ${tonight.bestHour.score}/100).`;
+          }
+          gridEl.innerHTML = '';
+          for (const h of tonight.hours.slice(0, 9)) {
+            const cell = document.createElement('div');
+            cell.style.cssText = 'padding:0.45rem 0.55rem;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);font-size:0.8rem;';
+            cell.innerHTML = `<div style="font-weight:600;">${h.hourLabel}</div><div style="color:var(--night-muted);">${h.cloudCover}% cloud</div><div style="color:var(--night-accent);font-weight:600;">${h.score}/100</div>`;
+            gridEl.appendChild(cell);
+          }
+        }
+      })
+      .catch(() => {
+        if (scoreEl) scoreEl.textContent = 'Open app for live radar';
+        if (cloudEl) cloudEl.textContent = 'Check in Stargazing Hub';
+        if (statusEl) statusEl.textContent = 'Astronomical ephemeris active';
+      });
+  }
+</script>

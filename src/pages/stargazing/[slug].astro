@@ -1,0 +1,86 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CityStargazingPage from '../../components/growth/CityStargazingPage.astro';
+import { cityStargazingList, type CityStargazingItem } from '../../data/cityStargazingData';
+import { siteUrl } from '../../data/appKnowledge';
+
+export function getStaticPaths() {
+  return cityStargazingList.map((city) => ({
+    params: { slug: city.slug },
+    props: { city },
+  }));
+}
+
+const { city } = Astro.props as { city: CityStargazingItem };
+const pageUrl = new URL(`/stargazing/${city.slug}/`, siteUrl).toString();
+const closestSpot = [...city.escapeSpots].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+const darkestSpot = [...city.escapeSpots].sort((a, b) => a.bortle.localeCompare(b.bortle))[0];
+
+const faqs = [
+  {
+    question: `Can you see the Milky Way from ${city.city}?`,
+    answer: `Not from central ${city.city}, which sits at ${city.cityBortle} (${city.citySqm}). ${city.canSeeFromCity} For visible Milky Way structure, drive ${closestSpot.driveTime} ${closestSpot.direction} toward ${closestSpot.name} (${closestSpot.bortle}) or ${darkestSpot.name} (${darkestSpot.bortle}).`,
+  },
+  {
+    question: `Where is the best dark-sky spot near ${city.city}?`,
+    answer: `The fastest escape is ${closestSpot.name} (${closestSpot.driveTime}, ${closestSpot.distanceKm} km ${closestSpot.direction}, ${closestSpot.bortle}). For darker skies, head to ${darkestSpot.name} (${darkestSpot.driveTime}, ${darkestSpot.bortle}): ${darkestSpot.highlight}`,
+  },
+  {
+    question: `What Bortle class is ${city.city}?`,
+    answer: `Central ${city.city} is classified as ${city.cityBortle} with typical zenith sky brightness around ${city.citySqm}. Moving 60–200 km outside the metro light dome drops sky brightness to Bortle 2–4.`,
+  },
+  {
+    question: `When is the best time of year for stargazing near ${city.city}?`,
+    answer: `${city.bestMonths}. ${city.localConditions}`,
+  },
+];
+
+const fullTitle = `Stargazing Near ${city.city} Tonight: Forecast & Dark-Sky Spots`;
+const title = fullTitle.length <= 66 ? fullTitle : `Stargazing Near ${city.city}: Forecast & Dark-Sky Spots`;
+const description = `Live stargazing forecast for ${city.city} (${city.cityBortle}): tonight's cloud cover & sky score, closest Bortle 2–4 dark-sky escapes (${closestSpot.name}), and 12-month Milky Way calendar.`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    name: `${city.city}, ${city.country}`,
+    description: `${city.canSeeFromCity} ${city.localConditions}`,
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: city.lat,
+      longitude: city.lng,
+      elevation: `${city.elevationM} m`,
+    },
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'City Stargazing Forecast', item: `${siteUrl}/stargazing/` },
+      { '@type': 'ListItem', position: 3, name: city.city, item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title={title}
+  description={description}
+  lang="en"
+  structuredData={structuredData}
+>
+  <CityStargazingPage city={city} faqs={faqs} />
+</Layout>

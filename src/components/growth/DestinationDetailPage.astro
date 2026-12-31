@@ -212,7 +212,10 @@ const clientData = {
       </dl>
 
       <div class="gh-card-elevated">
-        <h2 class="gh-h2" style="font-size:1.22rem;margin-bottom:1rem;">{copy.tonightTitle}</h2>
+        <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
+          <h2 class="gh-h2" style="font-size:1.22rem;margin:0;">{copy.tonightTitle}</h2>
+          <span id="dest-live-weather" class="gh-badge gh-badge-muted">Live cloud forecast…</span>
+        </div>
         <dl class="gh-metrics">
           <div>
             <dt>{copy.sunriseLbl}</dt>
@@ -363,5 +366,20 @@ const clientData = {
     if (ss) ss.textContent = solar.sunset ? `${solar.sunset} (${solar.sunsetAzimuthDeg}°)` : cfg.polarDay;
     if (gh) gh.textContent = solar.eveningGoldenStart ? `${solar.eveningGoldenStart} – ${solar.eveningBlueEnd || '--'}` : '--';
     if (mwe) mwe.textContent = `${mw.maxAltitudeDeg}° · ${mw.darkVisibleHours}${cfg.hrsSuffix} (${Math.round(moon.illuminationPercent)}% Moon)`;
+
+    const weatherBadge = document.getElementById('dest-live-weather');
+    if (weatherBadge) {
+      fetch(`/api/sky-forecast?lat=${encodeURIComponent(cfg.lat)}&lng=${encodeURIComponent(cfg.lng)}`)
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('unavailable'))))
+        .then((data) => {
+          const tonight = data?.tonight;
+          if (!tonight) return;
+          weatherBadge.textContent = `Tonight: ${tonight.score}/100 (${tonight.rating}) · ${tonight.avgCloudCover}% clouds`;
+          weatherBadge.className = `gh-badge ${tonight.score >= 58 ? 'gh-badge-prime' : tonight.score >= 35 ? 'gh-badge-muted' : 'gh-badge-warn'}`;
+        })
+        .catch(() => {
+          weatherBadge.textContent = 'Astronomical ephemeris active';
+        });
+    }
   }
 </script>

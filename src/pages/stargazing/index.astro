@@ -1,0 +1,103 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Direction from '../../components/Direction.astro';
+import ContentDownload from '../../components/ContentDownload.astro';
+import Footer from '../../components/Footer.astro';
+import { translations } from '../../i18n/ui';
+import {
+  CITY_REGION_LABELS,
+  cityStargazingList,
+  getCitiesByRegion,
+  type CityRegion,
+} from '../../data/cityStargazingData';
+import { siteUrl } from '../../data/appKnowledge';
+import '../../styles/growth-hub.css';
+
+const t = translations.en;
+const regions: CityRegion[] = ['north-america', 'europe', 'east-asia', 'oceania', 'south-asia'];
+const pageUrl = `${siteUrl}/stargazing/`;
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Global City Stargazing Forecast & Dark-Sky Escape Guide',
+    description: 'Live tonight stargazing forecasts, Bortle light pollution ratings, 12-month Milky Way calendars, and nearest dark-sky escape spots for major cities worldwide.',
+    url: pageUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Stargazing Hub', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'City Stargazing Forecast', item: pageUrl },
+    ],
+  },
+];
+---
+<Layout
+  title="Stargazing Near Me Tonight: City Forecasts & Dark-Sky Spots | Stargazing Hub"
+  description="Check tonight's live cloud cover, Bortle light pollution rating, 12-month Milky Way calendar, and closest dark-sky escape spots for major cities worldwide."
+  lang="en"
+  structuredData={structuredData}
+>
+  <main class="gh-main">
+    <section class="gh-hero">
+      <div class="gh-shell">
+        <nav class="gh-breadcrumb" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="/">{t.brand.name}</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">City Stargazing Forecast</li>
+          </ol>
+        </nav>
+        <p class="gh-eyebrow">Live City Sky Forecasts &amp; Dark-Sky Escapes</p>
+        <h1 class="gh-h1">Stargazing Tonight by City ({cityStargazingList.length} Global Metros)</h1>
+        <p class="gh-lead">
+          Pick your city to check tonight&apos;s live cloud cover &amp; stargazing score, downtown Bortle class, nearest Bortle 2–4 dark-sky escapes with drive times, and a 12-month Galactic Core calendar.
+        </p>
+        <div class="gh-pill-row">
+          <a class="gh-pill gh-pill-accent" href="/destinations/">40 Iconic Dark-Sky Parks →</a>
+          <a class="gh-pill" href="/tools/star-identifier/">Identify Stars From a Photo →</a>
+          <a class="gh-pill" href="/bortle-scale/">Bortle Light Pollution Scale →</a>
+        </div>
+      </div>
+    </section>
+
+    {regions.map((region) => {
+      const items = getCitiesByRegion(region);
+      if (!items.length) return null;
+      return (
+        <section class="gh-section">
+          <div class="gh-shell">
+            <div class="gh-section-head">
+              <h2>{CITY_REGION_LABELS[region]}</h2>
+            </div>
+            <div class="gh-grid-3">
+              {items.map((item) => {
+                const nearest = [...item.escapeSpots].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+                return (
+                  <a class="gh-link-card" href={`/stargazing/${item.slug}/`}>
+                    <div>
+                      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
+                        <span class="gh-badge gh-badge-prime">{item.cityBortle}</span>
+                        <span class="gh-badge gh-badge-muted">Escape: {nearest.driveTime}</span>
+                      </div>
+                      <h3>{item.city}, {item.country}</h3>
+                      <p style="font-size:0.82rem;color:var(--night-accent);margin-bottom:0.4rem;">Closest Dark Sky: {nearest.name} ({nearest.bortle})</p>
+                      <p>{item.canSeeFromCity}</p>
+                    </div>
+                    <span class="gh-card-cta">Check Tonight&apos;s Forecast<Direction /></span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      );
+    })}
+
+    <ContentDownload lang="en" placement="city-stargazing-hub" />
+  </main>
+  <Footer t={t} lang="en" />
+</Layout>

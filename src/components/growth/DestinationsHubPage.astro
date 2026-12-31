@@ -65,6 +65,11 @@ const copy = {
       </nav>
       <h1 class="gh-h1">{copy.title}</h1>
       <p class="gh-lead">{copy.lead}</p>
+      {loc === 'en' && (
+        <div class="gh-pill-row" style="margin-top:1rem;">
+          <a class="gh-pill gh-pill-accent" href="/stargazing/">Check Stargazing Tonight by City (24 Global Metros) →</a>
+        </div>
+      )}
     </div>
   </section>
 
