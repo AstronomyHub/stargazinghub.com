@@ -2,12 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import ContentDownload from '../components/ContentDownload.astro';
 import Footer from '../components/Footer.astro';
+import BortleCalculatorWidget from '../components/growth/BortleCalculatorWidget.astro';
 import { siteUrl } from '../data/appKnowledge';
 import { translations } from '../i18n/ui';
 
 const t = translations.en;
 const pageUrl = new URL('/bortle-scale/', siteUrl).toString();
-const contentReviewedAt = '2026-11-27';
+const contentReviewedAt = '2026-12-30';
 
 const classes = [
   {
@@ -120,10 +121,14 @@ const faqs = [
 const structuredData = [
   {
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: 'Bortle Scale Explained: 9 Sky Brightness Classes',
+    '@type': 'WebApplication',
+    name: 'Bortle Scale & SQM Light Pollution Calculator',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Web Browser)',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description:
-      'Definition, nine-class table and practical guidance for the Bortle dark-sky scale, including the approximate SQM correspondence and naked-eye limiting magnitude.',
+      'Interactive SQM to Bortle scale converter, night-sky camera exposure estimator, and 92-city light pollution & dark-sky escape lookup.',
     url: pageUrl,
     inLanguage: 'en',
     dateModified: contentReviewedAt,
@@ -162,8 +167,8 @@ const structuredData = [
 ---
 
 <Layout
-  title="Bortle Scale Explained: 9 Sky Brightness Classes (2026) | Stargazing Hub"
-  description="What the Bortle dark-sky scale means: all nine classes with naked-eye limiting magnitude and approximate SQM brightness, plus how to use a light pollution map."
+  title="Bortle Scale Calculator & SQM Light Pollution Guide (9 Classes) | Stargazing Hub"
+  description="Convert SQM readings to Bortle classes 1–9, get Milky Way camera exposure settings, and check light pollution plus nearest dark-sky escapes for 92 global cities."
   image="/press/stargazinghub-light-pollution-map.webp"
   lang="en"
   structuredData={structuredData}
@@ -180,14 +185,19 @@ const structuredData = [
         </nav>
 
         <div class="sg-index-intro night-reveal">
-          <p class="sg-eyebrow">Reference</p>
-          <h1 class="sg-subpage-title">Bortle scale: nine classes of night-sky darkness.</h1>
+          <p class="sg-eyebrow">Interactive Tool &amp; Reference</p>
+          <h1 class="sg-subpage-title">Bortle scale calculator &amp; nine classes of night-sky darkness.</h1>
           <p class="sg-subpage-lead">
-            The Bortle scale describes how much of the night sky survives light pollution at a given site. Class 1 is a pristine
-            dark-sky site; class 9 is an inner-city sky where only the Moon, planets and a few stars remain. This page lists all
-            nine classes, the numbers observers commonly attach to them, and how to use a class when choosing an observing site.
+            Convert Sky Quality Meter (SQM) readings to Bortle classes 1–9, estimate Milky Way camera settings, and look up urban
+            light pollution plus the nearest Bortle 2–4 dark-sky escapes for 92 major cities—then inspect the full nine-class reference table below.
           </p>
         </div>
+      </div>
+    </section>
+
+    <section class="sg-subpage-section sg-subpage-section-tight">
+      <div class="sg-shell">
+        <BortleCalculatorWidget />
       </div>
     </section>
 

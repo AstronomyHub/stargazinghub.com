@@ -1,0 +1,870 @@
+---
+import { BORTLE_PROFILES, calculateFromSqm } from '../../utils/bortleCalculator';
+import { cityStargazingList } from '../../data/cityStargazingData';
+
+const initial = calculateFromSqm(20.8);
+
+const compactCities = cityStargazingList.map((c) => ({
+  slug: c.slug,
+  city: c.city,
+  area: c.stateOrArea,
+  country: c.country,
+  bortle: c.cityBortle,
+  sqm: c.citySqm,
+  escapes: c.escapeSpots.slice(0, 3).map((spot) => ({
+    name: spot.name,
+    bortle: spot.bortle,
+    driveTime: spot.driveTime,
+    direction: spot.direction,
+  })),
+}));
+
+const quickPickSlugs = ['tokyo', 'los-angeles', 'london', 'new-york', 'osaka', 'sydney', 'toronto', 'seoul'];
+const quickPicks = quickPickSlugs
+  .map((slug) => compactCities.find((c) => c.slug === slug))
+  .filter((c): c is (typeof compactCities)[number] => Boolean(c));
+---
+
+<div
+  id="bortle-calc-root"
+  class="bc-widget"
+  data-cities={JSON.stringify(compactCities)}
+>
+  <div class="bc-grid">
+    <!-- Left: Interactive SQM <-> Bortle Calculator -->
+    <div class="bc-panel">
+      <div class="bc-panel-head">
+        <p class="bc-eyebrow">Interactive Calculator</p>
+        <h2 class="bc-title">SQM ↔ Bortle Scale &amp; Exposure Estimator</h2>
+        <p class="bc-sub">
+          Drag the Sky Quality Meter (SQM) slider or tap a Bortle class to check naked-eye limits, sky glow ratio, and recommended night-sky camera settings.
+        </p>
+      </div>
+
+      <div class="bc-bortle-pills" role="group" aria-label="Select Bortle class 1 to 9">
+        {BORTLE_PROFILES.map((p) => (
+          <button
+            type="button"
+            class={`bc-pill ${p.bortle === initial.bortle ? 'is-active' : ''}`}
+            data-bortle={p.bortle}
+            data-sqm={p.representativeSqm}
+          >
+            B{p.bortle}
+          </button>
+        ))}
+      </div>
+
+      <div class="bc-slider-box">
+        <div class="bc-slider-top">
+          <label for="bc-sqm-slider" class="bc-slider-label">Sky Brightness (SQM)</label>
+          <output id="bc-sqm-value" for="bc-sqm-slider" class="bc-sqm-readout">
+            {initial.sqm.toFixed(2)} <span>mag/arcsec²</span>
+          </output>
+        </div>
+        <input
+          id="bc-sqm-slider"
+          type="range"
+          min="16.5"
+          max="22.0"
+          step="0.05"
+          value={initial.sqm}
+          class="bc-range"
+        />
+        <div class="bc-scale-marks" aria-hidden="true">
+          <span>16.5 (Inner City)</span>
+          <span>19.5 (Suburban)</span>
+          <span>22.0 (Pristine Dark)</span>
+        </div>
+      </div>
+
+      <div class="bc-metrics">
+        <div class="bc-metric">
+          <span class="bc-metric-k">Bortle Class</span>
+          <strong id="bc-out-class" class="bc-metric-v bc-accent">Class {initial.bortle}</strong>
+          <span id="bc-out-label" class="bc-metric-s">{initial.profile.label}</span>
+        </div>
+        <div class="bc-metric">
+          <span class="bc-metric-k">Limiting Magnitude</span>
+          <strong id="bc-out-nelm" class="bc-metric-v">{initial.profile.nelm}</strong>
+          <span id="bc-out-est-nelm" class="bc-metric-s">Est. ~{initial.estimatedNelm} mag</span>
+        </div>
+        <div class="bc-metric">
+          <span class="bc-metric-k">Sky Glow vs. Dark Sky</span>
+          <strong id="bc-out-ratio" class="bc-metric-v">{initial.artificialBrightnessRatio}×</strong>
+          <span class="bc-metric-s">Relative to 22.0 SQM</span>
+        </div>
+        <div class="bc-metric">
+          <span class="bc-metric-k">Milky Way</span>
+          <strong id="bc-out-mw" class="bc-metric-v">{initial.profile.milkyWayRating}</strong>
+          <span class="bc-metric-s">Moonless clear night</span>
+        </div>
+      </div>
+
+      <p id="bc-out-detail" class="bc-detail">{initial.profile.milkyWayDetail}</p>
+
+      <div class="bc-photo-box">
+        <div class="bc-photo-row">
+          <span class="bc-photo-tag">Wide-Field Milky Way</span>
+          <p id="bc-out-wide">{initial.profile.widefieldSettings}</p>
+        </div>
+        <div class="bc-photo-row">
+          <span class="bc-photo-tag">Deep-Sky &amp; Filters</span>
+          <p id="bc-out-dso">{initial.profile.deepSkyAdvice}</p>
+        </div>
+      </div>
+
+      <div class="bc-targets-wrap">
+        <span class="bc-targets-label">Recommended targets for this sky:</span>
+        <div id="bc-out-targets" class="bc-target-chips">
+          {initial.profile.targets.map((target) => (
+            <a href={target.href} class="bc-target-chip">{target.label} →</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="bc-tool-links">
+        <a href="/tools/milky-way-calendar/" class="bc-action-link">Check Milky Way Core Dates →</a>
+        <a href="/tools/fov-calculator/" class="bc-action-link">NPF Shutter &amp; FOV Calculator →</a>
+        <a href="/tools/star-identifier/" class="bc-action-link">Identify Stars From Photo →</a>
+      </div>
+    </div>
+
+    <!-- Right: Instant 92-City Bortle & Dark-Sky Escape Lookup -->
+    <div class="bc-panel">
+      <div class="bc-panel-head">
+        <p class="bc-eyebrow">92-City Light Pollution Database</p>
+        <h2 class="bc-title">Check Your City’s Bortle Class &amp; Nearest Dark-Sky Escape</h2>
+        <p class="bc-sub">
+          Search 92 global metros to see urban Bortle ratings, SQM ranges, and the closest Bortle 2–4 stargazing parks with live 5-day cloud forecasts.
+        </p>
+      </div>
+
+      <div class="bc-search-wrap">
+        <label for="bc-city-search" class="sr-only">Search city or country</label>
+        <input
+          id="bc-city-search"
+          type="search"
+          placeholder="Search city or country (e.g. Tokyo, Los Angeles, London, Sydney)…"
+          class="bc-search-input"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="bc-quick-cities" aria-label="Popular cities">
+        {quickPicks.map((city, idx) => (
+          <button
+            type="button"
+            class={`bc-city-pill ${idx === 0 ? 'is-active' : ''}`}
+            data-city-slug={city.slug}
+          >
+            {city.city}
+          </button>
+        ))}
+      </div>
+
+      <div id="bc-city-results" class="bc-city-results" hidden></div>
+
+      {quickPicks[0] && (
+        <div id="bc-city-card" class="bc-city-card">
+          <div class="bc-city-card-head">
+            <div>
+              <h3 id="bc-city-name" class="bc-city-name">
+                {quickPicks[0].city}, {quickPicks[0].country}
+              </h3>
+              <p id="bc-city-area" class="bc-city-area">{quickPicks[0].area}</p>
+            </div>
+            <div class="bc-city-badges">
+              <span id="bc-city-bortle" class="bc-badge-bortle">{quickPicks[0].bortle}</span>
+              <span id="bc-city-sqm" class="bc-badge-sqm">{quickPicks[0].sqm}</span>
+            </div>
+          </div>
+
+          <p class="bc-escapes-head">Nearest Dark-Sky Escapes</p>
+          <ul id="bc-city-escapes" class="bc-escapes-list">
+            {quickPicks[0].escapes.map((spot) => (
+              <li>
+                <div>
+                  <strong>{spot.name}</strong>
+                  <span>{spot.direction} · {spot.driveTime}</span>
+                </div>
+                <span class="bc-spot-bortle">{spot.bortle}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="bc-city-ctas">
+            <a id="bc-city-forecast-link" href={`/stargazing/${quickPicks[0].slug}/`} class="bc-primary-btn">
+              Live 5-Day Stargazing Forecast for {quickPicks[0].city} →
+            </a>
+            <a href="/stargazing/" class="bc-secondary-link">Browse all 92 cities →</a>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<script>
+  import { calculateFromSqm } from '../../utils/bortleCalculator';
+
+  interface CompactCity {
+    slug: string;
+    city: string;
+    area: string;
+    country: string;
+    bortle: string;
+    sqm: string;
+    escapes: Array<{ name: string; bortle: string; driveTime: string; direction: string }>;
+  }
+
+  const root = document.getElementById('bortle-calc-root');
+  if (root) {
+    const slider = document.getElementById('bc-sqm-slider') as HTMLInputElement | null;
+    const sqmOut = document.getElementById('bc-sqm-value');
+    const outClass = document.getElementById('bc-out-class');
+    const outLabel = document.getElementById('bc-out-label');
+    const outNelm = document.getElementById('bc-out-nelm');
+    const outEstNelm = document.getElementById('bc-out-est-nelm');
+    const outRatio = document.getElementById('bc-out-ratio');
+    const outMw = document.getElementById('bc-out-mw');
+    const outDetail = document.getElementById('bc-out-detail');
+    const outWide = document.getElementById('bc-out-wide');
+    const outDso = document.getElementById('bc-out-dso');
+    const outTargets = document.getElementById('bc-out-targets');
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>('.bc-pill'));
+
+    function renderSqm(sqmVal: number) {
+      const res = calculateFromSqm(sqmVal);
+      if (slider) slider.value = String(res.sqm);
+      if (sqmOut) sqmOut.innerHTML = `${res.sqm.toFixed(2)} <span>mag/arcsec²</span>`;
+      if (outClass) outClass.textContent = `Class ${res.bortle}`;
+      if (outLabel) outLabel.textContent = res.profile.label;
+      if (outNelm) outNelm.textContent = res.profile.nelm;
+      if (outEstNelm) outEstNelm.textContent = `Est. ~${res.estimatedNelm} mag`;
+      if (outRatio) outRatio.textContent = `${res.artificialBrightnessRatio}×`;
+      if (outMw) outMw.textContent = res.profile.milkyWayRating;
+      if (outDetail) outDetail.textContent = res.profile.milkyWayDetail;
+      if (outWide) outWide.textContent = res.profile.widefieldSettings;
+      if (outDso) outDso.textContent = res.profile.deepSkyAdvice;
+
+      if (outTargets) {
+        outTargets.replaceChildren(
+          ...res.profile.targets.map((target) => {
+            const a = document.createElement('a');
+            a.href = target.href;
+            a.className = 'bc-target-chip';
+            a.textContent = `${target.label} →`;
+            return a;
+          })
+        );
+      }
+
+      pills.forEach((btn) => {
+        btn.classList.toggle('is-active', Number(btn.dataset.bortle) === res.bortle);
+      });
+    }
+
+    slider?.addEventListener('input', () => {
+      renderSqm(Number(slider.value));
+    });
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const repSqm = Number(btn.dataset.sqm);
+        if (Number.isFinite(repSqm)) renderSqm(repSqm);
+      });
+    });
+
+    // City Lookup
+    const cities: CompactCity[] = root.dataset.cities ? JSON.parse(root.dataset.cities) : [];
+    const searchInput = document.getElementById('bc-city-search') as HTMLInputElement | null;
+    const resultsBox = document.getElementById('bc-city-results');
+    const quickButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.bc-city-pill'));
+    const cityNameEl = document.getElementById('bc-city-name');
+    const cityAreaEl = document.getElementById('bc-city-area');
+    const cityBortleEl = document.getElementById('bc-city-bortle');
+    const citySqmEl = document.getElementById('bc-city-sqm');
+    const cityEscapesEl = document.getElementById('bc-city-escapes');
+    const cityForecastLink = document.getElementById('bc-city-forecast-link') as HTMLAnchorElement | null;
+
+    function selectCity(city: CompactCity) {
+      if (cityNameEl) cityNameEl.textContent = `${city.city}, ${city.country}`;
+      if (cityAreaEl) cityAreaEl.textContent = city.area;
+      if (cityBortleEl) cityBortleEl.textContent = city.bortle;
+      if (citySqmEl) citySqmEl.textContent = city.sqm;
+      if (cityForecastLink) {
+        cityForecastLink.href = `/stargazing/${city.slug}/`;
+        cityForecastLink.textContent = `Live 5-Day Stargazing Forecast for ${city.city} →`;
+      }
+      if (cityEscapesEl) {
+        cityEscapesEl.replaceChildren(
+          ...city.escapes.map((spot) => {
+            const li = document.createElement('li');
+            const left = document.createElement('div');
+            const strong = document.createElement('strong');
+            strong.textContent = spot.name;
+            const meta = document.createElement('span');
+            meta.textContent = `${spot.direction} · ${spot.driveTime}`;
+            left.append(strong, meta);
+
+            const badge = document.createElement('span');
+            badge.className = 'bc-spot-bortle';
+            badge.textContent = spot.bortle;
+
+            li.append(left, badge);
+            return li;
+          })
+        );
+      }
+
+      // Sync SQM slider with the selected city's midpoint SQM if parseable
+      const sqmMatch = city.sqm.match(/(\d+\.\d+)/);
+      if (sqmMatch) {
+        const parsed = Number(sqmMatch[1]);
+        if (Number.isFinite(parsed)) renderSqm(parsed);
+      }
+
+      quickButtons.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.citySlug === city.slug);
+      });
+    }
+
+    quickButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = cities.find((c) => c.slug === btn.dataset.citySlug);
+        if (found) {
+          selectCity(found);
+          if (resultsBox) resultsBox.hidden = true;
+          if (searchInput) searchInput.value = '';
+        }
+      });
+    });
+
+    searchInput?.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!resultsBox) return;
+      if (!q) {
+        resultsBox.hidden = true;
+        resultsBox.replaceChildren();
+        return;
+      }
+      const matches = cities
+        .filter((c) => `${c.city} ${c.area} ${c.country}`.toLowerCase().includes(q))
+        .slice(0, 8);
+
+      if (matches.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'bc-empty-match';
+        empty.textContent = 'No matching city in the 92-metro list — try a nearby major city or browse /stargazing/.';
+        resultsBox.replaceChildren(empty);
+        resultsBox.hidden = false;
+        return;
+      }
+
+      resultsBox.replaceChildren(
+        ...matches.map((city) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bc-result-item';
+          const left = document.createElement('span');
+          left.textContent = `${city.city}, ${city.country}`;
+          const right = document.createElement('strong');
+          right.textContent = city.bortle;
+          btn.append(left, right);
+          btn.addEventListener('click', () => {
+            selectCity(city);
+            resultsBox.hidden = true;
+            searchInput.value = city.city;
+          });
+          return btn;
+        })
+      );
+      resultsBox.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .bc-widget {
+    margin-top: 0.5rem;
+  }
+
+  .bc-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .bc-panel {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.9rem;
+    background: #0c1923;
+    padding: 1.45rem;
+  }
+
+  .bc-eyebrow {
+    margin: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--sg-accent, #7dd3fc);
+  }
+
+  .bc-title {
+    margin: 0.35rem 0 0.45rem;
+    font-size: 1.35rem;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  .bc-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-bortle-pills {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 1.1rem;
+  }
+
+  .bc-pill {
+    padding: 0.42rem 0.2rem;
+    border-radius: 0.45rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .bc-pill:hover {
+    border-color: rgba(125, 211, 252, 0.55);
+    color: #fff;
+  }
+
+  .bc-pill.is-active {
+    border-color: var(--sg-accent, #7dd3fc);
+    background: rgba(125, 211, 252, 0.18);
+    color: #fff;
+  }
+
+  .bc-slider-box {
+    margin-top: 1.15rem;
+    padding: 0.95rem 1rem;
+    border-radius: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .bc-slider-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .bc-slider-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  .bc-sqm-readout {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sg-accent, #7dd3fc);
+  }
+
+  .bc-sqm-readout span {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-range {
+    width: 100%;
+    accent-color: var(--sg-accent, #7dd3fc);
+    cursor: pointer;
+  }
+
+  .bc-scale-marks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.35rem;
+    font-size: 0.72rem;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin-top: 1rem;
+  }
+
+  .bc-metric {
+    padding: 0.75rem 0.85rem;
+    border-radius: 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.025);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .bc-metric-k {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-metric-v {
+    font-size: 1.05rem;
+    color: #fff;
+  }
+
+  .bc-accent {
+    color: var(--sg-accent, #7dd3fc);
+  }
+
+  .bc-metric-s {
+    font-size: 0.76rem;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-detail {
+    margin: 0.95rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary, #cbd5e1);
+  }
+
+  .bc-photo-box {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.65rem;
+    border: 1px solid rgba(125, 211, 252, 0.22);
+    background: rgba(125, 211, 252, 0.05);
+  }
+
+  .bc-photo-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .bc-photo-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--sg-accent, #7dd3fc);
+  }
+
+  .bc-photo-row p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+
+  .bc-targets-wrap {
+    margin-top: 1rem;
+  }
+
+  .bc-targets-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted, #94a3b8);
+    margin-bottom: 0.45rem;
+  }
+
+  .bc-target-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  :global(.bc-target-chip) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.32rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  :global(.bc-target-chip:hover) {
+    border-color: var(--sg-accent, #7dd3fc);
+    color: #fff;
+  }
+
+  .bc-tool-links {
+    margin-top: 1.05rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.1rem;
+  }
+
+  .bc-action-link {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--sg-accent, #7dd3fc);
+    text-decoration: none;
+  }
+
+  .bc-action-link:hover {
+    text-decoration: underline;
+  }
+
+  .bc-search-wrap {
+    margin-top: 1.05rem;
+  }
+
+  .bc-search-input {
+    width: 100%;
+    padding: 0.68rem 0.9rem;
+    border-radius: 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(6, 13, 20, 0.85);
+    color: #fff;
+    font-size: 0.9rem;
+  }
+
+  .bc-search-input:focus {
+    outline: none;
+    border-color: var(--sg-accent, #7dd3fc);
+  }
+
+  .bc-quick-cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .bc-city-pill {
+    padding: 0.32rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .bc-city-pill.is-active,
+  .bc-city-pill:hover {
+    border-color: var(--sg-accent, #7dd3fc);
+    background: rgba(125, 211, 252, 0.16);
+    color: #fff;
+  }
+
+  .bc-city-results {
+    margin-top: 0.6rem;
+    border-radius: 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #08131d;
+    overflow: hidden;
+  }
+
+  :global(.bc-result-item) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.58rem 0.85rem;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 0.86rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  :global(.bc-result-item:hover) {
+    background: rgba(125, 211, 252, 0.12);
+  }
+
+  :global(.bc-result-item strong) {
+    color: var(--sg-accent, #7dd3fc);
+    font-size: 0.8rem;
+  }
+
+  :global(.bc-empty-match) {
+    margin: 0;
+    padding: 0.7rem 0.85rem;
+    font-size: 0.84rem;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-city-card {
+    margin-top: 1rem;
+    padding: 1.05rem;
+    border-radius: 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .bc-city-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .bc-city-name {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #fff;
+  }
+
+  .bc-city-area {
+    margin: 0.15rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-city-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .bc-badge-bortle {
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    background: rgba(125, 211, 252, 0.18);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    color: #e0f2fe;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .bc-badge-sqm {
+    padding: 0.24rem 0.62rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #cbd5e1;
+    font-size: 0.76rem;
+  }
+
+  .bc-escapes-head {
+    margin: 1rem 0 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted, #94a3b8);
+  }
+
+  .bc-escapes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .bc-escapes-list :global(li) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.55rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(6, 13, 20, 0.55);
+  }
+
+  .bc-escapes-list :global(li strong) {
+    display: block;
+    font-size: 0.88rem;
+    color: #fff;
+  }
+
+  .bc-escapes-list :global(li > div > span) {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-muted, #94a3b8);
+    margin-top: 0.1rem;
+  }
+
+  :global(.bc-spot-bortle) {
+    flex-shrink: 0;
+    padding: 0.2rem 0.52rem;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #a7f3d0;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .bc-city-ctas {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .bc-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.65rem 1rem;
+    border-radius: 0.55rem;
+    background: var(--sg-accent, #7dd3fc);
+    color: #06121c;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .bc-primary-btn:hover {
+    opacity: 0.92;
+  }
+
+  .bc-secondary-link {
+    font-size: 0.82rem;
+    color: var(--text-muted, #94a3b8);
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .bc-secondary-link:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 960px) {
+    .bc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
