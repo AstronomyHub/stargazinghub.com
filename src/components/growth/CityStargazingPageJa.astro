@@ -57,8 +57,16 @@ const benchMw = computeTargetNightSummary(
 );
 const benchMoon = getLunarDetails(buildNow);
 
-const peerCities = japanCitiesJa.filter((item) => item.slug !== ja.slug).slice(0, 8);
-const linkedDestinations = (city.nearbyDestinationSlugs ?? [])
+const selfJaIdx = japanCitiesJa.findIndex((item) => item.slug === ja.slug);
+const peerCities: JapanCityJaItem[] = [];
+for (let step = 1; step <= 8 && step < japanCitiesJa.length; step++) {
+  peerCities.push(japanCitiesJa[(selfJaIdx + step) % japanCitiesJa.length]);
+}
+const destinationSlugSet = new Set([
+  ...(destinations.some((d) => d.slug === city.slug) ? [city.slug] : []),
+  ...(city.nearbyDestinationSlugs ?? []),
+]);
+const linkedDestinations = Array.from(destinationSlugSet)
   .map((slug) => destinations.find((d) => d.slug === slug))
   .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
@@ -142,6 +150,7 @@ const clientData = {
           <h3 style="margin:0 0 0.55rem;font-size:1.08rem;">ベストシーズン &amp; 無料Webツール</h3>
           <p style="margin:0 0 0.75rem;color:var(--night-muted);font-size:0.93rem;line-height:1.65;"><strong>おすすめ時期:</strong> {ja.bestMonths}</p>
           <ul class="gh-list">
+            <li><a href="/ja/bortle-scale/">ボートルスケール＆SQM計算機で暗さを換算 →</a></li>
             <li><a href="/ja/tools/star-identifier/">星空写真から星座・天体を自動解析 →</a></li>
             <li><a href="/ja/tools/milky-way-calendar/">天の川カレンダーで撮影日を決める →</a></li>
             <li><a href="/ja/destinations/">日本の名所・世界の暗空スポット40選 →</a></li>

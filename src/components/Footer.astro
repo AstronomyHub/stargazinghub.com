@@ -35,12 +35,15 @@ const socials = [
         <div>
           <a href={featurePath(lang)}>{t.navbar.features}</a>
           <a href={comparePath(lang)}>{navCompareLabel(lang)}</a>
+          {lang === 'en' && <a href="/stargazing-weather-app-android/">Android App</a>}
           <a href={faqPath(lang)}>FAQ</a>
           <a href="mailto:support@stargazinghub.com">{ui.support}</a>
           {lang === 'en' && <a href="/press/">Press</a>}
         </div>
         <div>
           <a href={toolPath(lang, '/tools/')}>{growthNav.tools}</a>
+          {lang === 'en' && <a href="/bortle-scale/">Bortle Scale</a>}
+          {lang === 'ja' && <a href="/ja/bortle-scale/">ボートル計算機</a>}
           <a href={toolPath(lang, '/events/')}>{growthNav.events}</a>
           <a href={toolPath(lang, '/meteor-showers/')}>{growthNav.meteors}</a>
           {lang === 'en' && <a href="/stargazing/">City Forecasts</a>}

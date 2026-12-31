@@ -3,6 +3,8 @@ import ContentDownload from '../ContentDownload.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
 import { destinations, getRegionHeading, type DestinationItem } from '../../data/destinationsData';
+import { cityStargazingList } from '../../data/cityStargazingData';
+import { JAPAN_JA_SLUGS } from '../../data/cities/japanCitiesJa';
 import { compassLinks, compassPath, getCompass } from '../../data/compassContent';
 import { compassToolsPath } from '../../data/compassExtras';
 import { getMonthNames, growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
@@ -41,6 +43,8 @@ const benchMoon = getLunarDetails(buildNow);
 const peerDestinations = destinations
   .filter((d) => d.region === dest.region && d.slug !== dest.slug)
   .slice(0, 6);
+const hasEnCityForecast = loc === 'en' && cityStargazingList.some((item) => item.slug === dest.slug);
+const hasJaCityForecast = loc === 'ja' && JAPAN_JA_SLUGS.has(dest.slug);
 
 const copy = {
   en: {
@@ -186,6 +190,12 @@ const clientData = {
         <span class="gh-pill">{profile.elevationM} m ({profile.elevationFt.toLocaleString()} ft)</span>
         <span class="gh-pill">UTC{dest.utcOffsetHours >= 0 ? `+${dest.utcOffsetHours}` : dest.utcOffsetHours}</span>
         <span class="gh-pill">{c.bestSeason}</span>
+        {hasEnCityForecast && (
+          <a class="gh-pill gh-pill-accent" href={`/stargazing/${dest.slug}/`}>Tonight&apos;s Live {c.name} Forecast &amp; Dark-Sky Escapes →</a>
+        )}
+        {hasJaCityForecast && (
+          <a class="gh-pill gh-pill-accent" href={`/ja/stargazing/${dest.slug}/`}>今夜の{c.name}リアルタイム星空予報・近郊暗空スポット →</a>
+        )}
       </div>
     </div>
   </section>

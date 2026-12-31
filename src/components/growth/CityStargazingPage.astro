@@ -59,11 +59,28 @@ const benchMw = computeTargetNightSummary(
 );
 const benchMoon = getLunarDetails(buildNow);
 
-const peerCities = cityStargazingList
-  .filter((c) => c.region === city.region && c.slug !== city.slug)
-  .slice(0, 6);
+const regionCities = cityStargazingList.filter((c) => c.region === city.region);
+const selfRegionIdx = regionCities.findIndex((c) => c.slug === city.slug);
+const cyclicPeers: CityStargazingItem[] = [];
+for (let step = 1; step <= 4 && step < regionCities.length; step++) {
+  cyclicPeers.push(regionCities[(selfRegionIdx + step) % regionCities.length]);
+}
+const nearestPeers = regionCities
+  .filter((c) => c.slug !== city.slug && !cyclicPeers.some((p) => p.slug === c.slug))
+  .map((c) => ({
+    c,
+    dist2: (c.lat - city.lat) ** 2 + (c.lng - city.lng) ** 2,
+  }))
+  .sort((a, b) => a.dist2 - b.dist2)
+  .slice(0, 2)
+  .map((x) => x.c);
+const peerCities = [...nearestPeers, ...cyclicPeers].slice(0, 6);
 
-const linkedDestinations = (city.nearbyDestinationSlugs ?? [])
+const destinationSlugSet = new Set([
+  ...(destinations.some((d) => d.slug === city.slug) ? [city.slug] : []),
+  ...(city.nearbyDestinationSlugs ?? []),
+]);
+const linkedDestinations = Array.from(destinationSlugSet)
   .map((slug) => destinations.find((d) => d.slug === slug))
   .filter((d): d is NonNullable<typeof d> => Boolean(d));
 
@@ -262,6 +279,8 @@ const clientData = {
               </a>
             ))}
             <a class="gh-pill" href="/destinations/">40 Iconic Dark-Sky Parks →</a>
+            <a class="gh-pill" href="/compare/stargazing-hub-vs-astrospheric/">vs Astrospheric →</a>
+            <a class="gh-pill" href="/compare/stargazing-hub-vs-photopills/">vs PhotoPills →</a>
           </div>
         </div>
       )}
