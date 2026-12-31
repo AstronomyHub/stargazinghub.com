@@ -1,0 +1,632 @@
+---
+import { calculateFromSqm } from '../../utils/bortleCalculator';
+import { japanCitiesJa } from '../../data/cities/japanCitiesJa';
+import { getCityBySlug } from '../../data/cityStargazingData';
+
+export interface BortleProfileJa {
+  bortle: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  label: string;
+  representativeSqm: number;
+  nelm: string;
+  milkyWayRating: string;
+  milkyWayDetail: string;
+  widefieldSettings: string;
+  deepSkyAdvice: string;
+  targets: Array<{ label: string; href: string }>;
+}
+
+const JA_BORTLE_PROFILES: BortleProfileJa[] = [
+  {
+    bortle: 1,
+    label: '極めて暗い極上の星空',
+    representativeSqm: 21.9,
+    nelm: '7.6–8.0等',
+    milkyWayRating: '天の川で影ができるほど明るい',
+    milkyWayDetail: 'さそり座・いて座の暗黒帯や黄道光・対日照まで肉眼で明瞭。国内では道東や離島の最暗クラスに相当します。',
+    widefieldSettings: '14–24mm f/1.4–f/2.0 · 10–15秒 (NPF基準) · ISO 1600–3200 · 光害カットフィルター不要。',
+    deepSkyAdvice: 'ブロードバンド RGB / LRGB が最も映える環境。赤道儀で120–300秒露光すると淡い分子雲まで写ります。',
+    targets: [
+      { label: '天の川・銀河中心部', href: '/ja/sky/milky-way-galactic-core/' },
+      { label: 'アンドロメダ銀河 (M31)', href: '/ja/sky/andromeda-galaxy-m31/' },
+      { label: '北アメリカ星雲 (NGC 7000)', href: '/ja/sky/north-america-nebula-ngc7000/' },
+      { label: 'バラ星雲 (NGC 2237)', href: '/ja/sky/rosette-nebula-ngc2237/' },
+    ],
+  },
+  {
+    bortle: 2,
+    label: '本格的な暗空（星空保護区レベル）',
+    representativeSqm: 21.6,
+    nelm: '7.1–7.5等',
+    milkyWayRating: '複雑な構造と濃淡が鮮明',
+    milkyWayDetail: '夏・冬ともに天の川の濃淡が立体的に見え、雲は星空を遮る真っ黒なシルエットとして浮かびます。神津島・西表石垣・美ヶ原など。',
+    widefieldSettings: '14–24mm f/1.4–f/2.8 · 10–15秒 · ISO 1600–3200 · 10–20枚スタックで滑らかな星景写真に。',
+    deepSkyAdvice: '銀河や反射星雲（M31・M45・M51）のブロードバンド撮影に最適。赤道儀で120–240秒露光が目安です。',
+    targets: [
+      { label: '天の川・銀河中心部', href: '/ja/sky/milky-way-galactic-core/' },
+      { label: 'アンドロメダ銀河 (M31)', href: '/ja/sky/andromeda-galaxy-m31/' },
+      { label: '干潟星雲 (M8)', href: '/ja/sky/lagoon-nebula-m8/' },
+      { label: '子持ち銀河 (M51)', href: '/ja/sky/whirlpool-galaxy-m51/' },
+    ],
+  },
+  {
+    bortle: 3,
+    label: '農村・高原の暗い夜空',
+    representativeSqm: 21.35,
+    nelm: '6.6–7.0等',
+    milkyWayRating: '頭上で濃淡までくっきり',
+    milkyWayDetail: '水平線方向に街明かりの光害ドームがわずかに見えるものの、高度25°以上では天の川が非常に鮮やか。野辺山・阿智村・美星町・朝霧高原クラス。',
+    widefieldSettings: '14–24mm f/1.8–f/2.8 · 10–13秒 · ISO 1600–3200 · 街明かりの少ない南〜東方向へ構図を取るのがコツ。',
+    deepSkyAdvice: '高度30°以上の対象ならブロードバンドで十分高コントラスト。90–180秒の追尾露光がバランス良好です。',
+    targets: [
+      { label: '天の川・銀河中心部', href: '/ja/sky/milky-way-galactic-core/' },
+      { label: 'すばる (M45)', href: '/ja/sky/pleiades-m45/' },
+      { label: '干潟星雲 (M8)', href: '/ja/sky/lagoon-nebula-m8/' },
+      { label: 'ヘルクレス座球状星団 (M13)', href: '/ja/sky/hercules-cluster-m13/' },
+    ],
+  },
+  {
+    bortle: 4,
+    label: '郊外と農村の境界',
+    representativeSqm: 20.8,
+    nelm: '6.1–6.5等',
+    milkyWayRating: '頭上は明瞭・低空は淡い',
+    milkyWayDetail: '複数方向に都市の光害ドームが見えますが、新月期の晴れた夜には頭上の天の川が肉眼ではっきり確認できます。日帰り遠征の目安ライン。',
+    widefieldSettings: '14–24mm f/1.8–f/2.8 · 8–13秒 · ISO 800–1600 · 15–30枚を比較明/加算平均スタックすると天の川が浮き立ちます。',
+    deepSkyAdvice: '天頂付近の対象は通常撮影もOK。赤い散光星雲にはデュアルナローバンドフィルター併用が効果的です。',
+    targets: [
+      { label: '天の川・銀河中心部', href: '/ja/sky/milky-way-galactic-core/' },
+      { label: 'アンドロメダ銀河 (M31)', href: '/ja/sky/andromeda-galaxy-m31/' },
+      { label: 'オリオン大星雲 (M42)', href: '/ja/sky/orion-nebula-m42/' },
+      { label: 'すばる (M45)', href: '/ja/sky/pleiades-m45/' },
+    ],
+  },
+  {
+    bortle: 5,
+    label: '郊外の夜空',
+    representativeSqm: 19.9,
+    nelm: '5.6–6.0等',
+    milkyWayRating: '天頂付近にうっすら見える',
+    milkyWayDetail: '低空の天の川は光害に溶けますが、透明度の高い夜は天頂付近に淡い帯が確認できます。双眼鏡で明るい星団・星雲を楽しめます。',
+    widefieldSettings: '14–24mm f/1.8–f/2.8 · 6–10秒 · ISO 800–1600 · ヒストグラムの山を左1/3に収めて20枚以上スタック。',
+    deepSkyAdvice: 'Hα/OIII デュアルナローバンドフィルターで M42・北アメリカ星雲・バラ星雲が劇的に写ります。',
+    targets: [
+      { label: 'オリオン大星雲 (M42)', href: '/ja/sky/orion-nebula-m42/' },
+      { label: 'すばる (M45)', href: '/ja/sky/pleiades-m45/' },
+      { label: 'ヘルクレス座球状星団 (M13)', href: '/ja/sky/hercules-cluster-m13/' },
+      { label: 'はくちょう座・夏の大三角', href: '/ja/sky/cygnus-constellation/' },
+    ],
+  },
+  {
+    bortle: 6,
+    label: '明るい郊外の夜空',
+    representativeSqm: 19.2,
+    nelm: '5.1–5.5等',
+    milkyWayRating: '天頂付近でかろうじて判別',
+    milkyWayDetail: '高度35°以下は灰白色に明るく、黄道光は見えません。主な星座や二重星、明るいメシエ天体の導入練習に適しています。',
+    widefieldSettings: '20–35mm f/1.8–f/2.8 · 4–8秒 · ISO 400–800 · 明るい星座・流星群・月と惑星の接近撮影におすすめ。',
+    deepSkyAdvice: '3–7nm のナローバンドフィルターが強力に機能。ブロードバンドは白飛び防止のため30–60秒の短時間多枚数で。',
+    targets: [
+      { label: 'オリオン大星雲 (M42)', href: '/ja/sky/orion-nebula-m42/' },
+      { label: 'リング星雲 (M57)', href: '/ja/sky/ring-nebula-m57/' },
+      { label: 'オリオン座', href: '/ja/sky/orion-constellation/' },
+      { label: 'カシオペヤ座', href: '/ja/sky/cassiopeia-constellation/' },
+    ],
+  },
+  {
+    bortle: 7,
+    label: '郊外と市街地の境界',
+    representativeSqm: 18.65,
+    nelm: '4.6–5.0等',
+    milkyWayRating: '肉眼ではほぼ見えない',
+    milkyWayDetail: '空全体が淡い灰白色に光り、全周に強い光源が見えます。それでもオリオン座や北斗七星など主要星座の骨格は確認できます。',
+    widefieldSettings: '24–50mm f/2.0–f/2.8 · 3–6秒 · ISO 400–800 · 星空写真の星座判定や日周運動（星の軌跡）撮影に好適。',
+    deepSkyAdvice: '月・惑星、高表面輝度の惑星状星雲（M57）、およびナローバンドでの散光星雲撮影が中心になります。',
+    targets: [
+      { label: 'オリオン大星雲 (M42)', href: '/ja/sky/orion-nebula-m42/' },
+      { label: 'リング星雲 (M57)', href: '/ja/sky/ring-nebula-m57/' },
+      { label: '北斗七星・おおぐま座', href: '/ja/sky/ursa-major-big-dipper/' },
+      { label: 'オリオン座', href: '/ja/sky/orion-constellation/' },
+    ],
+  },
+  {
+    bortle: 8,
+    label: '市街地の夜空',
+    representativeSqm: 18.1,
+    nelm: '4.1–4.5等',
+    milkyWayRating: '見えない',
+    milkyWayDetail: '空がオレンジ〜白っぽく輝き、肉眼では明るい星座の主要星と惑星・月が中心。札幌・仙台・福岡・広島などの都市部クラス。',
+    widefieldSettings: '35–50mm f/2.0–f/2.8 · 2–4秒 · ISO 400 · 撮影した夜空を星空写真識別ツールで星座確認するのも楽しめます。',
+    deepSkyAdvice: '月面クレーター・木星・土星のラッキーイメージングや、3nmナローバンドでのベランダ天体撮影が有効です。',
+    targets: [
+      { label: 'オリオン座', href: '/ja/sky/orion-constellation/' },
+      { label: '北斗七星・おおぐま座', href: '/ja/sky/ursa-major-big-dipper/' },
+      { label: 'オリオン大星雲 (M42)', href: '/ja/sky/orion-nebula-m42/' },
+      { label: 'すばる (M45)', href: '/ja/sky/pleiades-m45/' },
+    ],
+  },
+  {
+    bortle: 9,
+    label: '大都市中心部の夜空',
+    representativeSqm: 17.4,
+    nelm: '4.0等以下',
+    milkyWayRating: '完全に見えない',
+    milkyWayDetail: '東京23区・大阪市・名古屋市中心部など。月・金星・木星・土星と数十個の1等星のみ。天の川には車で1〜2時間の暗空遠征が必要です。',
+    widefieldSettings: 'スマホナイトモード or 35–50mm · 1–3秒 · ISO 200–400 · 右の16都市検索から最寄りの Bortle 2–4 暗空地を探しましょう。',
+    deepSkyAdvice: '市街地では月・惑星観望と機材テストに割り切り、新月期に高原・離島・岬へ抜けるのが最短ルートです。',
+    targets: [
+      { label: 'オリオン座', href: '/ja/sky/orion-constellation/' },
+      { label: '北斗七星・おおぐま座', href: '/ja/sky/ursa-major-big-dipper/' },
+      { label: 'さそり座（アンタレス）', href: '/ja/sky/scorpius-constellation/' },
+      { label: 'みなみじゅうじ座（沖縄・南天）', href: '/ja/sky/crux-southern-cross/' },
+    ],
+  },
+];
+
+const initialSqm = 20.8;
+const initialCalc = calculateFromSqm(initialSqm);
+const initialJaProfile = JA_BORTLE_PROFILES[initialCalc.bortle - 1]!;
+
+const compactJaCities = japanCitiesJa.map((item) => {
+  const enCity = getCityBySlug(item.slug);
+  return {
+    slug: item.slug,
+    jaName: item.jaName,
+    prefecture: item.prefecture,
+    areaLabel: item.areaLabel,
+    bortle: enCity?.cityBortle ?? 'Bortle 8–9',
+    sqm: enCity?.citySqm ?? '17.4–18.0 mag/arcsec²',
+    searchKey: `${item.jaName} ${item.prefecture} ${item.areaLabel} ${item.slug} ${item.escapeSpots.map((s) => s.name).join(' ')}`.toLowerCase(),
+    escapes: item.escapeSpots.slice(0, 3).map((spot) => ({
+      name: spot.name,
+      bortle: spot.bortle,
+      driveTime: spot.driveTime,
+      direction: spot.direction,
+    })),
+  };
+});
+
+const quickSlugs = ['tokyo', 'osaka', 'nagoya', 'sapporo', 'fukuoka', 'kyoto', 'nagano', 'naha'];
+const quickPicks = quickSlugs
+  .map((slug) => compactJaCities.find((c) => c.slug === slug))
+  .filter((c): c is (typeof compactJaCities)[number] => Boolean(c));
+---
+
+<div
+  id="bortle-calc-ja-root"
+  class="bc-widget"
+  data-profiles={JSON.stringify(JA_BORTLE_PROFILES)}
+  data-cities={JSON.stringify(compactJaCities)}
+>
+  <div class="bc-grid">
+    <!-- Left: Interactive SQM <-> Bortle Calculator (JA) -->
+    <div class="bc-panel">
+      <div class="bc-panel-head">
+        <p class="bc-eyebrow">インタラクティブ計算機</p>
+        <h2 class="bc-title">SQM ↔ ボートル等級 ＆ 星景撮影パラメーター換算</h2>
+        <p class="bc-sub">
+          SQM値（mag/arcsec²）のスライダーを動かすか、B1〜B9ボタンをタップすると、肉眼限界等級・光害倍率・天の川の見え方と推奨撮影設定を即座に計算します。
+        </p>
+      </div>
+
+      <div class="bc-bortle-pills" role="group" aria-label="ボートル等級 1から9を選択">
+        {JA_BORTLE_PROFILES.map((p) => (
+          <button
+            type="button"
+            class={`bc-pill ${p.bortle === initialCalc.bortle ? 'is-active' : ''}`}
+            data-bortle={p.bortle}
+            data-sqm={p.representativeSqm}
+          >
+            B{p.bortle}
+          </button>
+        ))}
+      </div>
+
+      <div class="bc-slider-box">
+        <div class="bc-slider-top">
+          <label for="bc-ja-sqm-slider" class="bc-slider-label">夜空の暗さ (SQM値)</label>
+          <output id="bc-ja-sqm-value" for="bc-ja-sqm-slider" class="bc-sqm-readout">
+            {initialCalc.sqm.toFixed(2)} <span>mag/arcsec²</span>
+          </output>
+        </div>
+        <input
+          id="bc-ja-sqm-slider"
+          type="range"
+          min="16.5"
+          max="22.0"
+          step="0.05"
+          value={initialCalc.sqm}
+          class="bc-range"
+        />
+        <div class="bc-scale-marks" aria-hidden="true">
+          <span>16.5（大都市中心部）</span>
+          <span>19.5（郊外）</span>
+          <span>22.0（完全な暗空）</span>
+        </div>
+      </div>
+
+      <div class="bc-metrics">
+        <div class="bc-metric">
+          <span class="bc-metric-k">ボートル等級</span>
+          <strong id="bc-ja-out-class" class="bc-metric-v bc-accent">クラス {initialCalc.bortle}</strong>
+          <span id="bc-ja-out-label" class="bc-metric-s">{initialJaProfile.label}</span>
+        </div>
+        <div class="bc-metric">
+          <span class="bc-metric-k">肉眼限界等級 (NELM)</span>
+          <strong id="bc-ja-out-nelm" class="bc-metric-v">{initialJaProfile.nelm}</strong>
+          <span id="bc-ja-out-est-nelm" class="bc-metric-s">推定 約 {initialCalc.estimatedNelm} 等</span>
+        </div>
+        <div class="bc-metric">
+          <span class="bc-metric-k">自然暗空比の明るさ</span>
+          <strong id="bc-ja-out-ratio" class="bc-metric-v">{initialCalc.artificialBrightnessRatio}倍</strong>
+          <span class="bc-metric-s">SQM 22.0 を 1.0倍として換算</span>
+        </div>
+        <div class="bc-metric">
+          <span class="bc-metric-k">天の川の見え方</span>
+          <strong id="bc-ja-out-mw" class="bc-metric-v">{initialJaProfile.milkyWayRating}</strong>
+          <span class="bc-metric-s">月明かりのない快晴夜</span>
+        </div>
+      </div>
+
+      <p id="bc-ja-out-detail" class="bc-detail">{initialJaProfile.milkyWayDetail}</p>
+
+      <div class="bc-photo-box">
+        <div class="bc-photo-row">
+          <span class="bc-photo-tag">広角・天の川撮影の目安</span>
+          <p id="bc-ja-out-wide">{initialJaProfile.widefieldSettings}</p>
+        </div>
+        <div class="bc-photo-row">
+          <span class="bc-photo-tag">ディープスカイ・フィルター指針</span>
+          <p id="bc-ja-out-dso">{initialJaProfile.deepSkyAdvice}</p>
+        </div>
+      </div>
+
+      <div class="bc-targets-wrap">
+        <span class="bc-targets-label">この空の暗さでおすすめの観測・撮影対象：</span>
+        <div id="bc-ja-out-targets" class="bc-target-chips">
+          {initialJaProfile.targets.map((target) => (
+            <a href={target.href} class="bc-target-chip">{target.label} →</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="bc-tool-links">
+        <a href="/ja/tools/milky-way-calendar/" class="bc-action-link">天の川出現カレンダー →</a>
+        <a href="/ja/tools/fov-calculator/" class="bc-action-link">画角(FOV)＆NPF露出計算機 →</a>
+        <a href="/ja/tools/star-identifier/" class="bc-action-link">星空写真から星座を自動判定 →</a>
+      </div>
+    </div>
+
+    <!-- Right: Instant 16 Japanese Cities Bortle & Dark-Sky Escape Lookup -->
+    <div class="bc-panel">
+      <div class="bc-panel-head">
+        <p class="bc-eyebrow">日本主要16都市 光害＆暗空スポット検索</p>
+        <h2 class="bc-title">お住まいの都市の光害レベルと最寄り暗空スポット</h2>
+        <p class="bc-sub">
+          東京・大阪・名古屋・札幌・福岡・沖縄など主要16都市の市街地光害と、車で抜けられる Bortle 2〜4 クラスの暗空スポット3選を瞬時に確認できます。
+        </p>
+      </div>
+
+      <div class="bc-search-wrap">
+        <label for="bc-ja-city-search" class="sr-only">都市名・地域・スポット名で検索</label>
+        <input
+          id="bc-ja-city-search"
+          type="search"
+          placeholder="都市名・スポット名で検索（例: 東京、大阪、阿智村、野辺山、美星町）…"
+          class="bc-search-input"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="bc-quick-cities" aria-label="主要都市クイック選択">
+        {quickPicks.map((city, idx) => (
+          <button
+            type="button"
+            class={`bc-city-pill ${idx === 0 ? 'is-active' : ''}`}
+            data-city-slug={city.slug}
+          >
+            {city.jaName}
+          </button>
+        ))}
+      </div>
+
+      <div id="bc-ja-city-results" class="bc-city-results" hidden></div>
+
+      {quickPicks[0] && (
+        <div id="bc-ja-city-card" class="bc-city-card">
+          <div class="bc-city-card-head">
+            <div>
+              <h3 id="bc-ja-city-name" class="bc-city-name">
+                {quickPicks[0].jaName}（{quickPicks[0].prefecture}）
+              </h3>
+              <p id="bc-ja-city-area" class="bc-city-area">{quickPicks[0].areaLabel}エリア</p>
+            </div>
+            <div class="bc-city-badges">
+              <span id="bc-ja-city-bortle" class="bc-badge-bortle">{quickPicks[0].bortle}</span>
+              <span id="bc-ja-city-sqm" class="bc-badge-sqm">{quickPicks[0].sqm}</span>
+            </div>
+          </div>
+
+          <p class="bc-escapes-head">車で抜けられる最寄り暗空スポット</p>
+          <ul id="bc-ja-city-escapes" class="bc-escapes-list">
+            {quickPicks[0].escapes.map((spot) => (
+              <li>
+                <div>
+                  <strong>{spot.name}</strong>
+                  <span>{spot.direction} · {spot.driveTime}</span>
+                </div>
+                <span class="bc-spot-bortle">{spot.bortle}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div class="bc-city-ctas">
+            <a id="bc-ja-city-forecast-link" href={`/ja/stargazing/${quickPicks[0].slug}/`} class="bc-primary-btn">
+              {quickPicks[0].jaName}の今夜・5日間の星空予報を見る →
+            </a>
+            <a href="/ja/stargazing/" class="bc-secondary-link">日本主要16都市の一覧を見る →</a>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<script>
+  import { calculateFromSqm } from '../../utils/bortleCalculator';
+
+  interface JaProfile {
+    bortle: number;
+    label: string;
+    representativeSqm: number;
+    nelm: string;
+    milkyWayRating: string;
+    milkyWayDetail: string;
+    widefieldSettings: string;
+    deepSkyAdvice: string;
+    targets: Array<{ label: string; href: string }>;
+  }
+
+  interface CompactJaCity {
+    slug: string;
+    jaName: string;
+    prefecture: string;
+    areaLabel: string;
+    bortle: string;
+    sqm: string;
+    searchKey: string;
+    escapes: Array<{ name: string; bortle: string; driveTime: string; direction: string }>;
+  }
+
+  const root = document.getElementById('bortle-calc-ja-root');
+  if (root) {
+    const profiles: JaProfile[] = root.dataset.profiles ? JSON.parse(root.dataset.profiles) : [];
+    const slider = document.getElementById('bc-ja-sqm-slider') as HTMLInputElement | null;
+    const sqmOut = document.getElementById('bc-ja-sqm-value');
+    const outClass = document.getElementById('bc-ja-out-class');
+    const outLabel = document.getElementById('bc-ja-out-label');
+    const outNelm = document.getElementById('bc-ja-out-nelm');
+    const outEstNelm = document.getElementById('bc-ja-out-est-nelm');
+    const outRatio = document.getElementById('bc-ja-out-ratio');
+    const outMw = document.getElementById('bc-ja-out-mw');
+    const outDetail = document.getElementById('bc-ja-out-detail');
+    const outWide = document.getElementById('bc-ja-out-wide');
+    const outDso = document.getElementById('bc-ja-out-dso');
+    const outTargets = document.getElementById('bc-ja-out-targets');
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>('.bc-pill'));
+
+    function renderSqm(sqmVal: number) {
+      const res = calculateFromSqm(sqmVal);
+      const jaProf = profiles[res.bortle - 1];
+      if (!jaProf) return;
+
+      if (slider) slider.value = String(res.sqm);
+      if (sqmOut) sqmOut.innerHTML = `${res.sqm.toFixed(2)} <span>mag/arcsec²</span>`;
+      if (outClass) outClass.textContent = `クラス ${res.bortle}`;
+      if (outLabel) outLabel.textContent = jaProf.label;
+      if (outNelm) outNelm.textContent = jaProf.nelm;
+      if (outEstNelm) outEstNelm.textContent = `推定 約 ${res.estimatedNelm} 等`;
+      if (outRatio) outRatio.textContent = `${res.artificialBrightnessRatio}倍`;
+      if (outMw) outMw.textContent = jaProf.milkyWayRating;
+      if (outDetail) outDetail.textContent = jaProf.milkyWayDetail;
+      if (outWide) outWide.textContent = jaProf.widefieldSettings;
+      if (outDso) outDso.textContent = jaProf.deepSkyAdvice;
+
+      if (outTargets) {
+        outTargets.replaceChildren(
+          ...jaProf.targets.map((target) => {
+            const a = document.createElement('a');
+            a.href = target.href;
+            a.className = 'bc-target-chip';
+            a.textContent = `${target.label} →`;
+            return a;
+          })
+        );
+      }
+
+      pills.forEach((btn) => {
+        btn.classList.toggle('is-active', Number(btn.dataset.bortle) === res.bortle);
+      });
+    }
+
+    slider?.addEventListener('input', () => {
+      renderSqm(Number(slider.value));
+    });
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const repSqm = Number(btn.dataset.sqm);
+        if (Number.isFinite(repSqm)) renderSqm(repSqm);
+      });
+    });
+
+    const cities: CompactJaCity[] = root.dataset.cities ? JSON.parse(root.dataset.cities) : [];
+    const searchInput = document.getElementById('bc-ja-city-search') as HTMLInputElement | null;
+    const resultsBox = document.getElementById('bc-ja-city-results');
+    const quickButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.bc-city-pill'));
+    const cityNameEl = document.getElementById('bc-ja-city-name');
+    const cityAreaEl = document.getElementById('bc-ja-city-area');
+    const cityBortleEl = document.getElementById('bc-ja-city-bortle');
+    const citySqmEl = document.getElementById('bc-ja-city-sqm');
+    const cityEscapesEl = document.getElementById('bc-ja-city-escapes');
+    const cityForecastLink = document.getElementById('bc-ja-city-forecast-link') as HTMLAnchorElement | null;
+
+    function selectCity(city: CompactJaCity) {
+      if (cityNameEl) cityNameEl.textContent = `${city.jaName}（${city.prefecture}）`;
+      if (cityAreaEl) cityAreaEl.textContent = `${city.areaLabel}エリア`;
+      if (cityBortleEl) cityBortleEl.textContent = city.bortle;
+      if (citySqmEl) citySqmEl.textContent = city.sqm;
+      if (cityForecastLink) {
+        cityForecastLink.href = `/ja/stargazing/${city.slug}/`;
+        cityForecastLink.textContent = `${city.jaName}の今夜・5日間の星空予報を見る →`;
+      }
+      if (cityEscapesEl) {
+        cityEscapesEl.replaceChildren(
+          ...city.escapes.map((spot) => {
+            const li = document.createElement('li');
+            const left = document.createElement('div');
+            const strong = document.createElement('strong');
+            strong.textContent = spot.name;
+            const meta = document.createElement('span');
+            meta.textContent = `${spot.direction} · ${spot.driveTime}`;
+            left.append(strong, meta);
+
+            const badge = document.createElement('span');
+            badge.className = 'bc-spot-bortle';
+            badge.textContent = spot.bortle;
+
+            li.append(left, badge);
+            return li;
+          })
+        );
+      }
+
+      const sqmMatch = city.sqm.match(/(\d+\.\d+)/);
+      if (sqmMatch) {
+        const parsed = Number(sqmMatch[1]);
+        if (Number.isFinite(parsed)) renderSqm(parsed);
+      }
+
+      quickButtons.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.citySlug === city.slug);
+      });
+    }
+
+    quickButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const found = cities.find((c) => c.slug === btn.dataset.citySlug);
+        if (found) {
+          selectCity(found);
+          if (resultsBox) resultsBox.hidden = true;
+          if (searchInput) searchInput.value = '';
+        }
+      });
+    });
+
+    searchInput?.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!resultsBox) return;
+      if (!q) {
+        resultsBox.hidden = true;
+        resultsBox.replaceChildren();
+        return;
+      }
+      const matches = cities.filter((c) => c.searchKey.includes(q)).slice(0, 8);
+      if (matches.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'bc-empty-match';
+        empty.textContent = '該当する都市がありません。最寄りの主要都市名（東京・大阪・札幌・福岡など）でお試しください。';
+        resultsBox.replaceChildren(empty);
+        resultsBox.hidden = false;
+        return;
+      }
+      resultsBox.replaceChildren(
+        ...matches.map((city) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bc-result-item';
+          const left = document.createElement('span');
+          left.textContent = `${city.jaName}（${city.prefecture}・${city.areaLabel}）`;
+          const right = document.createElement('strong');
+          right.textContent = city.bortle;
+          btn.append(left, right);
+          btn.addEventListener('click', () => {
+            selectCity(city);
+            resultsBox.hidden = true;
+            searchInput.value = city.jaName;
+          });
+          return btn;
+        })
+      );
+      resultsBox.hidden = false;
+    });
+  }
+</script>
+
+<style>
+  .bc-widget { margin-top: 0.5rem; }
+  .bc-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.5rem; align-items: start; }
+  .bc-panel { border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0.9rem; background: #0c1923; padding: 1.45rem; }
+  .bc-eyebrow { margin: 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--sg-accent, #7dd3fc); }
+  .bc-title { margin: 0.35rem 0 0.45rem; font-size: 1.28rem; line-height: 1.3; color: #fff; }
+  .bc-sub { margin: 0; font-size: 0.88rem; line-height: 1.6; color: var(--text-muted, #94a3b8); }
+  .bc-bortle-pills { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.35rem; margin-top: 1.1rem; }
+  .bc-pill { padding: 0.42rem 0.2rem; border-radius: 0.45rem; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: #cbd5e1; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease; }
+  .bc-pill:hover { border-color: rgba(125, 211, 252, 0.55); color: #fff; }
+  .bc-pill.is-active { border-color: var(--sg-accent, #7dd3fc); background: rgba(125, 211, 252, 0.18); color: #fff; }
+  .bc-slider-box { margin-top: 1.15rem; padding: 0.95rem 1rem; border-radius: 0.65rem; border: 1px solid rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.025); }
+  .bc-slider-top { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; }
+  .bc-slider-label { font-size: 0.84rem; font-weight: 600; color: #e2e8f0; }
+  .bc-sqm-readout { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sg-accent, #7dd3fc); }
+  .bc-sqm-readout span { font-size: 0.78rem; font-weight: 500; color: var(--text-muted, #94a3b8); }
+  .bc-range { width: 100%; accent-color: var(--sg-accent, #7dd3fc); cursor: pointer; }
+  .bc-scale-marks { display: flex; justify-content: space-between; margin-top: 0.35rem; font-size: 0.72rem; color: var(--text-muted, #94a3b8); }
+  .bc-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin-top: 1rem; }
+  .bc-metric { padding: 0.75rem 0.85rem; border-radius: 0.6rem; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.025); display: flex; flex-direction: column; gap: 0.15rem; }
+  .bc-metric-k { font-size: 0.72rem; letter-spacing: 0.04em; color: var(--text-muted, #94a3b8); }
+  .bc-metric-v { font-size: 1.02rem; color: #fff; }
+  .bc-accent { color: var(--sg-accent, #7dd3fc); }
+  .bc-metric-s { font-size: 0.76rem; color: var(--text-muted, #94a3b8); }
+  .bc-detail { margin: 0.95rem 0 0; font-size: 0.88rem; line-height: 1.65; color: var(--text-secondary, #cbd5e1); }
+  .bc-photo-box { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.65rem; padding: 0.9rem 1rem; border-radius: 0.65rem; border: 1px solid rgba(125, 211, 252, 0.22); background: rgba(125, 211, 252, 0.05); }
+  .bc-photo-row { display: flex; flex-direction: column; gap: 0.2rem; }
+  .bc-photo-tag { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; color: var(--sg-accent, #7dd3fc); }
+  .bc-photo-row p { margin: 0; font-size: 0.85rem; line-height: 1.55; color: #e2e8f0; }
+  .bc-targets-wrap { margin-top: 1rem; }
+  .bc-targets-label { display: block; font-size: 0.78rem; color: var(--text-muted, #94a3b8); margin-bottom: 0.45rem; }
+  .bc-target-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  :global(.bc-target-chip) { display: inline-flex; align-items: center; padding: 0.32rem 0.68rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.04); color: #e2e8f0; font-size: 0.8rem; text-decoration: none; }
+  :global(.bc-target-chip:hover) { border-color: var(--sg-accent, #7dd3fc); color: #fff; }
+  .bc-tool-links { margin-top: 1.05rem; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.09); display: flex; flex-wrap: wrap; gap: 0.65rem 1.1rem; }
+  .bc-action-link { font-size: 0.84rem; font-weight: 600; color: var(--sg-accent, #7dd3fc); text-decoration: none; }
+  .bc-action-link:hover { text-decoration: underline; }
+  .bc-search-wrap { margin-top: 1.05rem; }
+  .bc-search-input { width: 100%; padding: 0.68rem 0.9rem; border-radius: 0.55rem; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(6, 13, 20, 0.85); color: #fff; font-size: 0.88rem; }
+  .bc-search-input:focus { outline: none; border-color: var(--sg-accent, #7dd3fc); }
+  .bc-quick-cities { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+  .bc-city-pill { padding: 0.32rem 0.7rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: #cbd5e1; font-size: 0.78rem; cursor: pointer; }
+  .bc-city-pill.is-active, .bc-city-pill:hover { border-color: var(--sg-accent, #7dd3fc); background: rgba(125, 211, 252, 0.16); color: #fff; }
+  .bc-city-results { margin-top: 0.6rem; border-radius: 0.55rem; border: 1px solid rgba(255, 255, 255, 0.14); background: #08131d; overflow: hidden; }
+  :global(.bc-result-item) { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.58rem 0.85rem; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); background: transparent; color: #e2e8f0; font-size: 0.85rem; text-align: left; cursor: pointer; }
+  :global(.bc-result-item:hover) { background: rgba(125, 211, 252, 0.12); }
+  :global(.bc-result-item strong) { color: var(--sg-accent, #7dd3fc); font-size: 0.8rem; }
+  :global(.bc-empty-match) { margin: 0; padding: 0.7rem 0.85rem; font-size: 0.84rem; color: var(--text-muted, #94a3b8); }
+  .bc-city-card { margin-top: 1rem; padding: 1.05rem; border-radius: 0.7rem; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03); }
+  .bc-city-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .bc-city-name { margin: 0; font-size: 1.08rem; color: #fff; }
+  .bc-city-area { margin: 0.15rem 0 0; font-size: 0.8rem; color: var(--text-muted, #94a3b8); }
+  .bc-city-badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .bc-badge-bortle { padding: 0.24rem 0.62rem; border-radius: 999px; background: rgba(125, 211, 252, 0.18); border: 1px solid rgba(125, 211, 252, 0.45); color: #e0f2fe; font-size: 0.78rem; font-weight: 700; }
+  .bc-badge-sqm { padding: 0.24rem 0.62rem; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; font-size: 0.76rem; }
+  .bc-escapes-head { margin: 1rem 0 0.55rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; color: var(--text-muted, #94a3b8); }
+  .bc-escapes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .bc-escapes-list :global(li) { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 0.55rem; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(6, 13, 20, 0.55); }
+  .bc-escapes-list :global(li strong) { display: block; font-size: 0.86rem; color: #fff; }
+  .bc-escapes-list :global(li > div > span) { display: block; font-size: 0.76rem; color: var(--text-muted, #94a3b8); margin-top: 0.1rem; }
+  :global(.bc-spot-bortle) { flex-shrink: 0; padding: 0.2rem 0.52rem; border-radius: 999px; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35); color: #a7f3d0; font-size: 0.75rem; font-weight: 600; }
+  .bc-city-ctas { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+  .bc-primary-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0.65rem 1rem; border-radius: 0.55rem; background: var(--sg-accent, #7dd3fc); color: #06121c; font-weight: 700; font-size: 0.86rem; text-decoration: none; text-align: center; }
+  .bc-primary-btn:hover { opacity: 0.92; }
+  .bc-secondary-link { font-size: 0.82rem; color: var(--text-muted, #94a3b8); text-decoration: none; text-align: center; }
+  .bc-secondary-link:hover { color: #fff; text-decoration: underline; }
+  @media (max-width: 960px) { .bc-grid { grid-template-columns: 1fr; } }
+</style>

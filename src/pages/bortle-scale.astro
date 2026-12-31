@@ -9,6 +9,11 @@ import { translations } from '../i18n/ui';
 const t = translations.en;
 const pageUrl = new URL('/bortle-scale/', siteUrl).toString();
 const contentReviewedAt = '2026-12-30';
+const alternateLinks = [
+  { hreflang: 'en', path: '/bortle-scale/' },
+  { hreflang: 'ja', path: '/ja/bortle-scale/' },
+  { hreflang: 'x-default', path: '/bortle-scale/' },
+];
 
 const classes = [
   {
@@ -171,6 +176,7 @@ const structuredData = [
   description="Convert SQM readings to Bortle classes 1–9, get Milky Way camera exposure settings, and check light pollution plus nearest dark-sky escapes for 92 global cities."
   image="/press/stargazinghub-light-pollution-map.webp"
   lang="en"
+  alternateLinks={alternateLinks}
   structuredData={structuredData}
 >
   <main class="sg-subpage">

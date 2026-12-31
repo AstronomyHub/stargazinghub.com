@@ -64,6 +64,7 @@ export function GET() {
       ...localizedCompareGuides(lang).map((guide) => `/${lang}/compare/${guide.slug}/`),
     ]),
     '/bortle-scale/',
+    '/ja/bortle-scale/',
     ...featurePages.flatMap((feature) => [
       `/features/${feature.slug}/`,
       `/features/${feature.slug}.md`,
