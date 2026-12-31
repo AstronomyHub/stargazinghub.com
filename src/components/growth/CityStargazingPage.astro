@@ -280,6 +280,7 @@ const clientData = {
     GALACTIC_CORE_RA_HOURS,
     getLunarDetails,
   } from '../../utils/astronomy-engine';
+  import { fetchLiveSkyForecast } from '../../utils/sky-forecast-client';
 
   const root = document.getElementById('city-stargazing-root');
   const cfg = root?.dataset.cfg ? JSON.parse(root.dataset.cfg) : null;
@@ -306,18 +307,16 @@ const clientData = {
     const bestHourEl = document.getElementById('city-best-hour');
     const gridEl = document.getElementById('city-hourly-grid');
 
-    fetch(`/api/sky-forecast?lat=${encodeURIComponent(cfg.lat)}&lng=${encodeURIComponent(cfg.lng)}`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('unavailable'))))
-      .then((data) => {
-        const tonight = data?.tonight;
-        if (!tonight) return;
+    fetchLiveSkyForecast(cfg.lat, cfg.lng)
+      .then((tonight) => {
+        if (!tonight) throw new Error('unavailable');
         if (scoreEl) scoreEl.textContent = `${tonight.score}/100 (${tonight.rating})`;
         if (cloudEl) cloudEl.textContent = `${tonight.avgCloudCover}% clouds · ${tonight.avgVisibilityKm} km vis`;
         if (statusEl) {
           statusEl.textContent = `Live forecast · ${tonight.rating} tonight`;
           statusEl.className = `gh-badge ${tonight.score >= 58 ? 'gh-badge-prime' : tonight.score >= 35 ? 'gh-badge-muted' : 'gh-badge-warn'}`;
         }
-        if (stripEl && bestHourEl && gridEl && Array.isArray(tonight.hours) && tonight.hours.length > 0) {
+        if (stripEl && bestHourEl && gridEl && tonight.hours.length > 0) {
           stripEl.style.display = 'block';
           if (tonight.bestHour) {
             bestHourEl.textContent = `Best clear window tonight: around ${tonight.bestHour.hourLabel} local time (${tonight.bestHour.cloudCover}% cloud cover, score ${tonight.bestHour.score}/100).`;

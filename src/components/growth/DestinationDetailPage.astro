@@ -344,6 +344,7 @@ const clientData = {
     GALACTIC_CORE_RA_HOURS,
     getLunarDetails,
   } from '../../utils/astronomy-engine';
+  import { fetchLiveSkyForecast } from '../../utils/sky-forecast-client';
 
   const root = document.getElementById('dest-detail-root');
   const cfg = root?.dataset.cfg ? JSON.parse(root.dataset.cfg) : null;
@@ -369,11 +370,9 @@ const clientData = {
 
     const weatherBadge = document.getElementById('dest-live-weather');
     if (weatherBadge) {
-      fetch(`/api/sky-forecast?lat=${encodeURIComponent(cfg.lat)}&lng=${encodeURIComponent(cfg.lng)}`)
-        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('unavailable'))))
-        .then((data) => {
-          const tonight = data?.tonight;
-          if (!tonight) return;
+      fetchLiveSkyForecast(cfg.lat, cfg.lng)
+        .then((tonight) => {
+          if (!tonight) throw new Error('unavailable');
           weatherBadge.textContent = `Tonight: ${tonight.score}/100 (${tonight.rating}) · ${tonight.avgCloudCover}% clouds`;
           weatherBadge.className = `gh-badge ${tonight.score >= 58 ? 'gh-badge-prime' : tonight.score >= 35 ? 'gh-badge-muted' : 'gh-badge-warn'}`;
         })
