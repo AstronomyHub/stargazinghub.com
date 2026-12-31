@@ -1,3 +1,7 @@
+import { wave2NorthAmericaCities } from './cities/wave2NorthAmerica';
+import { wave2EuropeCities } from './cities/wave2Europe';
+import { wave2AsiaOceaniaCities } from './cities/wave2AsiaOceania';
+
 export type CityRegion = 'north-america' | 'europe' | 'east-asia' | 'oceania' | 'south-asia';
 
 export interface DarkSkyEscapeSpot {
@@ -33,10 +37,10 @@ export const CITY_REGION_LABELS: Record<CityRegion, string> = {
   europe: 'Europe & UK',
   'east-asia': 'East Asia',
   oceania: 'Australia & New Zealand',
-  'south-asia': 'South Asia',
+  'south-asia': 'South & Southeast Asia',
 };
 
-export const cityStargazingList: CityStargazingItem[] = [
+const wave1Cities: CityStargazingItem[] = [
   // ── North America (10) ───────────────────────────────────────────
   {
     slug: 'los-angeles',
@@ -1105,6 +1109,13 @@ export const cityStargazingList: CityStargazingItem[] = [
       },
     ],
   },
+];
+
+export const cityStargazingList: CityStargazingItem[] = [
+  ...wave1Cities,
+  ...wave2NorthAmericaCities,
+  ...wave2EuropeCities,
+  ...wave2AsiaOceaniaCities,
 ];
 
 export function getCityBySlug(slug: string): CityStargazingItem | undefined {

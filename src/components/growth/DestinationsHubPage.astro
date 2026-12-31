@@ -4,6 +4,7 @@ import ContentDownload from '../ContentDownload.astro';
 import Footer from '../Footer.astro';
 import { translations } from '../../i18n/ui';
 import { destinations, getRegionHeading, type DestinationRegion } from '../../data/destinationsData';
+import { cityStargazingList } from '../../data/cityStargazingData';
 import { growthPath, normalizeGrowthLocale, type GrowthLocale } from '../../data/growthHub';
 import '../../styles/growth-hub.css';
 
@@ -67,7 +68,7 @@ const copy = {
       <p class="gh-lead">{copy.lead}</p>
       {loc === 'en' && (
         <div class="gh-pill-row" style="margin-top:1rem;">
-          <a class="gh-pill gh-pill-accent" href="/stargazing/">Check Stargazing Tonight by City (24 Global Metros) →</a>
+          <a class="gh-pill gh-pill-accent" href="/stargazing/">Check Stargazing Tonight by City ({cityStargazingList.length} Global Metros) →</a>
         </div>
       )}
     </div>

@@ -37,7 +37,7 @@ const structuredData = [
 ---
 <Layout
   title="Stargazing Near Me Tonight: City Forecasts & Dark-Sky Spots | Stargazing Hub"
-  description="Check tonight's live cloud cover, Bortle light pollution rating, 12-month Milky Way calendar, and closest dark-sky escape spots for major cities worldwide."
+  description={`Check tonight's live cloud cover, Bortle light pollution rating, 12-month Milky Way calendar, and closest dark-sky escape spots for ${cityStargazingList.length} major cities worldwide.`}
   lang="en"
   structuredData={structuredData}
 >
@@ -61,6 +61,21 @@ const structuredData = [
           <a class="gh-pill" href="/tools/star-identifier/">Identify Stars From a Photo →</a>
           <a class="gh-pill" href="/bortle-scale/">Bortle Light Pollution Scale →</a>
         </div>
+        <div style="margin-top:1.35rem;max-width:480px;">
+          <label for="city-filter-input" style="display:block;font-size:0.84rem;color:var(--night-muted);margin-bottom:0.4rem;">
+            Quick filter by city, state, or country
+          </label>
+          <input
+            id="city-filter-input"
+            type="search"
+            placeholder="e.g., Tokyo, London, Seattle, California, Japan…"
+            autocomplete="off"
+            style="width:100%;padding:0.7rem 0.95rem;border-radius:12px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.05);color:inherit;font-size:0.95rem;"
+          />
+          <p id="city-filter-count" style="margin:0.45rem 0 0;font-size:0.82rem;color:var(--night-muted);">
+            Showing all {cityStargazingList.length} cities
+          </p>
+        </div>
       </div>
     </section>
 
@@ -68,16 +83,17 @@ const structuredData = [
       const items = getCitiesByRegion(region);
       if (!items.length) return null;
       return (
-        <section class="gh-section">
+        <section class="gh-section" data-city-region={region}>
           <div class="gh-shell">
             <div class="gh-section-head">
-              <h2>{CITY_REGION_LABELS[region]}</h2>
+              <h2>{CITY_REGION_LABELS[region]} ({items.length})</h2>
             </div>
             <div class="gh-grid-3">
               {items.map((item) => {
                 const nearest = [...item.escapeSpots].sort((a, b) => a.distanceKm - b.distanceKm)[0];
+                const searchKey = `${item.city} ${item.stateOrArea} ${item.country} ${item.slug} ${nearest.name}`.toLowerCase();
                 return (
-                  <a class="gh-link-card" href={`/stargazing/${item.slug}/`}>
+                  <a class="gh-link-card" href={`/stargazing/${item.slug}/`} data-city-card={searchKey}>
                     <div>
                       <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem;">
                         <span class="gh-badge gh-badge-prime">{item.cityBortle}</span>
@@ -101,3 +117,34 @@ const structuredData = [
   </main>
   <Footer t={t} lang="en" />
 </Layout>
+
+<script>
+  const input = document.getElementById('city-filter-input') as HTMLInputElement | null;
+  const countEl = document.getElementById('city-filter-count');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-city-card]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-city-region]'));
+
+  if (input && cards.length) {
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const hay = card.dataset.cityCard || '';
+        const match = !q || hay.includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      }
+      for (const sec of sections) {
+        const hasVisible = Array.from(sec.querySelectorAll<HTMLElement>('[data-city-card]')).some(
+          (c) => c.style.display !== 'none',
+        );
+        sec.style.display = hasVisible ? '' : 'none';
+      }
+      if (countEl) {
+        countEl.textContent = q
+          ? `Showing ${visible} matching ${visible === 1 ? 'city' : 'cities'}`
+          : `Showing all ${cards.length} cities`;
+      }
+    });
+  }
+</script>
